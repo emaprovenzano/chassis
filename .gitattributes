@@ -1,0 +1,3 @@
+# Same bytes on every OS: tests hash files and a pinned schema.
+* text=auto eol=lf
+*.png binary

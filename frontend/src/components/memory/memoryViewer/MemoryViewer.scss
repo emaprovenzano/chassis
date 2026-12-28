@@ -1,0 +1,29 @@
+.raw {
+  margin: 0;
+  padding: var(--sp-3);
+  overflow-x: auto;
+  background: var(--bg-sunken);
+  font: var(--fs-sm) / 1.55 var(--font-mono);
+  white-space: pre-wrap;
+}
+
+.facts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--fs-md);
+}
+
+.fact-text {
+  flex: 1 1 60%;
+  min-width: 0;
+}

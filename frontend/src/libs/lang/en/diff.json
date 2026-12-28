@@ -1,0 +1,23 @@
+{
+  "repoDiffView": {
+    "repository": "Repository",
+    "compare": "Compare",
+    "workingTree": "Working tree",
+    "base": "Base",
+    "loadingDiff": "Loading diff…",
+    "noGitRepositoriesFound": "No git repositories found.",
+    "diffTruncatedShowingThe": "Diff truncated: showing the first part only.",
+    "failedToLoadThe": "Failed to load the diff",
+    "workingTreeIsClean": "Working tree is clean.",
+    "noChangesBetween": "No changes between {{base}} and {{head}}.",
+    "diffOf": "Diff of {{path}}",
+    "diff": "Diff",
+    "files": "Changed files"
+  },
+  "repoCard": {
+    "title": "Repositories and changes",
+    "changesVs": "Changes vs {{base}}",
+    "clean": "No changes",
+    "noCommits": "no commits"
+  }
+}

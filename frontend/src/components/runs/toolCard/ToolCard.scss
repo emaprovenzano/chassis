@@ -1,0 +1,106 @@
+.truncated-marker {
+  display: inline-block;
+  margin: var(--sp-1) var(--sp-3);
+  padding: 0 0.3125rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stat {
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-mono);
+  white-space: nowrap;
+}
+
+/* An agent's automatic review of the call: a small state, not a row of its own. */
+.review {
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-mono);
+  white-space: nowrap;
+
+  &.is-approved {
+    color: var(--success);
+  }
+
+  &.is-denied {
+    color: var(--danger);
+  }
+}
+
+.stat .a {
+  color: var(--diff-add-fg);
+}
+
+.stat .d {
+  color: var(--diff-del-fg);
+}
+
+.nest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: var(--sp-3);
+  padding-left: var(--sp-3);
+  border-left: 2px solid var(--prov-deepseek);
+}
+
+.wk-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.wk-head .mono {
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+}
+
+.wk-head .wk-meta {
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-mono);
+}
+
+.wk-head .button-link {
+  margin-left: auto;
+  font-size: var(--fs-sm);
+}
+
+.mini {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  color: var(--text-2);
+  font: var(--fs-xs) var(--font-mono);
+}
+
+.mini .ic {
+  color: var(--text-3);
+}
+
+.mini .x {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini .t {
+  flex: none;
+  color: var(--text-3);
+}
+
+.nest-text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

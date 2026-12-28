@@ -1,0 +1,13 @@
+{
+  "quickPalette": {
+    "quickSearch": "Ricerca rapida",
+    "searchRuns": "Cerca sessioni",
+    "results": "Risultati",
+    "noMatches": "Nessun risultato",
+    "recentSessions": "Sessioni recenti",
+    "recentFiles": "File recenti",
+    "move": "Sposta",
+    "open": "Apri",
+    "close": "Chiudi"
+  }
+}

@@ -1,0 +1,44 @@
+.pane-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-4);
+  height: var(--pane-bar-h);
+  padding: 0 var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.pane-header h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font: 500 var(--fs-lg) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A header with actions only: no title, the actions at the far end. */
+.pane-header--end {
+  justify-content: flex-end;
+}
+
+@media (max-width: 720px) {
+  .pane-header {
+    flex-wrap: nowrap;
+    gap: var(--sp-3);
+    min-height: 3rem;
+    padding: var(--sp-2) var(--sp-4);
+  }
+
+  .pane-header h1 {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--fs-lg);
+  }
+
+  .pane-header .badge {
+    display: none;
+  }
+}

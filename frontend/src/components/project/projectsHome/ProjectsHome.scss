@@ -1,0 +1,154 @@
+/* Projects home: the workbench's column and rows (a list of rows like the sidebar's sessions). */
+.phome {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: var(--sp-7) var(--sp-4);
+  max-width: 48.75rem;
+  margin: 0 auto;
+  background: var(--bg-app);
+  color: var(--text-1);
+}
+
+.phome__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+
+.phome__head h1 {
+  flex: 1;
+  margin: 0;
+  font: 600 var(--fs-2xl) / var(--lh-tight) var(--font-ui);
+  letter-spacing: -0.02em;
+}
+
+.phome__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pcard {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+}
+
+/* the card with its menu button: the text in one column, the button in its own, never over it */
+.pcard--row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.pcard__open {
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+  border-radius: var(--r-md);
+  color: inherit;
+  font: inherit;
+}
+
+.pcard .l1 .t {
+  font-size: var(--fs-lg);
+}
+
+.pcard__state {
+  flex: none;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.pcard__state--need {
+  color: var(--attention);
+  font-weight: 600;
+}
+
+.pcard__state--run {
+  color: var(--info);
+  font-weight: 500;
+}
+
+.pcard__line {
+  display: flex;
+  gap: var(--sp-3);
+  min-width: 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.pcard__path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pcard__dirty {
+  flex: none;
+  color: var(--text-2);
+}
+
+.pcard__more {
+  padding: var(--sp-3) var(--sp-2) 0 0;
+}
+
+.pcard__below {
+  grid-column: 1 / -1;
+  padding: 0 var(--sp-4) var(--sp-3);
+}
+
+.pcard--missing {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+}
+
+.pcard__missing-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.pcard__name {
+  font-size: var(--fs-lg);
+  font-weight: 500;
+}
+
+.pcard__missing-head .pcard__path {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.pcard__locate {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.pcard__locate .padd__input {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .phome {
+    padding: var(--sp-5) var(--sp-4);
+  }
+
+  .phome__head {
+    margin-bottom: var(--sp-5);
+  }
+
+  .pcard__missing-head {
+    flex-direction: column;
+    gap: 0;
+  }
+}

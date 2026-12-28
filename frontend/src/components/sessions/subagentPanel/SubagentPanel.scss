@@ -1,0 +1,59 @@
+/* The subagent's own content inside the side panel. */
+.subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.subpanel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.subpanel__status {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+
+  &.is-running {
+    color: var(--info);
+  }
+
+  &.is-done {
+    color: var(--success);
+  }
+
+  &.is-error {
+    color: var(--danger);
+  }
+}
+
+.subpanel__time {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.subpanel__desc {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.subpanel__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.subpanel__calls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.subpanel__text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}

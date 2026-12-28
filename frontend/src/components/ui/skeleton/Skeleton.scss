@@ -1,0 +1,22 @@
+/* A list or pane on its way (ui/Skeleton). */
+.skeleton {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+}
+
+.skeleton__row {
+  height: 2rem;
+  border-radius: var(--r-sm);
+  background: var(--border);
+  animation: skeleton-pulse 1.4s var(--ease-io) infinite alternate;
+}
+
+@keyframes skeleton-pulse {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}

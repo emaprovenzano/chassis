@@ -1,0 +1,57 @@
+.memory-backup__repo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-5) var(--sp-4);
+}
+
+.card:not(.card--flush) > .card__body > .memory-backup__repo {
+  padding: 0;
+}
+
+.memory-backup__label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.memory-backup__repo .padd__input {
+  background: var(--bg-sunken);
+}
+
+.memory-backup__stores > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--sp-3);
+}
+
+.memory-backup__name {
+  font-weight: 500;
+}
+
+.memory-backup__when {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.memory-backup__when.is-warn {
+  color: var(--warn);
+}
+
+.memory-backup__waiting {
+  padding: var(--sp-4) var(--sp-5);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.memory-backup__ok {
+  color: var(--success);
+  vertical-align: text-bottom;
+}
+
+.memory-backup__when {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}

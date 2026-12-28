@@ -1,0 +1,49 @@
+/* ───────── files / memory ───────── */
+.frow {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-width: 0;
+  height: 1.625rem;
+  padding-right: var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .frow:hover {
+    background: var(--bg-hover);
+  }
+}
+
+.frow.sel {
+  border-color: var(--accent-border);
+  background: var(--bg-selected);
+  color: var(--text-1);
+}
+
+.frow .ic {
+  flex: none;
+  width: var(--icon);
+}
+
+.frow-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dirty-dot {
+  flex: none;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: var(--r-pill);
+  background: var(--attention);
+}

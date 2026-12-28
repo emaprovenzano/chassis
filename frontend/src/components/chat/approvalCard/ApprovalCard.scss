@@ -1,0 +1,76 @@
+/* approval cards */
+.perm {
+  margin: var(--sp-1) 0;
+  border-radius: var(--r-md);
+}
+
+.perm:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.perm-term {
+  max-height: none;
+  margin: var(--sp-4) var(--sp-4) var(--sp-3);
+  border-radius: var(--r-sm);
+}
+
+.perm-diff {
+  max-height: 20rem;
+  margin: var(--sp-4) var(--sp-4) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.perm-path {
+  margin: var(--sp-3) var(--sp-4) 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.perm .acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.perm .acts .sp {
+  flex: 1;
+}
+
+.perm .acts .perm-option__detail {
+  display: inline-block;
+  max-width: 16rem;
+  overflow: hidden;
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-mono);
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.perm-reason {
+  flex: 0 1 10.625rem;
+  height: var(--ctl-h);
+  min-width: 7.5rem;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-raised);
+  color: var(--text-1);
+  font: var(--fs-xs) var(--font-mono);
+}
+
+.perm-reason:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+.perm-hint {
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-mono);
+}

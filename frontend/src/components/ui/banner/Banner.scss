@@ -1,0 +1,97 @@
+/* The one banner (ui/Banner): a line (icon, text, actions, close) or a card (icon, title, body, actions). */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+}
+
+.banner__icon {
+  flex: none;
+  color: var(--info);
+}
+
+.banner__text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.banner--warn {
+  border-color: var(--warn-border);
+  background: var(--warn-soft);
+}
+
+.banner--warn .banner__icon {
+  color: var(--warn);
+}
+
+.banner--danger {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.banner--danger .banner__icon {
+  color: var(--danger);
+}
+
+.banner--success {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.banner--success .banner__icon {
+  color: var(--success);
+}
+
+/* a reminder: the variant colours only the icon */
+.banner--light {
+  border-color: var(--border-subtle);
+  background: transparent;
+}
+
+/* card form */
+.banner--card {
+  display: block;
+  padding: var(--sp-4) var(--sp-4) var(--sp-3);
+}
+
+.banner__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.banner__title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.banner__body {
+  margin-top: var(--sp-1);
+  padding-left: calc(1em + var(--sp-3));
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+@media (max-width: 720px) {
+  .banner {
+    flex-wrap: wrap;
+  }
+}

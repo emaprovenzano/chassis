@@ -1,0 +1,27 @@
+.viewer-meta {
+  flex: none;
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-mono);
+}
+
+.editor {
+  display: block;
+  width: 100%;
+  min-height: 50vh;
+  padding: var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  color: var(--text-1);
+  font: var(--fs-sm) / 1.5 var(--font-mono);
+  resize: vertical;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.viewer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}

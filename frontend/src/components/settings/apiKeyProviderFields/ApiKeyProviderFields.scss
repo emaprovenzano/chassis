@@ -1,0 +1,10 @@
+.step-label__n {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A numbered label of the API-key form: the number, then the step's own name. */
+.step-label {
+  display: inline-flex;
+  gap: var(--sp-1);
+}

@@ -1,0 +1,26 @@
+.section-label {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  padding: var(--sp-2) var(--sp-4);
+  color: var(--text-3);
+  font: 500 var(--fs-xs) var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.section-label__hint {
+  font: var(--fs-xs) var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.section-label.section-label--in-list {
+  padding-left: var(--sp-1);
+  margin-top: var(--sp-2);
+}
+
+/* sessions list: "Needs you" group */
+.section-label.section-label--need {
+  color: var(--attention);
+}

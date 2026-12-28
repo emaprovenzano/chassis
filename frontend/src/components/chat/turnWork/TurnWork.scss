@@ -1,0 +1,49 @@
+.turn-work {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.turn-work__head {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-0) 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .turn-work__head:hover {
+    color: var(--text-2);
+  }
+}
+
+.turn-work__chev {
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.turn-work__head[aria-expanded="true"] > .turn-work__chev {
+  transform: rotate(90deg);
+}
+
+/* the work, indented under the row with a rule on its left */
+.turn-work__log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+  margin-left: var(--sp-2);
+  padding-left: var(--sp-4);
+  border-left: 1px solid var(--border-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turn-work__chev {
+    transition: none;
+  }
+}

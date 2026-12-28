@@ -1,0 +1,65 @@
+.event-notice {
+  margin: var(--sp-2) 0;
+}
+
+.event-notice__details .disclosure__summary {
+  margin-top: var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.event-notice__details pre {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-mono);
+  white-space: pre-wrap;
+}
+
+.thread .msg-u {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: var(--sp-3) var(--sp-4);
+  overflow-wrap: anywhere;
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: var(--lh-base);
+  white-space: pre-wrap;
+  @include card-surface;
+}
+
+.msg-u .who {
+  margin-bottom: var(--sp-0);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-3);
+  font: 500 var(--fs-xs) var(--font-ui);
+}
+
+.msg-a .who .mono {
+  font: var(--fs-xs) var(--font-mono);
+}
+
+/* Only the chat thread (`.thread.chat-thread`) widens the user message on a phone; the run's
+   event stream keeps 80%. */
+@media (max-width: 720px) {
+  .chat-thread .msg-u {
+    max-width: 92%;
+  }
+}
+
+/* thinking recap */
+.thought {
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-ui);
+}
+
+.thought::before {
+  margin-right: var(--sp-2);
+  content: "✦";
+  color: var(--text-3);
+}

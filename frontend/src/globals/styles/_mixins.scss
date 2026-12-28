@@ -1,0 +1,31 @@
+// Shared mixins. This file produces no CSS on its own.
+
+// Press feedback of the buttons: a small scale on press, specific transitions only, and no motion
+// for people who ask for less.
+@mixin press-feedback {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-press) ease,
+    border-color var(--dur-press) ease,
+    color var(--dur-press) ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: background-color, border-color, color;
+
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+// The surface of a card: a one-pixel border, rounded corners and the raised background. Padding,
+// overflow and the rest stay with the component.
+@mixin card-surface {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+}

@@ -1,0 +1,397 @@
+"""Session settings of an ACP agent: the mode, the model and the effort it advertises."""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from typing import Any
+
+from ..acp.jsonrpc import AcpError, AcpProtocolError
+from .acp_common import MODE_FALLBACKS, MODE_PLAN, AcpStartError
+from .base import EngineConfig, SessionCapabilities
+from .profiles.base import HarnessProfile
+
+Request = Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]]
+Warn = Callable[[str, str], Awaitable[None]]
+
+EFFORT_ID = "effort"
+EFFORT_CATEGORY = "thought_level"
+
+
+def _choose_mode(modes: dict[str, Any] | None, permission_mode: str) -> tuple[str | None, bool]:
+    """Mode id to use and whether it differs from the agent's current mode."""
+    if not isinstance(modes, dict):
+        return None, False
+    available = [
+        mode
+        for mode in modes.get("availableModes") or ()
+        if isinstance(mode, dict) and isinstance(mode.get("id"), str) and mode["id"]
+    ]
+    if not available:
+        return None, False
+    current = modes.get("currentModeId")
+    current = current if isinstance(current, str) else None
+    if permission_mode == MODE_PLAN:
+        for mode in available:
+            if _is_plan(mode):
+                return mode["id"], mode["id"] != current
+        return None, False
+    if current is not None and not _is_plan({"id": current}):
+        return current, False
+    for wanted in MODE_FALLBACKS:
+        for mode in available:
+            if mode["id"] == wanted:
+                return wanted, wanted != current
+    for mode in available:
+        if not _is_plan(mode):
+            return mode["id"], mode["id"] != current
+    return current, False
+
+
+def _mode_ids_of(modes: Any) -> tuple[str, ...]:
+    if isinstance(modes, dict):
+        return tuple(
+            item["id"]
+            for item in modes.get("availableModes") or ()
+            if isinstance(item, dict) and isinstance(item.get("id"), str) and item["id"]
+        )
+    if isinstance(modes, (tuple, list, set, frozenset)):
+        return tuple(item for item in modes if isinstance(item, str) and item)
+    return ()
+
+
+def agent_mode(mode: str, modes: Any, profile: HarnessProfile) -> str:
+    """The mode id an agent runs in for a chassis permission mode."""
+    if mode != "auto":
+        return mode
+    ids = _mode_ids_of(modes)
+    if profile.mode_id("acceptEdits", ids) is not None:
+        return "acceptEdits"
+    if isinstance(modes, dict):
+        chosen, _switch = _choose_mode(modes, "acceptEdits")
+        if chosen is not None and (
+            chosen == "acceptEdits" or profile.mode_id("acceptEdits", (chosen,)) is not None
+        ):
+            return "acceptEdits"
+    return "default"
+
+
+def _is_plan(mode: dict[str, Any]) -> bool:
+    name = mode.get("name")
+    return mode.get("id") == MODE_PLAN or (isinstance(name, str) and MODE_PLAN in name.lower())
+
+
+def _config_mode_value(option: dict[str, Any] | None, permission_mode: str) -> str | None:
+    """Mode value to set on a ``mode`` config option, or ``None`` when it offers none."""
+    if not isinstance(option, dict):
+        return None
+    values = _select_values(option)
+    if permission_mode == MODE_PLAN:
+        for value, name in values.items():
+            if value == MODE_PLAN or MODE_PLAN in name.lower():
+                return value
+        return None
+    for wanted in MODE_FALLBACKS:
+        if wanted in values:
+            return wanted
+    current = option.get("currentValue")
+    return current if isinstance(current, str) and current else None
+
+
+def _mode_ids(modes: dict[str, Any] | None) -> str:
+    if not isinstance(modes, dict):
+        return "none"
+    ids = [
+        str(mode.get("id"))
+        for mode in modes.get("availableModes") or ()
+        if isinstance(mode, dict) and mode.get("id")
+    ]
+    return ", ".join(ids) if ids else "none"
+
+
+def _select_values(option: dict[str, Any]) -> dict[str, str]:
+    """``value -> name`` of a select option, flat or grouped."""
+    options = option.get("options")
+    if not isinstance(options, list):
+        return {}
+    values: dict[str, str] = {}
+
+    def add(entry: Any) -> None:
+        if not isinstance(entry, dict):
+            return
+        value = entry.get("value")
+        name = entry.get("name")
+        if isinstance(value, str) and value:
+            values[value] = name if isinstance(name, str) else value
+
+    for entry in options:
+        if isinstance(entry, dict) and isinstance(entry.get("options"), list):
+            for nested in entry["options"]:
+                add(nested)
+        else:
+            add(entry)
+    return values
+
+
+def find_option(options: list[dict[str, Any]], key: str) -> dict[str, Any] | None:
+    """The option called *key*; the effort option may also be the ``thought_level`` category."""
+    names = {key} | ({EFFORT_CATEGORY, EFFORT_ID} if key == EFFORT_ID else set())
+    return next((o for o in options if o.get("id") in names or o.get("category") in names), None)
+
+
+def _as_bool(value: str | bool) -> bool | None:
+    if isinstance(value, bool):
+        return value
+    lowered = value.strip().lower()
+    if lowered in {"true", "1", "yes", "on"}:
+        return True
+    if lowered in {"false", "0", "no", "off"}:
+        return False
+    return None
+
+
+class AcpSettings:
+    """Applying the chassis choices to the agent's own modes and config options.
+
+    It holds what ``session/new`` answered (modes, options) and what chassis set; the session
+    binds it once the agent has a session id.
+    """
+
+    def __init__(
+        self,
+        config: EngineConfig,
+        profile: HarnessProfile,
+        *,
+        request: Request,
+        warn: Warn,
+        label: str,
+    ) -> None:
+        self._config = config
+        self._profile = profile
+        self._request = request
+        self._warn = warn
+        self._label = label
+        self.permission_mode = config.permission_mode
+        #: The agent took the model with the session (profile params), so no option is set for it.
+        self.model_in_params = profile.model_in_params(config)
+        self.session_id: str | None = None
+        self.modes: dict[str, Any] | None = None
+        self.options: list[dict[str, Any]] = []
+        self.applied: dict[str, str] = {}
+
+    def bind(self, session_id: str | None, answer: dict[str, Any]) -> None:
+        """Take the modes and config options of the ``session/new|load|resume|fork`` answer."""
+        self.session_id = session_id
+        modes = answer.get("modes")
+        self.modes = modes if isinstance(modes, dict) else None
+        options = answer.get("configOptions")
+        self.options = (
+            [item for item in options if isinstance(item, dict)]
+            if isinstance(options, list)
+            else []
+        )
+
+    async def apply(self, *, resumed: bool) -> None:
+        """Mode, then model, then the profile's extra options; each awaited.
+
+        A new session fails here when the agent does not advertise a requested setting, before
+        any prompt. A resumed session already has its own mode and model, so a setting it does
+        not advertise is skipped with a warning notice in the thread instead.
+        """
+        await self._apply_mode(resumed)
+        if self._config.model and not self.model_in_params:
+            option = self._find_option("model")
+            if option is None:
+                await self._setting_skipped(
+                    resumed, "model", f"{self._label} advertises no model option"
+                )
+            else:
+                try:
+                    await self._set_option(option, self._config.model)
+                except AcpStartError as exc:
+                    await self._setting_skipped(resumed, "model", str(exc))
+        await self._apply_effort()
+        for key, value in self._config.config_options.items():
+            option = self._find_option(key)
+            if option is None:
+                await self._setting_skipped(
+                    resumed,
+                    key,
+                    f"{self._label} advertises no config option {key!r} "
+                    f"(advertised: {self._option_ids()})",
+                )
+                continue
+            try:
+                await self._set_option(option, value, name=key)
+            except AcpStartError as exc:
+                await self._setting_skipped(resumed, key, str(exc))
+
+    async def _apply_effort(self) -> None:
+        """Apply the session's reasoning effort after the model; never fails the start.
+
+        The session choice is a preference, not chassis configuration: a model that does not
+        offer the value keeps the agent default and the thread gets a warning notice.
+        """
+        effort = self._config.effort
+        if not effort or effort == "default" or "effort" in self._config.config_options:
+            return
+        option = self._find_option("effort")
+        if option is None:
+            await self._warn(
+                "effort not applied",
+                f"{self._label} advertises no effort option for this model; "
+                "keeping the agent default",
+            )
+            return
+        try:
+            await self._set_option(option, effort, name="effort")
+        except AcpStartError as exc:
+            await self._warn("effort not applied", str(exc))
+
+    async def _setting_skipped(self, resumed: bool, name: str, reason: str) -> None:
+        """Fail before the first prompt on a new session; warn on a resumed one."""
+        if not resumed:
+            raise AcpStartError(reason)
+        await self._warn(f"{name} not applied on resume", reason)
+
+    async def _apply_mode(self, resumed: bool) -> None:
+        """Set the mode through ``session/set_mode`` or the agent's mode config option."""
+        mode = agent_mode(self.permission_mode, self.modes, self._profile)
+        if await self._profile_mode(mode):
+            return
+        mode_id, switch = _choose_mode(self.modes, mode)
+        if mode_id is not None:
+            if switch:
+                await self._switch_mode(mode_id)
+            return
+        option = self._find_mode_option()
+        value = _config_mode_value(option, mode)
+        if option is None or value is None:
+            if mode == MODE_PLAN:
+                await self._setting_skipped(resumed, "plan mode", self._no_plan_message())
+            return
+        if option.get("currentValue") == value:
+            return
+        try:
+            await self._set_option(option, value, name="mode")
+        except AcpStartError as exc:
+            if mode == MODE_PLAN:
+                await self._setting_skipped(resumed, "plan mode", str(exc))
+            elif not resumed:
+                raise
+            else:
+                await self._warn("mode not applied on resume", str(exc))
+
+    async def set_permission_mode(self, mode: str) -> None:
+        self.permission_mode = mode
+        effective = agent_mode(mode, self.modes, self._profile)
+        if await self._profile_mode(effective):
+            return
+        mode_id, switch = _choose_mode(self.modes, effective)
+        if mode_id is not None:
+            if switch:
+                await self._switch_mode(mode_id)
+            return
+        # Some agents (OpenCode) advertise the mode as a session config option, not as modes.
+        option = self._find_mode_option()
+        value = _config_mode_value(option, effective)
+        if option is None or value is None:
+            if effective == MODE_PLAN:
+                raise AcpProtocolError(self._no_plan_message())
+            return
+        await self._set_option(option, value, name="mode")
+
+    async def set_effort(self, effort: str) -> None:
+        option = self._find_option("effort")
+        if option is None:
+            raise AcpProtocolError(
+                f"{self._label} advertises no effort option for this model "
+                f"(options: {self._option_ids()})"
+            )
+        await self._set_option(option, effort, name="effort")
+
+    async def _profile_mode(self, mode: str) -> bool:
+        """Switch to the id the harness profile names for *mode*; ``False`` when it names none."""
+        mode_id = self._profile.mode_id(mode, SessionCapabilities.parse(None, self.modes).modes)
+        if mode_id is None:
+            return False
+        current = self.modes.get("currentModeId") if self.modes is not None else None
+        if current != mode_id:
+            await self._switch_mode(mode_id)
+        return True
+
+    async def _switch_mode(self, mode_id: str) -> None:
+        await self._request("session/set_mode", {"sessionId": self.session_id, "modeId": mode_id})
+        if self.modes is not None:
+            self.modes = {**self.modes, "currentModeId": mode_id}
+
+    def _no_plan_message(self) -> str:
+        return (
+            f"{self._label} advertises no plan mode (modes: {_mode_ids(self.modes)}; "
+            f"config options: {self._option_ids()}); choose another permission mode"
+        )
+
+    def _find_mode_option(self) -> dict[str, Any] | None:
+        for option in self.options:
+            if option.get("category") == "mode" or option.get("id") == "mode":
+                return option
+        return None
+
+    def _find_option(self, key: str) -> dict[str, Any] | None:
+        return find_option(self.options, key)
+
+    def _option_ids(self) -> str:
+        ids = [str(option.get("id")) for option in self.options if option.get("id")]
+        return ", ".join(ids) if ids else "none"
+
+    def _remember(self, option_id: str, value: str) -> None:
+        """Record a setting for the run meta; the model already has its own field."""
+        if option_id != "model":
+            self.applied[option_id] = value
+
+    async def _set_option(
+        self, option: dict[str, Any], value: str | bool, *, name: str | None = None
+    ) -> None:
+        option_id = option.get("id")
+        label = name or str(option_id)
+        if not isinstance(option_id, str) or not option_id:
+            raise AcpStartError(f"{self._label} advertised a config option without an id")
+        if option.get("type") == "boolean":
+            boolean = _as_bool(value)
+            if boolean is None:
+                raise AcpStartError(f"{label} is a boolean option; {value!r} is not")
+            if option.get("currentValue") is boolean:
+                self._remember(option_id, "true" if boolean else "false")
+                return
+            params: dict[str, Any] = {
+                "sessionId": self.session_id,
+                "configId": option_id,
+                "type": "boolean",
+                "value": boolean,
+            }
+            applied = "true" if boolean else "false"
+        else:
+            values = _select_values(option)
+            if not values:
+                raise AcpStartError(f"{label} is not a select option")
+            if not isinstance(value, str) or value not in values:
+                raise AcpStartError(
+                    f"{label}: {value!r} is not offered by {self._label} "
+                    f"(offered: {', '.join(values)})"
+                )
+            if option.get("currentValue") == value:
+                self._remember(option_id, value)
+                return
+            params = {
+                "sessionId": self.session_id,
+                "configId": option_id,
+                "value": value,
+            }
+            applied = value
+        try:
+            answer = await self._request("session/set_config_option", params)
+        except AcpError as exc:
+            raise AcpStartError(f"cannot set {label}: {exc}") from exc
+        self._remember(option_id, applied)
+        options = answer.get("configOptions")
+        if isinstance(options, list):
+            self.options = [item for item in options if isinstance(item, dict)]

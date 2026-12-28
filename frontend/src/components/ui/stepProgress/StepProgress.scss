@@ -1,0 +1,24 @@
+.step-progress {
+  display: flex;
+  flex: none;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-7) 0;
+}
+
+.step-progress__seg {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--border);
+  transition: background-color var(--dur) ease;
+}
+
+.step-progress__seg.is-on {
+  background: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .step-progress {
+    padding-inline: var(--sp-5);
+  }
+}

@@ -1,0 +1,33 @@
+.ctx-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 1.5rem;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  font: var(--fs-xs) var(--font-mono);
+}
+
+.ctx-readout .meter {
+  width: 2.5rem;
+}
+
+.ctx-readout[data-tone="warn"] {
+  color: var(--attention);
+}
+
+.ctx-readout[data-tone="danger"] {
+  color: var(--danger);
+}
+
+.ctx-tip__detail {
+  display: block;
+  opacity: 0.8;
+}
+
+@media (pointer: coarse) {
+  .ctx-readout {
+    min-height: var(--ctl-h);
+  }
+}

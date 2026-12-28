@@ -1,0 +1,53 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-sunken);
+}
+
+.stepper__btn {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--text-1);
+  border-radius: var(--r-md);
+}
+
+.stepper__btn:disabled {
+  color: var(--text-3);
+  opacity: 0.55;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stepper__btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+  }
+}
+
+.stepper .stepper__input {
+  width: 3.25rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-inline: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-1);
+  font: 600 var(--fs-md) var(--font-ui);
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.stepper .stepper__input::-webkit-inner-spin-button,
+.stepper .stepper__input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.stepper__input:focus-visible,
+.stepper__btn:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: -2px;
+}

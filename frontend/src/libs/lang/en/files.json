@@ -1,0 +1,25 @@
+{
+  "fileViewer": {
+    "uncommittedChangesInThis": "Uncommitted changes in this repo",
+    "clean": "Clean",
+    "lines": "{{n}} lines",
+    "binaryFile": "Binary file",
+    "fileTruncatedShowingThe": "File truncated: showing the first part only.",
+    "unsavedChanges": "Unsaved changes",
+    "reload": "Reload",
+    "fileEditor": "File editor",
+    "fileContent": "File content",
+    "failedToLoadFile": "Failed to load file",
+    "couldNotSaveThe": "Could not save the file",
+    "changedOnDisk": "The file changed on disk since you opened it."
+  },
+  "filesPanel": {
+    "refreshFiles": "Refresh files",
+    "refreshing": "Refreshing…",
+    "loadingFiles": "Loading files…",
+    "projectFiles": "Project files",
+    "uncommittedChanges": "Uncommitted changes",
+    "dirty": "Dirty",
+    "branch": "Branch {{name}}"
+  }
+}

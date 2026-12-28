@@ -1,0 +1,43 @@
+/* ───────── center / run view ───────── */
+.center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-app);
+}
+
+@media (max-width: 720px) {
+  .center {
+    display: flex;
+    flex: 1;
+    width: 100% !important;
+    min-width: 0;
+    border: 0;
+  }
+}
+
+.center__run {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The new-session page and the session card beside it: the page keeps its own
+   centring in its box, the card is the same column as in a session. */
+.center__home {
+  display: flex;
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+.center__home-body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}

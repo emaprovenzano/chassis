@@ -1,0 +1,142 @@
+.new-session {
+  flex: none;
+  padding: var(--sp-3);
+}
+
+/* Idle home: only the form that starts a session */
+.home-idle {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--sp-6);
+  width: 100%;
+  max-width: 48.75rem;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--sp-4) 12vh;
+}
+
+.home-form {
+  width: 100%;
+}
+
+.home-form textarea {
+  min-height: 4.5rem;
+}
+
+.home-hello {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.home-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  color: var(--text-3);
+  font: var(--fs-sm) var(--font-mono);
+}
+
+.home-eyebrow .need {
+  color: var(--attention);
+}
+
+.home-title {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  font-size: 2.125rem;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.home-title em {
+  color: var(--accent-fg);
+  font-style: normal;
+}
+
+@media (max-width: 720px) {
+  .home-title {
+    font-size: 1.75rem;
+  }
+}
+
+/* Home form: the kind tab above the box, attach and send inside it, the
+   effort/provider/model dropdowns under it where the template chips used to be. */
+.home-start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: 100%;
+}
+
+.home-kind {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* `.comp-in` centres itself with auto margins, which stop it from filling a flex column: the box
+   takes the width of the column here. */
+.home-start > .comp-in {
+  width: 100%;
+}
+
+/* Only the attach button and the send stay inside the box: one row, never wrapped. */
+.home-bar {
+  flex-wrap: nowrap;
+}
+
+.home-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+/* the model dropdown with its own error right under it, out of the row's flow */
+.home-tools__model {
+  position: relative;
+  min-width: 0;
+}
+
+.home-tools__model > .status-text {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin: var(--sp-1) 0 0;
+  white-space: nowrap;
+}
+
+/* effort on one side, the provider and model group on the other */
+.home-tools__effort,
+.home-tools__models {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .home-tools__effort,
+  .home-tools__models {
+    flex: 1 1 100%;
+  }
+
+  .home-tools__models > * {
+    flex: 1 1 0;
+  }
+}
+
+/* session kind, spec drafts, provider wizard, sidebar sections */
+.seg-kind {
+  flex: 0 0 auto;
+}

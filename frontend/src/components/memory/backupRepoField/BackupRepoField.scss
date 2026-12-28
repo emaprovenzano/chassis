@@ -1,0 +1,44 @@
+.backup-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.backup-field__tabs {
+  align-self: flex-start;
+}
+
+.backup-field__row {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+.backup-field .padd__input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-sunken);
+}
+
+/* Read-only until the pencil: the address is not text to select or tab into. */
+.backup-field .padd__input.is-locked {
+  user-select: none;
+  cursor: default;
+}
+
+.backup-field__hint {
+  margin: 0;
+}
+
+.backup-field__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.backup-field__state--ok {
+  color: var(--success);
+}

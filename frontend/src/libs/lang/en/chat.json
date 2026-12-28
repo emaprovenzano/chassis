@@ -1,0 +1,203 @@
+{
+  "answerTools": {
+    "copied": "Copied",
+    "copyAnswer": "Copy answer",
+    "exportAnswerMd": "Export answer (.md)"
+  },
+  "approvalCard": {
+    "inFolder": "In folder",
+    "waiting": "Waiting",
+    "reasonOptional": "Reason (optional)",
+    "reasonForDenying": "Reason for denying",
+    "approve": "Allow",
+    "deny": "Deny",
+    "alwaysAllowForThis": "Always allow",
+    "aApproveDDeny": "A allow · D deny",
+    "approved": "Approved",
+    "alwaysAllowed": "Always allowed",
+    "denied": "Denied",
+    "resolved": "Resolved",
+    "expired": "Expired",
+    "approvalNeededFor": "Approval needed for {{name}}",
+    "request": "{{name}} request {{label}}",
+    "wants": "{{who}} wants to {{action}}",
+    "agent": "The agent",
+    "showJson": "Show JSON",
+    "hideJson": "Hide JSON",
+    "alwaysScope": {
+      "command": "Always, only for this exact command: {{value}}",
+      "host": "Always, for addresses on {{value}}",
+      "project_files": "Always, for {{value}} on this project's files",
+      "tool": "Always, for the tool {{value}}"
+    },
+    "action": {
+      "read": "read",
+      "edit": "edit",
+      "create": "create",
+      "delete": "delete",
+      "move": "move",
+      "search": "search",
+      "execute": "run",
+      "fetch": "fetch",
+      "switch_mode": "change mode",
+      "other": "use a tool",
+      "mcp": "use a tool"
+    }
+  },
+  "approvalDecisions": {
+    "requestExpiredTheSession": "Request expired: the session was interrupted.",
+    "couldNotSendThe": "Could not send the approval decision"
+  },
+  "attachButton": {
+    "attachFilesComingSoon": "Attach files — coming soon",
+    "attach": "Attach"
+  },
+  "channelCard": {
+    "spec": "Spec",
+    "branch": "Branch",
+    "folder": "Folder",
+    "pending": "Queued",
+    "queuedHint": "Delivered when {{name}} is free",
+    "session": "Session",
+    "delivered": "Delivered",
+    "dropped": "Dropped",
+    "draft": "Draft",
+    "channelIs": "Channel is {{status}}",
+    "channelDraft": "Channel draft",
+    "messageToAnotherProject": "Message to another project",
+    "projectsReason": "The two leads only exchange messages: neither can change the other's project.",
+    "draftWaiting": "Waiting: it is above the message box",
+    "target": "Target",
+    "pickASession": "Pick a session…",
+    "busy": "busy",
+    "newReasoningSession": "New lead session",
+    "newWorkerSpecIn": "New worker (spec in the message)",
+    "send": "Send",
+    "cancel": "Cancel",
+    "sendNow": "Send now",
+    "drop": "Drop"
+  },
+  "draftDock": {
+    "waiting": "{{n}} waiting"
+  },
+  "chatView": {
+    "nothingToExportYet": "Nothing to export yet",
+    "load20EarlierMessages": "Load 20 earlier messages",
+    "sendAMessageTo": "Send a message to start this session.",
+    "loading": "Loading the conversation…",
+    "jumpToLatest": "Jump to latest",
+    "approvalWaiting_one": "{{count}} approval waiting",
+    "approvalWaiting_other": "{{count}} approvals waiting",
+    "session": "Session {{title}}",
+    "continuedFromTerminal": "Continued from terminal",
+    "draftsWaiting": "Drafts waiting"
+  },
+  "closedBar": {
+    "sessionNotActive": "Session not active ·",
+    "sessionClosed": "Session closed ·",
+    "itWasInterruptedDuring": "It was interrupted during a turn.",
+    "resuming": "Resuming…",
+    "resumeFromHere": "Resume from here",
+    "reopening": "Reopening…",
+    "reopen": "Reopen",
+    "couldNotReopenThe": "Could not reopen the session",
+    "externalRunning": "The external session is still running. Close it manually and try again.",
+    "externalRunningPid": "The external session (pid {{pid}}) is still running. Close it manually and try again."
+  },
+  "composer": {
+    "couldNotSendThe": "Could not send the message",
+    "couldNotStopThe": "Could not stop the turn",
+    "couldNotChangeThe": "Could not change the permission mode",
+    "couldNotChangeTheEffort": "Could not change the effort",
+    "writeAMessageFor": "Write a message — / for commands, @ for files",
+    "sendMessage": "Send message",
+    "sendEnter": "Send (Enter)",
+    "permissionMode": "Permission mode",
+    "turnStillRunning": "A turn is still running — stop it or wait for it to finish.",
+    "noAgentCommands": "No commands from the agent"
+  },
+  "composerBox": {
+    "suggestions": "Suggestions",
+    "stop": "Stop"
+  },
+  "contextReadout": {
+    "contextUsed": "Context used",
+    "turn_one": "{{count}} turn",
+    "turn_other": "{{count}} turns"
+  },
+  "fileMentions": {
+    "filesInThisMessage": "Files in this message",
+    "remove": "Remove {{name}}"
+  },
+  "gateCard": {
+    "skipped": "Skipped",
+    "timeout": "Timeout",
+    "passed": "Passed",
+    "couldNotLoadThe": "Could not load the output",
+    "checkpoint": "Checkpoint {{n}}",
+    "skippedNoChecksConfigured": "Skipped — no checks configured",
+    "hideOutput": "Hide output",
+    "output": "Output",
+    "noProjectChecksAre": "No project checks are configured for this spec’s repos.",
+    "refused": {
+      "restricted": "Not run: this project is in restricted mode.",
+      "not_accepted": "Not run: the checks changed since you accepted them (Settings › Checks)."
+    }
+  },
+  "planCard": {
+    "plan": "Plan",
+    "noStepsYet": "No steps yet.",
+    "high": "High",
+    "low": "Low"
+  },
+  "markdown": {
+    "image": "Image: {{alt}}",
+    "imageNoAlt": "Image"
+  },
+  "sessionMenu": {
+    "couldNotCopy": "Could not copy",
+    "couldNotCloseThe": "Could not close the session",
+    "sessionActions": "Session actions",
+    "exportConversationMd": "Export conversation (.md)",
+    "continueInATerminal": "Continue in a terminal",
+    "closeSession": "Close session",
+    "closeThisSession": "Close this session?",
+    "aRunningTurnWill": "A running turn will be stopped."
+  },
+  "shared": {
+    "message": "Message",
+    "channel": "Channel"
+  },
+  "eventNode": {
+    "details": "Details"
+  },
+  "userBubble": {
+    "you": "You"
+  },
+  "turnWork": {
+    "worked_one": "Worked for {{duration}} · {{count}} tool",
+    "worked_other": "Worked for {{duration}} · {{count}} tools",
+    "workedNoTime_one": "Worked · {{count}} tool",
+    "workedNoTime_other": "Worked · {{count}} tools",
+    "working": "Working for {{duration}}",
+    "workingNoTime": "Working"
+  },
+  "notice": {
+    "outside_roots": {
+      "title": "Chassis blocked the edit of {{path}}",
+      "body": "The lead writes only in {{roots}}: for project files, delegate to a worker."
+    },
+    "memory_files": {
+      "title": "Chassis blocked the edit of {{path}}",
+      "body": "Memory and context files are written with the memory tools (mem_append, mem_str_replace, mem_write), not with file tools."
+    },
+    "user_memory": {
+      "title": "Chassis blocked the edit of {{path}}",
+      "body": "The user's memory is never written with file tools: the change is proposed with a memory tool and the user confirms it in the Memory tab queue."
+    },
+    "other_project": {
+      "title": "Chassis blocked the edit of {{path}}",
+      "body": "The file belongs to another project. A session never changes another project."
+    }
+  }
+}

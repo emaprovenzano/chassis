@@ -1,0 +1,33 @@
+/* model and time, copy and export under an answer: on hover of the answer, always on touch */
+.answer-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-top: calc(-1 * var(--sp-2));
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.msg-a:hover + .answer-tools,
+.answer-tools:hover,
+.answer-tools:focus-within {
+  opacity: 1;
+}
+
+.answer-tools__meta {
+  margin-right: var(--sp-2);
+}
+
+@media (hover: none) {
+  .answer-tools {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .answer-tools {
+    transition: none;
+  }
+}

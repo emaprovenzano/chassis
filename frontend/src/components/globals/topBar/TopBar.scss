@@ -1,0 +1,132 @@
+.proj {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font: 500 var(--fs-md) var(--font-mono);
+  white-space: nowrap;
+}
+
+.proj .logo {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  color: var(--accent-fg);
+}
+
+.proj .brand {
+  color: var(--text-3);
+}
+
+.proj .sep {
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.proj .pn {
+  font-weight: 500;
+}
+
+.search {
+  display: flex;
+  flex: 0 1 26.25rem;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--ctl-h);
+  min-width: 8.75rem;
+  margin: 0 auto;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.search span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-settings {
+  display: none;
+}
+
+/* desktop: search is the rail button and Ctrl+K; the top bar keeps it for the phone */
+.top .search {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .search {
+    flex-basis: 12.5rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .top .search {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    width: 2.75rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+    height: 2.75rem;
+  }
+
+  .top .search span,
+  .top .search kbd {
+    display: none;
+  }
+
+  .top .proj {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .top .proj .pn {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-settings {
+    display: grid;
+  }
+}
+
+.top-proposals {
+  position: relative;
+  margin-left: auto;
+}
+
+@media (min-width: 721px) {
+  html.embedded .top .proj {
+    display: none;
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: 0 var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-chrome);
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .top {
+    gap: var(--sp-2);
+    padding: 0 var(--sp-2) 0 var(--sp-4);
+  }
+}
+
+@media (min-width: 721px) {
+  .top {
+    display: none;
+  }
+}

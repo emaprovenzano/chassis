@@ -1,0 +1,156 @@
+/* A block of a Settings section (ui/Card): bordered, its own header, padded body or edge-to-edge rows. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  background: var(--bg-app);
+  color: var(--text-1);
+}
+
+.card--flush {
+  gap: 0;
+  padding: 0;
+
+  > .card__head {
+    padding: var(--sp-5) var(--sp-5) var(--sp-4);
+  }
+}
+
+.card--accent {
+  border-color: var(--accent-border);
+  background: var(--bg-selected);
+}
+
+.card--danger {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-5);
+}
+
+.card__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.card__title {
+  margin: 0;
+  font: 600 var(--fs-lg) / var(--lh-tight) var(--font-ui);
+}
+
+.card__hint {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+/* The destructive action of a danger card is the filled red one, like the confirm dialog's. */
+.card--danger .button--danger {
+  background: var(--danger);
+  color: var(--on-attention);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--danger);
+      filter: brightness(1.1);
+    }
+  }
+}
+
+.card--danger .card__hint {
+  color: var(--text-2);
+}
+
+.card__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.card__state.is-ok {
+  color: var(--success);
+}
+
+.card__state.is-warn {
+  color: var(--warn);
+}
+
+.card__action {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+/* Rows inside a flush card: a list with a rule between lines (Providers, Backup, Git rules). */
+.card-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-rows > li {
+  padding: var(--sp-4) var(--sp-5);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.card-rows--list > li:first-child {
+  border-top: 0;
+}
+
+/* Form controls on a card sit on the sunken well, like inputs everywhere else in a raised panel. */
+.card .field {
+  margin: 0;
+}
+
+.card .field__control > input:not([type="checkbox"]):not([type="radio"]),
+.card .padd__input,
+.card .dd {
+  background: var(--bg-sunken);
+}
+
+/* A Field in a card stacks: label above its control, which fills the width. */
+.card .field--stack .field__control > * {
+  flex: 1 1 auto;
+}
+
+.card__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.card__note {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 720px) {
+  .card__head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--sp-3);
+  }
+
+  .card__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

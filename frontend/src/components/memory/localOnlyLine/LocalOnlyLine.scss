@@ -1,0 +1,30 @@
+.local-only {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.local-only__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.no-remote-home {
+  &:empty {
+    display: none;
+  }
+
+  padding: var(--sp-2) var(--sp-4) 0;
+}
+
+/* a notice is one line: on a phone the text gives way (the full text is its title) */
+@media (max-width: 720px) {
+  .local-only__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,37 @@
+/* The editor choice: a trigger with the look of the form's dropdown, that
+   opens the popup of the editors installed on this machine. */
+.edpick {
+  display: grid;
+  min-width: 0;
+  gap: var(--sp-2);
+}
+
+.edpick__icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  object-fit: contain;
+}
+
+.edpick__body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.edpick__list {
+  display: flex;
+  max-height: min(24rem, 60vh);
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.edpick__row {
+  padding: 0 var(--sp-2);
+}
+
+.edpick__row .t {
+  font-size: var(--fs-sm);
+}

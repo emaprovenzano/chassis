@@ -1,0 +1,65 @@
+{
+  "backendStatus": {
+    "connectingToBackend": "Connessione al backend…",
+    "backendOnline": "Backend online",
+    "backendOffline": "Backend offline"
+  },
+  "centerPanel": {
+    "backToRecap": "Torna al riepilogo"
+  },
+  "mobileNav": {
+    "panes": "Pannelli",
+    "browse": "Esplora",
+    "main": "Principale"
+  },
+  "offlineDialog": {
+    "connectionLost": "Connessione persa",
+    "notLoggedIn": "Accesso non effettuato",
+    "theServerIsNot": "Il server non è raggiungibile. Riconnessione automatica; la bozza è conservata.",
+    "notLoggedInBody": "Questo browser non ha effettuato l’accesso. Esegui `chassis` (o `chassis open`) in un terminale per accedere di nuovo. La bozza viene conservata."
+  },
+  "rightPanel": {
+    "sidePanel": "Pannello laterale",
+    "copyPath": "Copia il percorso",
+    "closePanel": "Chiudi il pannello"
+  },
+  "runPane": {
+    "noSessionSelected": "Nessuna sessione selezionata",
+    "pickARunFrom": "Scegli una sessione dalla tab Sessioni per vedere eventi e terminale."
+  },
+  "shared": {
+    "needAttention": "{{n}} richiedono attenzione",
+    "proposalsForYourMemory": "{{n}} proposte per la tua memoria"
+  },
+  "sidebar": {
+    "leftPanel": "Pannello sinistro",
+    "expandLeftPanel": "Apri il pannello sinistro",
+    "workspacePanels": "Pannelli di lavoro",
+    "collapseLeftPanel": "Chiudi il pannello sinistro"
+  },
+  "topBar": {
+    "searchRunsCtrlK": "Cerca sessioni (Ctrl+K)"
+  },
+  "usageBlocks": {
+    "noData": "Nessun dato",
+    "empty": "Nessuna connessione riporta dati di utilizzo.",
+    "lastKnownValue": "Ultimo valore noto",
+    "goHint": "Per le finestre Go (5h, settimana, mese) collega OpenCode alla Console: opencode auth login, poi opencode service restart.",
+    "kind": {
+      "windows": "Finestre di consumo",
+      "balance": "Saldo",
+      "stats": "Statistiche"
+    },
+    "noGoPlan": "Nessun piano Go su questo account: i numeri sono i totali di opencode stats."
+  },
+  "usageFooter": {
+    "noData": "Nessun dato di utilizzo",
+    "connectionUsage": "Utilizzo per connessione",
+    "openUsage": "Apri l’utilizzo",
+    "openUsageFor": "Apri l’utilizzo: {{figure}}"
+  },
+  "workbenchPage": {
+    "resizeSidebar": "Ridimensiona la barra laterale",
+    "resizeRightPanel": "Ridimensiona il pannello destro"
+  }
+}

@@ -1,0 +1,83 @@
+.l2 {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font: var(--fs-xs) / 1.3 var(--font-mono);
+  white-space: nowrap;
+}
+
+.l2 > span {
+  flex: none;
+}
+
+.l2 > .l2__what {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.l2.tick {
+  padding-left: 0;
+}
+
+.l2.tick > span:first-child {
+  color: var(--text-2);
+}
+
+/* row actions: hover/focus-revealed button, inline rename and paused hint */
+.row-more {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-left: -2px;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .list-row:hover .row-more,
+  .list-row.sel .row-more,
+  .row-more:focus-visible {
+    opacity: 1;
+  }
+
+  .row-more:hover {
+    background: var(--bg-hover);
+    color: var(--text-1);
+  }
+}
+
+.odot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: var(--sp-2);
+  border-radius: var(--r-pill);
+  background: var(--oc);
+}
+
+.odot.hollow {
+  border: 1.5px solid var(--text-3);
+  background: transparent;
+}
+
+.orch-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ic.pin {
+  flex: none;
+  margin-left: var(--sp-1);
+  color: var(--accent-fg);
+}

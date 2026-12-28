@@ -1,0 +1,21 @@
+{
+  "nextTodos": {
+    "nextInTodo": "Prossimi todo",
+    "allTodos": "Tutti i todo →"
+  },
+  "startTodoDialog": {
+    "startASession": "Avvia una sessione",
+    "effort": "Impegno: {{level}}"
+  },
+  "todoRow": {
+    "openSession": "Apri la sessione {{id}}",
+    "startSessionFor": "Avvia sessione per {{id}}"
+  },
+  "todoView": {
+    "loadingTodos": "Caricamento todo…",
+    "noTodosYet": "Ancora nessun todo.",
+    "doing": "In corso",
+    "done": "Fatti",
+    "next": "Prossimi"
+  }
+}

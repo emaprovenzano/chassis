@@ -1,0 +1,806 @@
+[
+  {
+    "seq": 0,
+    "ts": "2026-10-26T10:00:00.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "init",
+    "update": null,
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": {
+      "model": "claude-sonnet-5-5",
+      "_meta": {
+        "claude": {
+          "subtype": "init"
+        }
+      }
+    },
+    "channel": null
+  },
+  {
+    "seq": 1,
+    "ts": "2026-10-26T10:00:01.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+        "type": "text",
+        "text": "Looking at the parser."
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 1,
+    "ts": "2026-10-26T10:00:01.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "agent_thought_chunk",
+      "content": {
+        "type": "text",
+        "text": "Start with the tests."
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 2,
+    "ts": "2026-10-26T10:00:02.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "toolu_bash",
+      "title": "Run: uv run pytest -q tests/runs",
+      "kind": "execute",
+      "status": "in_progress",
+      "name": "Bash",
+      "rawInput": {
+        "command": "uv run pytest -q tests/runs"
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 3,
+    "ts": "2026-10-26T10:00:03.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "toolu_bash",
+      "status": "completed",
+      "content": [
+        {
+          "type": "content",
+          "content": {
+            "type": "text",
+            "text": "12 passed in 0.4s"
+          }
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 4,
+    "ts": "2026-10-26T10:00:04.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "toolu_edit",
+      "title": "Edit /w/proj/src/x.py",
+      "kind": "edit",
+      "status": "in_progress",
+      "name": "Edit",
+      "rawInput": {
+        "file_path": "/w/proj/src/x.py",
+        "old_string": "old line",
+        "new_string": "new line"
+      },
+      "locations": [
+        {
+          "path": "/w/proj/src/x.py"
+        }
+      ],
+      "content": [
+        {
+          "type": "diff",
+          "path": "/w/proj/src/x.py",
+          "oldText": "old line",
+          "newText": "new line"
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 5,
+    "ts": "2026-10-26T10:00:05.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "toolu_edit",
+      "status": "completed",
+      "content": [
+        {
+          "type": "content",
+          "content": {
+            "type": "text",
+            "text": "The file has been updated."
+          }
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 6,
+    "ts": "2026-10-26T10:00:06.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "toolu_multi",
+      "title": "Edit /w/proj/src/y.py",
+      "kind": "edit",
+      "status": "in_progress",
+      "name": "MultiEdit",
+      "rawInput": {
+        "file_path": "/w/proj/src/y.py",
+        "edits": [
+          {
+            "old_string": "a",
+            "new_string": "b"
+          },
+          {
+            "old_string": "c",
+            "new_string": "d"
+          }
+        ]
+      },
+      "locations": [
+        {
+          "path": "/w/proj/src/y.py"
+        }
+      ],
+      "content": [
+        {
+          "type": "diff",
+          "path": "/w/proj/src/y.py",
+          "oldText": "a",
+          "newText": "b"
+        },
+        {
+          "type": "diff",
+          "path": "/w/proj/src/y.py",
+          "oldText": "c",
+          "newText": "d"
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 7,
+    "ts": "2026-10-26T10:00:07.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "toolu_multi",
+      "status": "failed",
+      "content": [
+        {
+          "type": "content",
+          "content": {
+            "type": "text",
+            "text": "edit failed: no match"
+          }
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 8,
+    "ts": "2026-10-26T10:00:08.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "toolu_write",
+      "title": "Write /w/proj/src/new.py",
+      "kind": "edit",
+      "status": "in_progress",
+      "name": "Write",
+      "rawInput": {
+        "file_path": "/w/proj/src/new.py",
+        "content": "print('hi')\n"
+      },
+      "locations": [
+        {
+          "path": "/w/proj/src/new.py"
+        }
+      ],
+      "content": [
+        {
+          "type": "diff",
+          "path": "/w/proj/src/new.py",
+          "oldText": null,
+          "newText": "print('hi')\n"
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 9,
+    "ts": "2026-10-26T10:00:09.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "toolu_write",
+      "status": "completed",
+      "content": [
+        {
+          "type": "content",
+          "content": {
+            "type": "text",
+            "text": "File created successfully"
+          }
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 10,
+    "ts": "2026-10-26T10:00:10.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "toolu_read",
+      "title": "Read /w/proj/a.md",
+      "kind": "read",
+      "status": "in_progress",
+      "name": "Read",
+      "rawInput": {
+        "file_path": "/w/proj/a.md"
+      },
+      "locations": [
+        {
+          "path": "/w/proj/a.md"
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 11,
+    "ts": "2026-10-26T10:00:11.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "toolu_read",
+      "status": "completed",
+      "content": [
+        {
+          "type": "content",
+          "content": {
+            "type": "text",
+            "text": "# Title\n\n[image]"
+          }
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 12,
+    "ts": "2026-10-26T10:00:12.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "plan",
+      "entries": [
+        {
+          "content": "Read the spec",
+          "priority": "medium",
+          "status": "completed"
+        },
+        {
+          "content": "Write the translator",
+          "priority": "medium",
+          "status": "in_progress"
+        },
+        {
+          "content": "Run the checks",
+          "priority": "medium",
+          "status": "pending"
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 13,
+    "ts": "2026-10-26T10:00:13.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "toolu_task",
+      "title": "Task",
+      "kind": "other",
+      "status": "in_progress",
+      "name": "Task",
+      "rawInput": {
+        "description": "Map the schema",
+        "prompt": "Read the ACP schema and list the updates",
+        "subagent_type": "explore"
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 14,
+    "ts": "2026-10-26T10:00:14.000Z",
+    "source": "claude",
+    "parent_tool_call_id": "toolu_task",
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+        "type": "text",
+        "text": "The schema has 178 definitions."
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 15,
+    "ts": "2026-10-26T10:00:15.000Z",
+    "source": "claude",
+    "parent_tool_call_id": "toolu_task",
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call",
+      "toolCallId": "toolu_task_read",
+      "title": "Read /w/proj/schema.json",
+      "kind": "read",
+      "status": "in_progress",
+      "name": "Read",
+      "rawInput": {
+        "file_path": "/w/proj/schema.json"
+      },
+      "locations": [
+        {
+          "path": "/w/proj/schema.json"
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 16,
+    "ts": "2026-10-26T10:00:16.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "toolu_task",
+      "status": "completed",
+      "content": [
+        {
+          "type": "content",
+          "content": {
+            "type": "text",
+            "text": "Task finished"
+          }
+        }
+      ]
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 17,
+    "ts": "2026-10-26T10:00:17.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "user_message_chunk",
+      "content": {
+        "type": "text",
+        "text": "Please continue."
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 18,
+    "ts": "2026-10-26T10:00:18.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "tool_call_update",
+      "toolCallId": "toolu_bash",
+      "status": "failed"
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 18,
+    "ts": "2026-10-26T10:00:18.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "notice",
+      "severity": "warning",
+      "title": "Denied by policy",
+      "_meta": {
+        "claude": {
+          "subtype": "permission_denied",
+          "toolUseId": "toolu_bash",
+          "toolName": "Bash"
+        }
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 19,
+    "ts": "2026-10-26T10:00:19.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "notice",
+      "severity": "info",
+      "title": "Map the schema",
+      "_meta": {
+        "claude": {
+          "subtype": "task_started",
+          "toolUseId": "toolu_task"
+        }
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 20,
+    "ts": "2026-10-26T10:00:20.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "notice",
+      "severity": "info",
+      "title": "Task completed",
+      "_meta": {
+        "claude": {
+          "subtype": "task_notification",
+          "toolUseId": "toolu_task"
+        }
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 21,
+    "ts": "2026-10-26T10:00:21.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "permission_request",
+    "update": null,
+    "tool_view": null,
+    "permission": {
+      "approval_id": "ap-1234",
+      "toolCall": {
+        "toolCallId": "toolu_approve",
+        "title": "Run: git push",
+        "kind": "execute",
+        "status": "pending",
+        "name": "Bash",
+        "rawInput": {
+          "command": "git push"
+        }
+      },
+      "options": [
+        {
+          "optionId": "allow",
+          "name": "Approve",
+          "kind": "allow_once"
+        },
+        {
+          "optionId": "deny",
+          "name": "Deny",
+          "kind": "reject_once"
+        },
+        {
+          "optionId": "allow_always",
+          "name": "Always allow for this session",
+          "kind": "allow_always"
+        }
+      ]
+    },
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 22,
+    "ts": "2026-10-26T10:00:22.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "permission_resolved",
+    "update": null,
+    "tool_view": null,
+    "permission": {
+      "approval_id": "ap-1234",
+      "outcome": {
+        "outcome": "selected",
+        "optionId": "allow"
+      }
+    },
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 23,
+    "ts": "2026-10-26T10:00:23.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "turn_end",
+    "update": null,
+    "tool_view": null,
+    "permission": null,
+    "turn": {
+      "stopReason": "end_turn",
+      "is_error": false,
+      "text": "All checks passed.",
+      "_meta": {
+        "claude": {
+          "subtype": "success",
+          "cost_usd": 0.12,
+          "num_turns": 3
+        }
+      }
+    },
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 24,
+    "ts": "2026-10-26T10:00:24.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "turn_end",
+    "update": null,
+    "tool_view": null,
+    "permission": null,
+    "turn": {
+      "stopReason": "max_turn_requests",
+      "is_error": true,
+      "text": "Reached the turn limit.",
+      "_meta": {
+        "claude": {
+          "subtype": "error_max_turns",
+          "cost_usd": 0.5,
+          "num_turns": 40
+        }
+      }
+    },
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 25,
+    "ts": "2026-10-26T10:00:25.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "agent_thought_chunk",
+      "content": {
+        "type": "text",
+        "text": ""
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 29,
+    "ts": "2026-10-26T10:00:29.000Z",
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "notice",
+      "severity": "warning",
+      "title": "tool call without an id",
+      "_meta": {
+        "claude": {
+          "toolName": "Read"
+        }
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  },
+  {
+    "seq": 30,
+    "ts": null,
+    "source": "claude",
+    "parent_tool_call_id": null,
+    "truncated": false,
+    "type": "update",
+    "update": {
+      "sessionUpdate": "notice",
+      "severity": "warning",
+      "title": "unparseable line",
+      "_meta": {
+        "claude": {
+          "subtype": "unparseable"
+        }
+      }
+    },
+    "tool_view": null,
+    "permission": null,
+    "turn": null,
+    "init": null,
+    "channel": null
+  }
+]

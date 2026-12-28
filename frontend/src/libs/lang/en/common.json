@@ -1,0 +1,144 @@
+{
+  "errors": {
+    "model_not_offered": "{{connection}} no longer offers {{model}}: pick another one.",
+    "connection_unknown": "Unknown connection «{{connection}}»: pick one from the list.",
+    "effort_not_offered": "Model {{model}} does not offer effort «{{effort}}»: pick another.",
+    "first_turn_failed": "The agent of {{connection}}, with model {{model}}, could not answer: no session was created. Details in the log.",
+    "engine_start_failed": "{{connection}} did not start. Try again; details in the log.",
+    "update_running": "{{agent}} is already updating.",
+    "update_unknown_method": "Chassis does not know how to update {{agent}}: update it from the terminal.",
+    "CODEX_RESTRICTED": "Codex would load this project's own settings (.codex/). Trust the project, or remove .codex/, to use Codex here.",
+    "ANTIGRAVITY_RESTRICTED": "To use Antigravity, mark this project as trusted.",
+    "AGENT_RESTRICTED": "{{agent}} could load this project's own settings, and chassis cannot stop it. To use it here, trust the project.",
+    "AGENT_CONFIG_RESTRICTED": "{{agent}} would load this project's own settings ({{path}}). Trust the project, or remove {{path}}, to use it here.",
+    "draft_changed": "The spec changed after this draft was written: ask the lead for a new one.",
+    "turn_in_progress": "The agent is still working: try again when it has finished.",
+    "unknown": "Something went wrong. Details in the log.",
+    "editor_path_invalid": "The path {{path}} is not valid: it must stay inside the project and exist.",
+    "REGISTRY_UNWRITABLE": "This name or path cannot be saved in the project list: rename the folder or the project."
+  },
+  "colorField": {
+    "hex": "{{label}}, hex"
+  },
+  "continueExternal": {
+    "closingTheExternalSession": "Closing the external session…",
+    "couldNotContinueThe": "Could not continue the session"
+  },
+  "general": {
+    "agentModel": "The agent's default model",
+    "default": "Default",
+    "theChannelActionFailed": "The channel action failed",
+    "channelOpen": "Channel open",
+    "channelPaused": "Channel paused",
+    "channelClosed": "Channel closed",
+    "connection": "Connection",
+    "model": "Model",
+    "noModelAvailable": "No model available",
+    "effort": "Effort",
+    "save": "Save",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "somethingWentWrong": "Something went wrong",
+    "edit": "Edit",
+    "copySessionId": "Copy session id",
+    "reasoningEffort": "Reasoning effort",
+    "failed": "Failed",
+    "loading": "Loading…",
+    "files": "Files",
+    "refresh": "Refresh",
+    "recap": "Recap",
+    "searchFilesMemoryChats": "Search files, memory, chats, runs",
+    "settings": "Settings",
+    "usage": "Usage",
+    "todo": "Todo",
+    "spec": "Spec",
+    "newSession": "New session",
+    "sessionType": "Session type",
+    "startSession": "Start session",
+    "chooseAModel": "Choose a model",
+    "thisModelIsNo": "This model is no longer available: pick an existing one.",
+    "theModelListWas": "The model list was not refreshed.",
+    "memory": "Memory",
+    "pending": "{{n}} queued",
+    "project": "Project",
+    "confirm": "Confirm",
+    "dismiss": "Dismiss",
+    "push": "Push",
+    "userMemory": "User memory",
+    "close": "Close",
+    "back": "Back",
+    "remove": "Remove",
+    "running": "{{n}} running",
+    "language": "Language",
+    "remote": "Remote",
+    "continue": "Continue",
+    "openedOutsideChassis": "Opened outside chassis",
+    "messagesWithoutAUser": "Messages without a user action",
+    "actions": "Actions",
+    "worker": "Worker",
+    "models": "Models",
+    "saved": "Saved",
+    "aColourIsRrggbb": "A colour is #rrggbb.",
+    "running2": "Running",
+    "sessions": "Sessions",
+    "all": "All"
+  },
+  "memoryGrouping": {
+    "projectFile": "Project file"
+  },
+  "modalHeader": {
+    "closeEsc": "Close (Esc)"
+  },
+  "modelPicker": {
+    "searchModels": "Search models",
+    "selectAll": "Select all",
+    "none": "None",
+    "selected": "{{n}} selected",
+    "thisConnectionListsNo": "This connection lists no models.",
+    "noModelMatchesThe": "No model matches the search.",
+    "notAvailable": "Not available"
+  },
+  "timelineCard": {
+    "ok": "Ok"
+  },
+  "todos": {
+    "couldNotLoadThe": "Could not load the todo list"
+  },
+  "loadErrors": {
+    "fChannels": "Failed to load channels",
+    "fProviders": "Failed to load providers",
+    "fFiles": "Failed to load files",
+    "fMemory": "Failed to load memory",
+    "fRuns": "Failed to load runs"
+  },
+  "relativeTime": {
+    "justNow": "just now",
+    "minutesAgo": "{{n}}m ago",
+    "hoursAgo": "{{n}}h ago",
+    "daysAgo": "{{n}}d ago"
+  },
+  "login": {
+    "okUntil": "Signed in, valid until {{date}}.",
+    "okNoExpiry": "Credentials present (expiry not shown by this agent).",
+    "expiredOn": "Login expired on {{date}}.",
+    "expired": "Login expired.",
+    "signedOut": "Not signed in.",
+    "signInWith": "Sign in with",
+    "signInSettings": "Sign in from its own settings.",
+    "unknown": "Login state unknown.",
+    "invalid": "Login not valid: sign in again to {{agent}}.",
+    "account": "Account {{name}}",
+    "apiKey": "API key",
+    "reconnectConsole": "Reconnect OpenCode to the Console."
+  },
+  "editorPicker": {
+    "choose": "Choose editor",
+    "title": "Choose the editor",
+    "searching": "Looking for the installed editors…",
+    "noneFound": "No editor found on this machine.",
+    "couldNotDetect": "Could not read the installed editors."
+  },
+  "sidePanel": {
+    "close": "Close"
+  }
+}

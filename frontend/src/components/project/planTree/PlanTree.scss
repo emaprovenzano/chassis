@@ -1,0 +1,19 @@
+.add-tree,
+.add-tree ul {
+  margin: 0;
+  padding-left: var(--sp-5);
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+
+.add-tree li {
+  padding-block: var(--sp-1);
+}
+
+.add-tree {
+  padding-left: 0;
+}
+
+.add-tree__note {
+  color: var(--text-2);
+}

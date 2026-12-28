@@ -1,0 +1,51 @@
+/* The steps of the stop: label on the left, state icon in a fixed box on the right. */
+.stop-steps-modal {
+  min-inline-size: 22rem;
+}
+
+.stop-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+}
+
+.stop-steps__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  min-height: 1.5rem;
+}
+
+.stop-steps__label {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.stop-steps__state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+}
+
+.stop-steps__done {
+  flex: none;
+  color: var(--success);
+}
+
+.stop-steps__waiting {
+  flex: none;
+  color: var(--text-3);
+}
+
+.stop-steps__off-body {
+  margin-bottom: 0;
+}

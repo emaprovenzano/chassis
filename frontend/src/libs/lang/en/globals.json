@@ -1,0 +1,65 @@
+{
+  "backendStatus": {
+    "connectingToBackend": "Connecting to backend…",
+    "backendOnline": "Backend online",
+    "backendOffline": "Backend offline"
+  },
+  "centerPanel": {
+    "backToRecap": "Back to recap"
+  },
+  "mobileNav": {
+    "panes": "Panes",
+    "browse": "Browse",
+    "main": "Main"
+  },
+  "offlineDialog": {
+    "connectionLost": "Connection lost",
+    "notLoggedIn": "Not logged in",
+    "theServerIsNot": "The server is not reachable. Reconnecting automatically; your draft is kept.",
+    "notLoggedInBody": "This browser is not logged in. Run `chassis` (or `chassis open`) in a terminal to log in again. Your draft is kept."
+  },
+  "rightPanel": {
+    "sidePanel": "Side panel",
+    "copyPath": "Copy path",
+    "closePanel": "Close panel"
+  },
+  "runPane": {
+    "noSessionSelected": "No session selected",
+    "pickARunFrom": "Pick a run from the Sessions tab to see its events and terminal."
+  },
+  "shared": {
+    "needAttention": "{{n}} need attention",
+    "proposalsForYourMemory": "{{n}} proposals for your memory"
+  },
+  "sidebar": {
+    "leftPanel": "Left panel",
+    "expandLeftPanel": "Expand left panel",
+    "workspacePanels": "Workspace panels",
+    "collapseLeftPanel": "Collapse left panel"
+  },
+  "topBar": {
+    "searchRunsCtrlK": "Search runs (Ctrl+K)"
+  },
+  "usageBlocks": {
+    "noData": "No data",
+    "empty": "No connection reports usage data.",
+    "lastKnownValue": "Last known value",
+    "goHint": "For the Go windows (5h, week, month) connect OpenCode to the Console: opencode auth login, then opencode service restart.",
+    "kind": {
+      "windows": "Usage windows",
+      "balance": "Balance",
+      "stats": "Statistics"
+    },
+    "noGoPlan": "No Go plan on this account: the figures are the opencode stats totals."
+  },
+  "usageFooter": {
+    "noData": "No usage data",
+    "connectionUsage": "Connection usage",
+    "openUsage": "Open usage",
+    "openUsageFor": "Open usage: {{figure}}"
+  },
+  "workbenchPage": {
+    "resizeSidebar": "Resize sidebar",
+    "resizeRightPanel": "Resize right panel"
+  }
+}

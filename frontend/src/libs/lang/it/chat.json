@@ -1,0 +1,203 @@
+{
+  "answerTools": {
+    "copied": "Copiato",
+    "copyAnswer": "Copia la risposta",
+    "exportAnswerMd": "Esporta la risposta (.md)"
+  },
+  "approvalCard": {
+    "inFolder": "Nella cartella",
+    "waiting": "In attesa",
+    "reasonOptional": "Motivo (facoltativo)",
+    "reasonForDenying": "Motivo del rifiuto",
+    "approve": "Consenti",
+    "deny": "Nega",
+    "alwaysAllowForThis": "Consenti sempre",
+    "aApproveDDeny": "A consenti · D nega",
+    "approved": "Approvata",
+    "alwaysAllowed": "Sempre consentita",
+    "denied": "Negata",
+    "resolved": "Risolta",
+    "expired": "Scaduta",
+    "approvalNeededFor": "Approvazione necessaria per {{name}}",
+    "request": "{{name}}: richiesta {{label}}",
+    "wants": "{{who}} vuole {{action}}",
+    "agent": "L’agente",
+    "showJson": "Mostra JSON",
+    "hideJson": "Nascondi JSON",
+    "alwaysScope": {
+      "command": "Sempre, solo per questo comando esatto: {{value}}",
+      "host": "Sempre, per gli indirizzi su {{value}}",
+      "project_files": "Sempre, per {{value}} sui file di questo progetto",
+      "tool": "Sempre, per lo strumento {{value}}"
+    },
+    "action": {
+      "read": "leggere",
+      "edit": "modificare",
+      "create": "creare",
+      "delete": "eliminare",
+      "move": "spostare",
+      "search": "cercare",
+      "execute": "eseguire",
+      "fetch": "scaricare",
+      "switch_mode": "cambiare modalità",
+      "other": "usare uno strumento",
+      "mcp": "usare uno strumento"
+    }
+  },
+  "approvalDecisions": {
+    "requestExpiredTheSession": "Richiesta scaduta: la sessione è stata interrotta.",
+    "couldNotSendThe": "Impossibile inviare la decisione"
+  },
+  "attachButton": {
+    "attachFilesComingSoon": "Allega file — in arrivo",
+    "attach": "Allega"
+  },
+  "channelCard": {
+    "spec": "Spec",
+    "branch": "Branch",
+    "folder": "Cartella",
+    "pending": "In coda",
+    "queuedHint": "Consegnato quando {{name}} è libero",
+    "session": "Sessione",
+    "delivered": "Consegnato",
+    "dropped": "Scartato",
+    "draft": "Bozza",
+    "channelIs": "Il canale è {{status}}",
+    "channelDraft": "Bozza di canale",
+    "messageToAnotherProject": "Messaggio a un altro progetto",
+    "projectsReason": "I due lead si scambiano solo messaggi: nessuno può modificare il progetto dell'altro.",
+    "draftWaiting": "In attesa: è sopra la casella di testo",
+    "target": "Destinatario",
+    "pickASession": "Scegli una sessione…",
+    "busy": "occupata",
+    "newReasoningSession": "Nuova sessione lead",
+    "newWorkerSpecIn": "Nuovo worker (spec nel messaggio)",
+    "send": "Invia",
+    "cancel": "Annulla",
+    "sendNow": "Invia ora",
+    "drop": "Scarta"
+  },
+  "draftDock": {
+    "waiting": "{{n}} in attesa"
+  },
+  "chatView": {
+    "nothingToExportYet": "Ancora nulla da esportare",
+    "load20EarlierMessages": "Carica 20 messaggi precedenti",
+    "sendAMessageTo": "Invia un messaggio per avviare la sessione.",
+    "loading": "Caricamento della conversazione…",
+    "jumpToLatest": "Vai all’ultimo",
+    "approvalWaiting_one": "{{count}} approvazione in attesa",
+    "approvalWaiting_other": "{{count}} approvazioni in attesa",
+    "session": "Sessione {{title}}",
+    "continuedFromTerminal": "Continuata dal terminale",
+    "draftsWaiting": "Bozze in attesa"
+  },
+  "closedBar": {
+    "sessionNotActive": "Sessione non attiva ·",
+    "sessionClosed": "Sessione chiusa ·",
+    "itWasInterruptedDuring": "È stata interrotta durante un turno.",
+    "resuming": "Ripresa in corso…",
+    "resumeFromHere": "Riprendi da qui",
+    "reopening": "Riapertura…",
+    "reopen": "Riapri",
+    "couldNotReopenThe": "Impossibile riaprire la sessione",
+    "externalRunning": "La sessione esterna è ancora in esecuzione. Chiudila a mano e riprova.",
+    "externalRunningPid": "La sessione esterna (pid {{pid}}) è ancora in esecuzione. Chiudila a mano e riprova."
+  },
+  "composer": {
+    "couldNotSendThe": "Impossibile inviare il messaggio",
+    "couldNotStopThe": "Impossibile fermare il turno",
+    "couldNotChangeThe": "Impossibile cambiare la modalità permessi",
+    "couldNotChangeTheEffort": "Impossibile cambiare l’impegno",
+    "writeAMessageFor": "Scrivi un messaggio — / per i comandi, @ per i file",
+    "sendMessage": "Invia messaggio",
+    "sendEnter": "Invia (Invio)",
+    "permissionMode": "Modalità permessi",
+    "turnStillRunning": "Un turno è ancora in corso: fermalo o aspetta che finisca.",
+    "noAgentCommands": "Nessun comando dall’agente"
+  },
+  "composerBox": {
+    "suggestions": "Suggerimenti",
+    "stop": "Ferma"
+  },
+  "contextReadout": {
+    "contextUsed": "Contesto usato",
+    "turn_one": "{{count}} turno",
+    "turn_other": "{{count}} turni"
+  },
+  "fileMentions": {
+    "filesInThisMessage": "File in questo messaggio",
+    "remove": "Rimuovi {{name}}"
+  },
+  "gateCard": {
+    "skipped": "Saltato",
+    "timeout": "Tempo scaduto",
+    "passed": "Superato",
+    "couldNotLoadThe": "Impossibile caricare l’output",
+    "checkpoint": "Checkpoint {{n}}",
+    "skippedNoChecksConfigured": "Saltato — nessun controllo configurato",
+    "hideOutput": "Nascondi output",
+    "output": "Output",
+    "noProjectChecksAre": "Nessun controllo di progetto è configurato per i repo di questa spec.",
+    "refused": {
+      "restricted": "Non eseguiti: il progetto è in modalità limitata.",
+      "not_accepted": "Non eseguiti: i check sono cambiati da quando li hai accettati (Impostazioni › Check)."
+    }
+  },
+  "planCard": {
+    "plan": "Piano",
+    "noStepsYet": "Ancora nessun passo.",
+    "high": "Alta",
+    "low": "Bassa"
+  },
+  "markdown": {
+    "image": "Immagine: {{alt}}",
+    "imageNoAlt": "Immagine"
+  },
+  "sessionMenu": {
+    "couldNotCopy": "Impossibile copiare",
+    "couldNotCloseThe": "Impossibile chiudere la sessione",
+    "sessionActions": "Azioni della sessione",
+    "exportConversationMd": "Esporta conversazione (.md)",
+    "continueInATerminal": "Continua in un terminale",
+    "closeSession": "Chiudi sessione",
+    "closeThisSession": "Chiudere questa sessione?",
+    "aRunningTurnWill": "Un turno in corso sarà fermato."
+  },
+  "shared": {
+    "message": "Messaggio",
+    "channel": "Canale"
+  },
+  "eventNode": {
+    "details": "Dettagli"
+  },
+  "userBubble": {
+    "you": "Tu"
+  },
+  "turnWork": {
+    "worked_one": "Ha lavorato per {{duration}} · {{count}} strumento",
+    "worked_other": "Ha lavorato per {{duration}} · {{count}} strumenti",
+    "workedNoTime_one": "Ha lavorato · {{count}} strumento",
+    "workedNoTime_other": "Ha lavorato · {{count}} strumenti",
+    "working": "Al lavoro da {{duration}}",
+    "workingNoTime": "Al lavoro"
+  },
+  "notice": {
+    "outside_roots": {
+      "title": "Chassis ha bloccato la modifica di {{path}}",
+      "body": "Il lead scrive solo in {{roots}}: per i file del progetto delega a un worker."
+    },
+    "memory_files": {
+      "title": "Chassis ha bloccato la modifica di {{path}}",
+      "body": "I file di memoria e di contesto si scrivono con gli strumenti di memoria (mem_append, mem_str_replace, mem_write), non con gli strumenti per i file."
+    },
+    "user_memory": {
+      "title": "Chassis ha bloccato la modifica di {{path}}",
+      "body": "La memoria dell’utente non si scrive con gli strumenti per i file: la modifica va proposta con uno strumento di memoria e confermata dall’utente nella coda della scheda Memoria."
+    },
+    "other_project": {
+      "title": "Chassis ha bloccato la modifica di {{path}}",
+      "body": "Il file appartiene a un altro progetto. Una sessione non modifica mai un altro progetto."
+    }
+  }
+}

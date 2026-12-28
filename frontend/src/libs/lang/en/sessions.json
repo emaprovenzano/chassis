@@ -1,0 +1,203 @@
+{
+  "sessionCard": {
+    "title": "Session details",
+    "subagentsLabel": "Subagents",
+    "subagents": "Subagents · {{n}} running",
+    "subagentRunning": "Running",
+    "actions": {
+      "openFolder": "Open folder",
+      "openIn": "Open {{path}} in {{editor}}"
+    },
+    "couldNotOpenFolder": "Could not open the folder",
+    "couldNotOpenEditor": "Could not open the editor",
+    "status": {
+      "running": "Running",
+      "done": "Done",
+      "error": "Failed",
+      "stopped": "Stopped"
+    },
+    "theProject": "project"
+  },
+  "activity": {
+    "waitingForYourApproval": "Waiting for your approval",
+    "running": "Running {{name}}: {{summary}}…",
+    "running2": "Running {{name}}…",
+    "thinking": "Thinking…"
+  },
+  "contextMenuItems": {
+    "open": "Open",
+    "rename": "Rename",
+    "markAsRead": "Mark as read",
+    "fork": "Fork",
+    "unpin": "Unpin",
+    "pinKeepFromDeletion": "Pin (keep from deletion)",
+    "delete": "Delete…",
+    "continueInChassis": "Continue in chassis",
+    "hideFromList": "Hide from list…",
+    "viewDiff": "View diff",
+    "markDone": "Mark done",
+    "archive": "Archive"
+  },
+  "eventFlow": {
+    "thought": "Thought",
+    "thoughtForS": "Thought for {{n}}s",
+    "thoughtForMS": "Thought for {{m}}m {{s}}s"
+  },
+  "eyebrow": {
+    "1SessionNeedsYou": "1 session needs you",
+    "sessionsNeedYou": "{{n}} sessions need you"
+  },
+  "recapView": {
+    "deleted": "Deleted",
+    "deletedMAgo": "Deleted {{n}}m ago",
+    "deletedHAgo": "Deleted {{n}}h ago",
+    "deletedDAgo": "Deleted {{n}}d ago",
+    "select": "Select {{title}}",
+    "recapSections": "Recap sections",
+    "select2": "Select",
+    "deleteForever2": "Delete forever",
+    "emptyTrash": "Empty trash",
+    "filterSessions": "Filter sessions",
+    "filterByTitleRepo": "Filter by title, repo or branch",
+    "filterByStatus": "Filter by status",
+    "theTrashIsEmpty": "The trash is empty.",
+    "restore": "Restore",
+    "noSessionsYet": "No sessions yet.",
+    "noSessionMatchesThis": "No session matches this filter.",
+    "subShells": "{{n}} sub-shells",
+    "pages": "Pages",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "workers": "Workers · {{n}}",
+    "otherSessions": "Other sessions · {{n}}",
+    "allSessionsInThe": "All {{n}} sessions in the trash are deleted for good. This cannot be undone.",
+    "theyAreDeletedFor": "They are deleted for good and cannot be restored. Project memory is not affected.",
+    "trash": "Trash",
+    "deleteSessionForever_one": "Delete {{count}} session forever?",
+    "deleteSessionForever_other": "Delete {{count}} sessions forever?",
+    "deleteSession_one": "Delete {{count}} session?",
+    "deleteSession_other": "Delete {{count}} sessions?",
+    "couldNotLoadThe": "Could not load the trash",
+    "couldNotRestoreThe": "Could not restore the session",
+    "couldNotDeleteFrom": "Could not delete from the trash",
+    "emptyTheTrash": "Empty the trash?",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "couldNotDelete_one": "Could not delete {{count}} session",
+    "couldNotDelete_other": "Could not delete {{count}} sessions",
+    "collapseTitle": "Collapse {{title}}",
+    "expandTitle": "Expand {{title}}",
+    "moveToTrashBody": "They move to the trash and can be restored. Project memory is not affected.",
+    "deletedStayHere": "Deleted sessions stay here until you delete them for good. Project memory is never affected. Claude Code sessions opened outside chassis are only removed from chassis: their Claude Code file stays.",
+    "selectAll": "Select all",
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "claudeCode": "Claude Code"
+  },
+  "runRow": {
+    "messagesWaitingInA": "{{n}} messages waiting in a channel",
+    "openChannel": "Open channel",
+    "pinned": "Pinned",
+    "theWorkerSentIts": "The worker sent its final report: the lead checks it",
+    "reportSent": "Report sent",
+    "select": "Select {{title}}",
+    "rename": "Rename {{title}}",
+    "actionsFor": "Actions for {{title}}",
+    "orchestrator": "Lead: {{title}}",
+    "state": {
+      "approval": "Approval",
+      "working": "Working",
+      "yourTurn": "Your turn",
+      "new": "New",
+      "open": "Open",
+      "closed": "Closed",
+      "error": "Error",
+      "lost": "Lost"
+    },
+    "starting": "Starting"
+  },
+  "runsRecap": {
+    "needsYou": "Needs you",
+    "active": "Active",
+    "closed": "Closed"
+  },
+  "sessions": {
+    "reasoning": "Lead",
+    "plansWritesSpecsNever": "Plans, writes specs, never edits code",
+    "implementsASpecIn": "Implements a spec in its own worktrees"
+  },
+  "sessionsPanel": {
+    "theSessionWillBe": "The session will be marked done.",
+    "itDisappearsFromThe": "It disappears from the list. The Claude Code transcript is not touched.",
+    "hide": "Hide",
+    "itMovesToThe": "It moves to the trash and can be restored. Project memory is not affected.",
+    "openTheNewSession": "Open the new session form",
+    "runs": "Runs",
+    "orchestrator": "Lead · {{n}}",
+    "worker": "Worker · {{n}}",
+    "couldNotRenameThe": "Could not rename the run",
+    "couldNotCompleteThe": "Could not complete the action",
+    "loadingRuns": "Loading runs…",
+    "closeTitle": "Close \"{{title}}\"?",
+    "hideTitle": "Hide \"{{title}}\"?",
+    "deleteTitle": "Delete \"{{title}}\"?",
+    "archiveInTurn": "The session is working or waiting for you: archive it when it is done.",
+    "recent": "Recent",
+    "all": "All →"
+  },
+  "sessionsPrefs": {
+    "ask": "Ask",
+    "acceptEdits": "Accept edits",
+    "auto": "Auto",
+    "autoNeverAsks": "Never asks: every action runs with your own permissions, even outside the project.",
+    "plan": "Plan",
+    "askBeforeEditsAnd": "Ask before edits and commands (some agents run read-only commands without asking)",
+    "autoApproveFileEdits": "Auto-approve file edits; other commands still ask",
+    "readOnlyPlanningNo": "Read-only planning, no edits"
+  },
+  "shared": {
+    "delete": "Delete"
+  },
+  "statusPill": {
+    "yourTurn": "Your turn",
+    "waitingApproval": "Waiting approval",
+    "idle": "Idle",
+    "done": "Done",
+    "error": "Error",
+    "lost": "Lost"
+  },
+  "takeoverDialog": {
+    "sessionOpenInAnother": "Session open in another window",
+    "closeAndContinue": "Close and continue",
+    "openInTerminal": "This conversation is open in a terminal. Close it there and continue here?",
+    "openInTerminalPid": "This conversation is open in a terminal (pid {{pid}}). Close it there and continue here?"
+  },
+  "providerBadge": {
+    "unknownConnection": "Unknown connection"
+  },
+  "subagentPanel": {
+    "title": "Subagent",
+    "prompt": "Request",
+    "calls": "Calls",
+    "result": "Result"
+  },
+  "channelsModal": {
+    "title": "Channels",
+    "thisProject": "This project",
+    "otherProjects": "Other projects",
+    "open": "Open",
+    "paused": "Paused",
+    "closed": "Closed",
+    "pausedChannels": "{{n}} paused channels",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pausedHint": "Paused: no message is delivered until you resume it.",
+    "closeTitle": "Close this channel?",
+    "closeBody": "Messages still waiting are dropped.",
+    "noChannels": "No conversations between sessions yet.",
+    "noMessages": "No messages yet.",
+    "messagesFailed": "Could not load the messages",
+    "loadingMessages": "Loading messages…"
+  }
+}

@@ -1,0 +1,151 @@
+/* The one timeline card (ui/TimelineCard): header row chevron · icon · name · reference · result. */
+.tcard {
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+  font-size: var(--fs-sm);
+}
+
+.tcard--pending {
+  border-color: var(--border-strong);
+}
+
+.tcard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tcard__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 2.125rem;
+  padding: 0 var(--sp-4);
+  overflow: hidden;
+  text-align: left;
+}
+
+button.tcard__head {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.tcard__head:hover {
+    background: var(--bg-hover);
+  }
+}
+
+.tcard__chev {
+  flex: none;
+  color: var(--text-3);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.tcard.is-open > .tcard__head > .tcard__chev {
+  transform: rotate(90deg);
+}
+
+.tcard__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-3);
+}
+
+.tcard__name {
+  flex: none;
+  font-weight: 600;
+}
+
+.tcard__ref {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font: var(--fs-xs) var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tcard__meta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-mono);
+}
+
+.tcard__mark {
+  flex: none;
+}
+
+.tcard__mark--ok {
+  color: var(--success);
+}
+
+.tcard__mark--fail {
+  color: var(--danger);
+}
+
+.tcard__spin {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--info-soft);
+  border-top-color: var(--info);
+  border-radius: 50%;
+  animation: tcard-spin 0.9s linear infinite;
+}
+
+@keyframes tcard-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.tcard__body {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tcard__pad {
+  padding: var(--sp-4);
+}
+
+/* a body that brings its own top rule (diffs, terminals) does not double the card's */
+.tcard__body > .body-block {
+  border-top: 0;
+}
+
+/* variant row: one line on the thread (a tool call), the body opens under it */
+.tcard--row {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.tcard--row > .tcard__head {
+  min-height: 1.625rem;
+  padding: 0;
+  border-radius: var(--r-sm);
+}
+
+.tcard--row .tcard__name {
+  font-weight: 500;
+}
+
+.tcard--row[data-result="fail"] .tcard__name,
+.tcard--row[data-result="fail"] .tcard__ref,
+.tcard--row[data-result="fail"] .tcard__meta {
+  color: var(--danger);
+}
+
+.tcard--row > .tcard__body {
+  margin: var(--sp-1) 0 var(--sp-3) var(--sp-6);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+}

@@ -1,0 +1,113 @@
+/* The waiting drafts above the composer: one card box with head, content and actions. */
+.draft-dock {
+  flex: none;
+  padding: 0 var(--sp-5) var(--sp-3);
+}
+
+.draft-dock__box {
+  display: flex;
+  flex-direction: column;
+  max-height: min(60vh, 32rem);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+}
+
+.draft-dock__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  min-height: 2.125rem;
+  padding: var(--sp-2) var(--sp-4);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.draft-dock__head--single .tcard__ref {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font: var(--fs-xs) var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-dock__head--tabs {
+  padding: 0 var(--sp-4) 0 0;
+}
+
+.draft-dock__tablist {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.draft-dock__tablist .tabs {
+  width: max-content;
+  min-width: 100%;
+  border-bottom: 0;
+}
+
+.draft-dock__tablist .tabs__tab {
+  flex: 1 0 7rem;
+  min-width: 7rem;
+}
+
+/* In this dock the labels stay visible on a phone and in a narrow container. */
+.draft-dock .tabs--panel .tabs__label {
+  display: inline;
+}
+
+@media (max-width: 720px) {
+  .draft-dock .tabs--panel .tabs__label {
+    display: inline;
+  }
+}
+
+.draft-dock__count {
+  flex: none;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.draft-dock__panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.draft-dock__panel[hidden] {
+  display: none;
+}
+
+.draft-dock__panel .chan-dock__content {
+  flex: 1;
+  min-height: 0;
+  padding: var(--sp-3) var(--sp-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.draft-dock__panel .chan-error {
+  flex: none;
+  margin: 0;
+  padding: 0 var(--sp-4) var(--sp-2);
+}
+
+.draft-dock__panel .chan-acts {
+  flex: none;
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--border-subtle);
+}

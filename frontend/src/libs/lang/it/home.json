@@ -1,0 +1,25 @@
+{
+  "homeScreen": {
+    "itMayHaveBeen": "Potrebbe essere stata eliminata.",
+    "sessionNotFound": "Sessione non trovata",
+    "todoLinkFailed": "La sessione è partita, ma non è stato possibile collegarla al todo {{id}}.",
+    "todoLinkRetry": "Riprova",
+    "todoStillNotLinked": "Impossibile collegare la sessione al todo."
+  },
+  "newSessionForm": {
+    "couldNotCreateThe": "Impossibile creare la sessione",
+    "theAgentCouldNotStart": "L'agente non ha avviato la sessione",
+    "hi": "Ciao {{name}},",
+    "hi2": "Ciao,",
+    "whatAreWeWorking": "che facciamo oggi?",
+    "addDetailsForThis": "Aggiungi dettagli per questo compito",
+    "describeTheTaskOr": "Descrivi il compito, o indica una spec",
+    "describeTheTaskFor": "Descrivi il compito. / per i comandi, @ per i file",
+    "startEnter": "Avvia (Invio)"
+  },
+  "startStages": {
+    "agent": "Avvio {{agent}}…",
+    "session": "Apertura sessione…",
+    "waiting": "In attesa della risposta…"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "description": "One event from a run log on the wire.\n\nThe envelope is chassis' (a log line is not an ACP frame); ``update``, ``permission``,\n``turn`` and ``init`` carry ACP v1 payloads exactly as the protocol defines them, so their\nkeys stay camelCase. They are plain dicts on purpose: the translator emits JSON and the tests\nvalidate it against the pinned ACP schema, instead of duplicating 178 schema definitions.",
+  "properties": {
+    "channel": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Channel"
+    },
+    "init": {
+      "$comment": "Open object: an ACP v1 payload exactly as the protocol defines it (camelCase keys); chassis tests validate it against agentclientprotocol schema/v1 at commit d971c3ae0fbf.",
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Init"
+    },
+    "parent_tool_call_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Tool Call Id"
+    },
+    "permission": {
+      "$comment": "Open object: an ACP v1 payload exactly as the protocol defines it (camelCase keys); chassis tests validate it against agentclientprotocol schema/v1 at commit d971c3ae0fbf.",
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Permission"
+    },
+    "seq": {
+      "title": "Seq",
+      "type": "integer"
+    },
+    "source": {
+      "default": "claude",
+      "enum": [
+        "claude",
+        "acp"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "tool_view": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Tool View"
+    },
+    "truncated": {
+      "default": false,
+      "title": "Truncated",
+      "type": "boolean"
+    },
+    "ts": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ts"
+    },
+    "turn": {
+      "$comment": "Open object: an ACP v1 payload exactly as the protocol defines it (camelCase keys); chassis tests validate it against agentclientprotocol schema/v1 at commit d971c3ae0fbf.",
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Turn"
+    },
+    "type": {
+      "enum": [
+        "update",
+        "permission_request",
+        "permission_resolved",
+        "turn_end",
+        "init",
+        "channel"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "update": {
+      "$comment": "Open object: an ACP v1 payload exactly as the protocol defines it (camelCase keys); chassis tests validate it against agentclientprotocol schema/v1 at commit d971c3ae0fbf.",
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Update"
+    }
+  },
+  "required": [
+    "seq",
+    "type"
+  ],
+  "title": "ChassisEvent",
+  "type": "object"
+}

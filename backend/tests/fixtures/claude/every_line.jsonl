@@ -1,0 +1,31 @@
+{"type": "system", "subtype": "init", "model": "claude-sonnet-5-5", "session_id": "synthetic-1", "timestamp": "2026-10-26T10:00:00.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Looking at the parser."}, {"type": "thinking", "thinking": "Start with the tests."}]}, "parent_tool_use_id": null, "timestamp": "2026-10-26T10:00:01.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_bash", "name": "Bash", "input": {"command": "uv run pytest -q tests/runs"}}]}, "parent_tool_use_id": null, "timestamp": "2026-10-26T10:00:02.000Z"}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_bash", "content": [{"type": "text", "text": "12 passed in 0.4s"}], "is_error": false}]}, "timestamp": "2026-10-26T10:00:03.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_edit", "name": "Edit", "input": {"file_path": "/w/proj/src/x.py", "old_string": "old line", "new_string": "new line"}}]}, "timestamp": "2026-10-26T10:00:04.000Z"}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_edit", "content": [{"type": "text", "text": "The file has been updated."}], "is_error": false}]}, "timestamp": "2026-10-26T10:00:05.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_multi", "name": "MultiEdit", "input": {"file_path": "/w/proj/src/y.py", "edits": [{"old_string": "a", "new_string": "b"}, {"old_string": "c", "new_string": "d"}]}}]}, "timestamp": "2026-10-26T10:00:06.000Z"}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_multi", "content": [{"type": "text", "text": "edit failed: no match"}], "is_error": true}]}, "timestamp": "2026-10-26T10:00:07.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_write", "name": "Write", "input": {"file_path": "/w/proj/src/new.py", "content": "print('hi')\n"}}]}, "timestamp": "2026-10-26T10:00:08.000Z"}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_write", "content": "File created successfully", "is_error": false}]}, "timestamp": "2026-10-26T10:00:09.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_read", "name": "Read", "input": {"file_path": "/w/proj/a.md"}}]}, "timestamp": "2026-10-26T10:00:10.000Z"}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_read", "content": [{"type": "text", "text": "# Title\n"}, {"type": "image", "source": {"type": "base64", "data": "AAAA"}}], "is_error": false}]}, "timestamp": "2026-10-26T10:00:11.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_todo", "name": "TodoWrite", "input": {"todos": [{"content": "Read the spec", "status": "completed", "activeForm": "Reading the spec"}, {"content": "Write the translator", "status": "in_progress", "activeForm": "Writing the translator"}, {"content": "Run the checks", "status": "pending", "activeForm": "Running the checks"}]}}]}, "timestamp": "2026-10-26T10:00:12.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_task", "name": "Task", "input": {"description": "Map the schema", "prompt": "Read the ACP schema and list the updates", "subagent_type": "explore"}}]}, "timestamp": "2026-10-26T10:00:13.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "The schema has 178 definitions."}]}, "parent_tool_use_id": "toolu_task", "timestamp": "2026-10-26T10:00:14.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_task_read", "name": "Read", "input": {"file_path": "/w/proj/schema.json"}}]}, "parent_tool_use_id": "toolu_task", "timestamp": "2026-10-26T10:00:15.000Z"}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_task", "content": [{"type": "text", "text": "Task finished"}], "is_error": false}]}, "timestamp": "2026-10-26T10:00:16.000Z"}
+{"type": "user", "message": {"role": "user", "content": [{"type": "text", "text": "Please continue."}]}, "timestamp": "2026-10-26T10:00:17.000Z"}
+{"type": "system", "subtype": "permission_denied", "tool_name": "Bash", "tool_use_id": "toolu_bash", "message": "Denied by policy", "timestamp": "2026-10-26T10:00:18.000Z"}
+{"type": "system", "subtype": "task_started", "tool_use_id": "toolu_task", "description": "Map the schema", "timestamp": "2026-10-26T10:00:19.000Z"}
+{"type": "system", "subtype": "task_notification", "tool_use_id": "toolu_task", "status": "completed", "summary": "Task completed", "timestamp": "2026-10-26T10:00:20.000Z"}
+{"type": "chassis", "subtype": "approval_request", "approval_id": "ap-1234", "tool_name": "Bash", "tool_use_id": "toolu_approve", "input": {"command": "git push"}, "timestamp": "2026-10-26T10:00:21.000Z"}
+{"type": "chassis", "subtype": "approval_resolved", "approval_id": "ap-1234", "decision": "allow", "timestamp": "2026-10-26T10:00:22.000Z"}
+{"type": "result", "subtype": "success", "result": "All checks passed.", "total_cost_usd": 0.12, "num_turns": 3, "timestamp": "2026-10-26T10:00:23.000Z"}
+{"type": "result", "subtype": "error_max_turns", "result": "Reached the turn limit.", "total_cost_usd": 0.5, "num_turns": 40, "timestamp": "2026-10-26T10:00:24.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "redacted_thinking", "data": "encrypted"}]}, "timestamp": "2026-10-26T10:00:25.000Z"}
+{"type": "system", "subtype": "hook_started", "hook_name": "x", "timestamp": "2026-10-26T10:00:26.000Z"}
+{"type": "system", "subtype": "thinking_tokens", "estimated_tokens": 9, "timestamp": "2026-10-26T10:00:27.000Z"}
+{"type": "rate_limit_event", "rate_limit_info": {}, "timestamp": "2026-10-26T10:00:28.000Z"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "/w/proj/b.md"}}]}, "timestamp": "2026-10-26T10:00:29.000Z"}
+{"type": "assistant", "message": {"content": [

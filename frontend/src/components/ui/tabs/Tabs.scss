@@ -1,0 +1,92 @@
+/* The one tab list (ui/Tabs): panel tabs with an underline, and the segmented switch. */
+.tabs {
+  display: flex;
+  flex: none;
+  min-width: 0;
+}
+
+.tabs__tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition:
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+
+.tabs__tab:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabs__tab:hover:not(.on) {
+    color: var(--text-1);
+  }
+}
+
+/* panel: one underline per selected tab, tabs share the width */
+.tabs--panel {
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs--panel .tabs__tab {
+  flex: 1 1 0;
+  height: var(--pane-bar-h);
+  margin-bottom: -1px;
+  padding: 0 var(--sp-3);
+  border-bottom: 2px solid transparent;
+}
+
+.tabs--panel .tabs__tab.on {
+  border-bottom-color: var(--accent);
+  color: var(--text-1);
+}
+
+/* a narrow container keeps the icon and the badge; the label goes */
+.tabs--panel {
+  container: tabs / inline-size;
+}
+
+@container tabs (max-width: 240px) {
+  .tabs--panel .tabs__label {
+    display: none;
+  }
+}
+
+/* segmented: a few views of the same content */
+.tabs--segmented {
+  display: inline-flex;
+  gap: var(--sp-0);
+  padding: var(--sp-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+}
+
+.tabs--segmented .tabs__tab {
+  height: 1.625rem;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-sm);
+}
+
+.tabs--segmented .tabs__tab.on {
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--text-1);
+}
+
+/* on a phone every panel tab list is icons only, the left one and the right one alike */
+@media (max-width: 720px) {
+  .tabs--panel .tabs__label {
+    display: none;
+  }
+}

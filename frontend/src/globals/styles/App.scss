@@ -1,0 +1,12 @@
+// Global styles: tokens, themes, reset, typography. Components bring their own .scss.
+@use "var";
+@use "theme";
+@use "reset";
+@use "typography";
+
+/* A view transition (the session start): one crossfade at the design's duration. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur);
+  animation-timing-function: var(--ease-out);
+}

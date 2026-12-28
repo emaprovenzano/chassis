@@ -1,0 +1,34 @@
+// Base typography: mono font, links, keyboard keys, the icon box.
+.mono,
+code {
+  font-family: var(--font-mono);
+}
+
+svg.ic {
+  display: inline-block;
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  vertical-align: -2px;
+}
+
+a {
+  color: var(--accent-strong);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+kbd {
+  padding: 0 0.3125rem;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: var(--r-sm);
+  background: var(--bg-raised);
+  color: var(--text-2);
+  font: 500 var(--fs-xs) var(--font-mono);
+}

@@ -1,0 +1,141 @@
+/* The one menu (ui/Menu): panel, item, separator. Placed by AnchoredPanel. */
+.menu {
+  z-index: var(--z-popover);
+  min-width: 12rem;
+  max-width: min(22rem, 94vw);
+  padding: var(--sp-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-sm);
+  animation: menu-in var(--dur-fast) var(--ease-out);
+  transform-origin: top left;
+}
+
+.menu__holder {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 2rem;
+  padding: 0 var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.menu__item .ic {
+  flex: none;
+  color: var(--text-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu__item:hover:not(:disabled) {
+    background: var(--bg-hover);
+  }
+}
+
+.menu__item:focus-visible {
+  background: var(--bg-hover);
+}
+
+.menu__item.is-checked {
+  background: var(--bg-selected);
+}
+
+.menu__item:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+
+.menu__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu__hint {
+  flex: none;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+/* red only for an item that destroys data */
+.menu__item--danger,
+.menu__item--danger .ic {
+  color: var(--danger);
+}
+
+.menu__sep {
+  height: 1px;
+  margin: var(--sp-1) 0;
+  background: var(--border-subtle);
+}
+
+/* a search field above a scrolling list, and a footer that stays put */
+.menu__search {
+  height: var(--ctl-h);
+  margin: var(--sp-0) var(--sp-0) var(--sp-1);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-app);
+  color: var(--text-1);
+}
+
+.menu__list {
+  max-height: 50vh;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.menu__empty {
+  padding: var(--sp-3);
+  color: var(--text-3);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* on a phone the menu stays under its button (AnchoredPanel); only the targets get larger */
+@media (max-width: 480px) {
+  .menu__item {
+    min-height: 2.75rem;
+  }
+}
+
+/* a list that scrolls shows it: a shade at the edge that has more behind it (no script, no bar) */
+.menu__list,
+.menu {
+  background:
+    linear-gradient(var(--bg-raised) 30%, transparent) top / 100% 1.5rem
+      no-repeat local,
+    linear-gradient(transparent, var(--bg-raised) 70%) bottom / 100% 1.5rem
+      no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 0.18), transparent)
+      top / 100% 0.5rem no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 0.18), transparent)
+      bottom / 100% 0.5rem no-repeat scroll,
+    var(--bg-raised);
+}

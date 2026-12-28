@@ -1,0 +1,39 @@
+/* toast: the body of a react-toastify toast (the container places it); the card is `ui/Banner` */
+.toast {
+  width: min(35rem, calc(100vw - 2rem));
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+}
+
+/* A toast is a solid surface: the variant colours the border and the icon only. */
+.toast.banner {
+  background: var(--bg-raised);
+}
+
+/* info has no border colour of its own in Banner: it takes the colour of its icon. */
+.toast.banner--info {
+  border-color: var(--info);
+}
+
+/* react-toastify draws the chrome (background, padding) itself: the body above is the chrome */
+.Toastify__toast.toast-shell {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* phone and tablet: inside the screen with a gutter, above the bottom bar (`globals/mobileNav`, 3.5rem + safe area) */
+@media (max-width: 720px) {
+  .Toastify__toast-container.Toastify__toast-container--bottom-right {
+    right: 1rem;
+    bottom: calc(3.5rem + env(safe-area-inset-bottom) + 0.5rem);
+    left: 1rem;
+    width: auto;
+    margin: 0;
+  }
+
+  .toast {
+    width: 100%;
+  }
+}

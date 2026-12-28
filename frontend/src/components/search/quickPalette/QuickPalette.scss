@@ -1,0 +1,124 @@
+/* popover menu in a body portal (right click, … button, Shift+F10, session actions) */
+/* quick palette (Ctrl+K) */
+.palette-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-palette);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 18vh var(--sp-5) var(--sp-5);
+  background: var(--scrim);
+}
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  width: 40rem;
+  max-width: 100%;
+  max-height: 70vh;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+}
+
+.palette-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0.625rem var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.palette-head .ic {
+  color: var(--text-3);
+}
+
+.palette-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-1);
+  font: var(--fs-md) var(--font-mono);
+}
+
+.palette-input::placeholder {
+  color: var(--text-3);
+}
+
+.palette-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-1) 0 var(--sp-2);
+}
+
+.palette-group {
+  padding: var(--sp-2) var(--sp-4) 2px;
+}
+
+.palette-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: 0.3125rem var(--sp-4);
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  text-align: left;
+}
+
+.palette-item.on {
+  background: var(--bg-selected);
+}
+
+.palette-item .ic {
+  color: var(--text-3);
+}
+
+.palette-item .pi-title {
+  flex: none;
+  font-size: var(--fs-sm);
+}
+
+.palette-item .pi-sub {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-empty {
+  padding: var(--sp-4);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* quick palette: kind icons and key hints (no open animation: it is a keyboard action) */
+.pi-kind {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 6px;
+  background: var(--bg-hover);
+  color: var(--text-2);
+}
+
+.palette-foot {
+  display: flex;
+  gap: var(--sp-5);
+  padding: var(--sp-3) var(--sp-5);
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}

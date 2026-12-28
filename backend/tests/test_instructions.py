@@ -1,0 +1,50 @@
+"""The built-in instructions: the role map, the update rules and English storage."""
+
+from __future__ import annotations
+
+from importlib import resources
+
+from chassis import instructions
+from chassis.memory.context import CONTEXT_FILES
+from chassis.memory.startblock import TOOLS_RULE
+
+
+def test_the_instructions_hold_the_role_map_and_the_update_rules() -> None:
+    text = instructions.builtin()
+    assert "## Project context" in text
+    for name in CONTEXT_FILES:
+        assert f"`context/{name}`" in text
+    for rule in ("One fact in one place", "current state only", "No agent files in `.chassis`"):
+        assert rule in text
+    assert "`context/architecture.md` and `context/data-schema.md`" in text
+    assert "`context/design-system.md`" in text and "spec_archive" in text
+
+
+def test_memory_is_written_in_english_whatever_the_user_language() -> None:
+    text = instructions.builtin()
+    assert "Write memory, context and specs in English whatever language" in text
+    assert "answer the user in the user's language" in text
+    assert "Write memory in the user's language" not in text
+
+
+def test_there_is_only_the_english_text() -> None:
+    folder = resources.files("chassis") / "instructions"
+    names = {p.name for p in folder.iterdir() if p.name not in {"__init__.py", "__pycache__"}}
+    assert names == {"en.md"}
+
+
+def test_the_instructions_say_tools_first_then_the_shell_commands() -> None:
+    text = instructions.builtin()
+    assert TOOLS_RULE in text  # the same sentence as the context block and the CLAUDE.md block
+    assert "do not write memory: say so and ask" in text  # only when neither way works
+    assert "Never use Edit, Write or a shell command on memory files" not in text
+
+
+def test_an_explicit_request_to_save_is_written_not_queued() -> None:
+    from chassis import prompts
+
+    rule = (
+        "When the user asks you to save or remember something, write it directly with `mem_append`"
+    )
+    assert rule in instructions.builtin()
+    assert rule in prompts.load("orchestrator")

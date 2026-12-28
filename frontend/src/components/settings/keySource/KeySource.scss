@@ -1,0 +1,23 @@
+/* The two ways a key can live: keyring or environment variable. */
+.keysrc {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+/* The input and its "i" on one line. */
+.keysrc__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* The source control at the home form's tab size: a normal control, full width on a phone. */
+.keysrc__note {
+  margin-top: calc(-1 * var(--sp-1));
+}
+
+.keysrc__alt {
+  margin: 0;
+}

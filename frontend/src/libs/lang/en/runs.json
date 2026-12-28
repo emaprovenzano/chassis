@@ -1,0 +1,81 @@
+{
+  "runView": {
+    "openChassisSession": "Open chassis session",
+    "continueHere": "Continue here",
+    "run": "Run {{task}}",
+    "spawnedBy": "Spawned by",
+    "startedElapsed": "Started · elapsed",
+    "estCost": "Est. cost",
+    "turns": "Turns"
+  },
+  "memoryTool": {
+    "label": "Memory",
+    "read": "reads",
+    "list": "lists",
+    "search": "searches",
+    "write": "writes",
+    "append": "appends",
+    "edit": "edits",
+    "note": "saves a note",
+    "pending": "pending notes",
+    "forget": "forgets"
+  },
+  "chassisTool": {
+    "todo": "Todo",
+    "spec": "Spec",
+    "session": "Session",
+    "channel": "Channel",
+    "checkpoint": "Checkpoint",
+    "worker": "Worker",
+    "todoList": "lists",
+    "todoAdd": "adds",
+    "todoMove": "moves",
+    "todoPrio": "changes priority",
+    "specArchive": "archives",
+    "setTitle": "sets its title",
+    "listSessions": "lists sessions",
+    "listConnections": "lists connections",
+    "listLeads": "lists other projects' leads",
+    "send": "sends a message",
+    "close": "closes",
+    "runChecks": "runs the checks",
+    "report": "sends its report",
+    "closeWorker": "closes a worker"
+  },
+  "toolCard": {
+    "reviewApproved": "Approved automatically",
+    "reviewDenied": "Denied",
+    "blocked": "Blocked",
+    "declined": "Declined",
+    "dropped": "Cancelled",
+    "failed": "Failed",
+    "tool": "Tool",
+    "search": "Search",
+    "run": "Run",
+    "truncatedTitle": "Event truncated by the backend",
+    "truncated": "Truncated",
+    "openWorker": "Open worker",
+    "estCost": "est. ${{cost}}",
+    "read": "Read",
+    "edit": "Edit",
+    "delete": "Delete",
+    "move": "Move",
+    "think": "Think",
+    "fetch": "Fetch",
+    "mode": "Mode"
+  },
+  "eventStream": {
+    "failed": "Failed",
+    "completed": "Completed",
+    "turns": "{{n}} turns",
+    "taskPrompt": "Task prompt",
+    "waitingForEvents": "Waiting for events…",
+    "jumpToLatest": "Jump to latest"
+  },
+  "textDiff": {
+    "noChanges": "No changes"
+  },
+  "timeline": {
+    "toolCall": "Tool call"
+  }
+}

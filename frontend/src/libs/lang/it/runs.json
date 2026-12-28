@@ -1,0 +1,81 @@
+{
+  "runView": {
+    "openChassisSession": "Apri la sessione chassis",
+    "continueHere": "Continua qui",
+    "run": "Sessione {{task}}",
+    "spawnedBy": "Avviata da",
+    "startedElapsed": "Avviata · trascorso",
+    "estCost": "Costo stimato",
+    "turns": "Turni"
+  },
+  "memoryTool": {
+    "label": "Memoria",
+    "read": "legge",
+    "list": "elenca",
+    "search": "cerca",
+    "write": "scrive",
+    "append": "aggiunge",
+    "edit": "modifica",
+    "note": "salva nota",
+    "pending": "note in sospeso",
+    "forget": "dimentica"
+  },
+  "chassisTool": {
+    "todo": "Todo",
+    "spec": "Spec",
+    "session": "Sessione",
+    "channel": "Canale",
+    "checkpoint": "Checkpoint",
+    "worker": "Worker",
+    "todoList": "elenca",
+    "todoAdd": "aggiunge",
+    "todoMove": "sposta",
+    "todoPrio": "cambia priorità",
+    "specArchive": "archivia",
+    "setTitle": "imposta il titolo",
+    "listSessions": "elenca le sessioni",
+    "listConnections": "elenca le connessioni",
+    "listLeads": "elenca i lead degli altri progetti",
+    "send": "invia un messaggio",
+    "close": "chiude",
+    "runChecks": "esegue i controlli",
+    "report": "consegna il report",
+    "closeWorker": "chiude un worker"
+  },
+  "toolCard": {
+    "reviewApproved": "Approvata in automatico",
+    "reviewDenied": "Negata",
+    "blocked": "Bloccata",
+    "declined": "Rifiutata",
+    "dropped": "Annullato",
+    "failed": "Non riuscita",
+    "tool": "Strumento",
+    "search": "Cerca",
+    "run": "Esegui",
+    "truncatedTitle": "Evento troncato dal backend",
+    "truncated": "Troncato",
+    "openWorker": "Apri worker",
+    "estCost": "stima ${{cost}}",
+    "read": "Leggi",
+    "edit": "Modifica",
+    "delete": "Elimina",
+    "move": "Sposta",
+    "think": "Ragiona",
+    "fetch": "Scarica",
+    "mode": "Modalità"
+  },
+  "eventStream": {
+    "failed": "Non riuscita",
+    "completed": "Completata",
+    "turns": "{{n}} turni",
+    "taskPrompt": "Prompt del task",
+    "waitingForEvents": "In attesa di eventi…",
+    "jumpToLatest": "Vai all’ultimo"
+  },
+  "textDiff": {
+    "noChanges": "Nessuna modifica"
+  },
+  "timeline": {
+    "toolCall": "Chiamata allo strumento"
+  }
+}

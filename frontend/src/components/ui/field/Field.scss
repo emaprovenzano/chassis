@@ -1,0 +1,115 @@
+/* The one form field (ui/Field): label, control, hint, error; every text control shares one look. */
+.field {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 11.875rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+
+.field--stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.field__label {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.field__control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.field__hint,
+.field__error {
+  grid-column: 2;
+  font-size: var(--fs-xs);
+}
+
+.field--stack > .field__hint,
+.field--stack > .field__error {
+  grid-column: 1;
+}
+
+.field__hint {
+  color: var(--text-3);
+}
+
+.field__error {
+  color: var(--danger);
+}
+
+/* the control fills its slot, whatever it is */
+.field__control > .dd,
+.field__control > .select,
+.field__control > .edpick,
+.field__control > input:not([type="checkbox"]):not([type="radio"]),
+.field__control > textarea {
+  flex: 1 1 8.75rem;
+  min-width: 0;
+}
+
+/* text, number and password inputs: the same box as the dropdowns */
+.field__control
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+.field__control textarea,
+.padd__input {
+  height: var(--ctl-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-raised);
+  color: var(--text-1);
+  font: var(--fs-sm) var(--font-ui);
+}
+
+.field__control textarea {
+  height: auto;
+  min-height: 4rem;
+  padding: var(--sp-3);
+  font-family: var(--font-mono);
+}
+
+.field__control input.mono,
+.padd__input.mono {
+  font-family: var(--font-mono);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .field__control input:hover:not(:disabled),
+  .field__control textarea:hover:not(:disabled),
+  .padd__input:hover:not(:disabled),
+  .dd:hover:not(:disabled) {
+    border-color: var(--border-strong);
+  }
+}
+
+.field__control input:focus-visible,
+.field__control textarea:focus-visible,
+.padd__input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+@media (max-width: 720px) {
+  .field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field__hint,
+  .field__error {
+    grid-column: 1;
+  }
+}
+
+/* the look of an input is ui/field.css; here only how it fills a row */
+.padd__input {
+  flex: 1;
+  min-width: 0;
+}

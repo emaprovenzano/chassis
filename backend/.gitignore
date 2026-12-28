@@ -1,0 +1,46 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+*.egg-info/
+
+# machine-local chassis state
+.chassis/
+
+# UI built into the package by scripts/build-ui.sh
+src/chassis/static/
+
+# --- secrets and machine-local files (never online) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+.claude/settings.local.json
+.mcp.json
+*.local.md
+
+# --- editors and OS ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.sw?
+.DS_Store
+Thumbs.db
+
+# --- logs ---
+*.log
+logs/
+
+# --- python tooling ---
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+build/
+*.sqlite3

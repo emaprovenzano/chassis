@@ -1,0 +1,23 @@
+/* A system notice in the thread and in the Channels window: one quiet line, like chan-state. */
+.chan-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1);
+  padding: var(--sp-1) 0;
+  font-size: var(--fs-sm);
+}
+
+.chan-notice__text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chan-notice__time {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}

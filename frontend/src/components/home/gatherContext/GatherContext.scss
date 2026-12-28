@@ -1,0 +1,54 @@
+/* The project home entry that gathers existing AI context, and its three-step dialog. */
+.gather__body {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-4);
+}
+
+.gather__list {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-md);
+}
+
+.gather__list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  overflow-wrap: anywhere;
+}
+
+.gather__list .gather__off {
+  color: var(--text-3);
+}
+
+.gather__paths {
+  width: 100%;
+  font-size: var(--fs-sm);
+}
+
+.gather__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.gather__table th,
+.gather__table td {
+  padding: var(--sp-1) var(--sp-2);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.gather__table th {
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+.gather__table tr + tr td {
+  border-top: 1px solid var(--border);
+}

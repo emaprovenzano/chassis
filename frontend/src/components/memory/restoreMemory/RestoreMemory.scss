@@ -1,0 +1,122 @@
+.restore {
+  display: grid;
+  gap: var(--sp-5);
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+
+.restore__from {
+  display: grid;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.restore__legend {
+  padding: 0;
+  margin-bottom: var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.restore__choice {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: center;
+  cursor: pointer;
+}
+
+.restore__choice input,
+.restore__item input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.restore__hint,
+.restore__when {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.restore__row {
+  display: flex;
+  gap: var(--sp-3);
+  padding-left: var(--sp-6);
+
+  .padd__input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.restore__list {
+  display: grid;
+  margin: 0 0 0 var(--sp-6);
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+}
+
+.restore__list li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.restore__item {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: center;
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.restore__found {
+  display: grid;
+  gap: var(--sp-3);
+  margin-left: var(--sp-6);
+}
+
+.restore__user {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: baseline;
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+}
+
+/* The project memories are information only: a fixed height keeps the step short, the list scrolls. */
+.restore__summary {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.restore__list--summary {
+  max-height: 11rem;
+  overflow-y: auto;
+  margin-left: 0;
+}
+
+.restore__branch {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.restore__name {
+  min-width: 0;
+  font-weight: 500;
+}
+
+.restore__when {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* the outcome of a restore: a block the eye cannot miss, bigger than the form text */
+.restore .restore__result {
+  font-size: var(--fs-md);
+}

@@ -1,0 +1,31 @@
+.rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 2.5rem;
+  padding-top: var(--sp-3);
+  background: var(--bg-chrome);
+  padding-bottom: var(--sp-3);
+}
+
+@media (max-width: 720px) {
+  .rail {
+    display: none;
+  }
+}
+
+/* the Sessions badge */
+.rail .icon-button,
+.sbf .icon-button {
+  position: relative;
+}
+
+/* a count badge sits on the corner of its icon (also the Memory button of the sidebar footer) */
+.rail .icon-button > .rail-badge,
+.sbf .icon-button > .rail-badge {
+  position: absolute;
+  top: -0.25rem;
+  right: -0.25rem;
+}

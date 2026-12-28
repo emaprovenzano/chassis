@@ -1,0 +1,22 @@
+.trust-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trust-items__item code {
+  color: var(--text-1);
+}
+
+.trust-items .code-block {
+  margin: 0;
+}
+
+.trust-items__empty {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}

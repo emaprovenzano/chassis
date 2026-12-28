@@ -1,0 +1,278 @@
+[project]
+name = "chassis-ai"
+version = "0.1.0"
+description = "Local web workbench over agent CLIs (Claude Code, OpenCode, any ACP agent): one UI and shared project memory"
+readme = "PYPI.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Emanuele Provenzano (enzinodev)" }]
+keywords = ["claude-code", "opencode", "acp", "agents", "workbench", "ai", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development",
+]
+# Lower bounds are the versions the tests run on (uv.lock); `uv tool install` ignores the lock, so
+# they are what keeps an install from drifting below them. platformdirs stays wide: it is on almost
+# every machine and the code only uses its long-stable path functions. No exact pins; the only upper bound is pywebview's (below).
+dependencies = [
+    "fastapi>=0.150.0",
+    "keyring>=25.7.0",
+    "mcp>=2.3.0",
+    "platformdirs>=4.0",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.optional-dependencies]
+# The chassis window: pywebview 6.2. Linux: the Qt backend (Chromium engine, installs with
+# pip); Windows and macOS use the system engine (WebView2, WKWebView), which pywebview pulls in.
+# Pinned below 6.3: appwindow.grant_clipboard_in_qt patches pywebview 6.2 internals (_state's
+# storage_path, platforms.qt.BrowserView.WebPage); revisit the patch and the pin when upgrading.
+app = [
+    "pywebview[qt]>=6.2.1,<6.3; sys_platform == 'linux'",
+    "pywebview>=6.2.1,<6.3; sys_platform != 'linux'",
+]
+
+[project.urls]
+Homepage = "https://github.com/emaprovenzano/chassis"
+Repository = "https://github.com/emaprovenzano/chassis"
+Issues = "https://github.com/emaprovenzano/chassis/issues"
+
+[project.scripts]
+chassis = "chassis.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "jsonschema>=4.26",
+    "mypy>=2.4.1",
+    "import-linter>=2.15",
+    "pytest-xdist>=3.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chassis"]
+artifacts = ["src/chassis/static/**"]
+
+[tool.hatch.build.targets.sdist]
+artifacts = ["src/chassis/static/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: talks to a real provider; skipped unless CHASSIS_LIVE=1",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PLW1514"]
+preview = true
+explicit-preview-rules = true
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+exclude = ["alembic"]
+
+[tool.importlinter]
+root_package = "chassis"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+id = "layers"
+name = "router > dependencies > service > repository > models | schemas, inside each domain"
+type = "layers"
+containers = ["chassis.*"]
+layers = [
+    "(router)",
+    "(dependencies)",
+    "(service)",
+    "(repository)",
+    "(models) | (schemas)",
+]
+
+[[tool.importlinter.contracts]]
+id = "router-db"
+name = "no database access in a router; queries live in the repository"
+type = "forbidden"
+source_modules = ["chassis.*.router"]
+forbidden_modules = ["sqlalchemy", "sqlmodel"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-acp"
+name = "chassis.acp uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.acp"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-appsettings"
+name = "chassis.appsettings uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.appsettings"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-channels"
+name = "chassis.channels uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.channels"]
+forbidden_modules = ["chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-commands"
+name = "chassis.commands uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.commands"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-connections"
+name = "chassis.connections uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.connections"]
+forbidden_modules = ["chassis.channels.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-engines"
+name = "chassis.engines uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.engines"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-events"
+name = "chassis.events uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.events"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-external"
+name = "chassis.external uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.external"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-extraction"
+name = "chassis.extraction uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.extraction"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+ignore_imports = [  # definitive: MemoryStore is the public handle of the memory domain
+    "chassis.extraction.service -> chassis.memory.repository",
+]
+
+[[tool.importlinter.contracts]]
+id = "domain-files"
+name = "chassis.files uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.files"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-gather"
+name = "chassis.gather uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.gather"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+ignore_imports = [  # definitive: MemoryStore is the public handle of the memory domain
+    "chassis.gather.apply -> chassis.memory.repository",
+    "chassis.gather.service -> chassis.memory.repository",
+]
+
+[[tool.importlinter.contracts]]
+id = "domain-init"
+name = "chassis.init uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.init"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+ignore_imports = [  # definitive: MemoryStore is the public handle of the memory domain
+    "chassis.init.meta -> chassis.memory.repository",
+]
+
+[[tool.importlinter.contracts]]
+id = "domain-instructions"
+name = "chassis.instructions uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.instructions"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-memory"
+name = "chassis.memory uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.memory"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-projects"
+name = "chassis.projects uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.projects"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-prompts"
+name = "chassis.prompts uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.prompts"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-runs"
+name = "chassis.runs uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.runs"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-sessions"
+name = "chassis.sessions uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.sessions"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+id = "domain-usage"
+name = "chassis.usage uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.usage"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true

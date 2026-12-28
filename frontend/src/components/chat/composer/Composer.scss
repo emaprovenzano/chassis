@@ -1,0 +1,27 @@
+/* No per-screen Select look: the composer's dropdowns share the one trigger shell. */
+/* the line under the composer box: what this session is, the permission mode, the context */
+.comp-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  max-width: 48.75rem;
+  margin: var(--sp-2) auto 0;
+  padding: 0 var(--sp-3);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.comp-line__l {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comp-line__r {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-3);
+}

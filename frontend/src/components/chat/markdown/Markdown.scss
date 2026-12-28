@@ -1,0 +1,131 @@
+.md {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.md p,
+.md ul,
+.md ol,
+.md h1,
+.md h2,
+.md h3,
+.md pre {
+  margin: 0;
+}
+
+.md ul,
+.md ol {
+  padding-left: var(--sp-5);
+}
+
+.md li {
+  margin: 2px 0;
+}
+
+.md h1 {
+  font: 600 var(--fs-xl) var(--font-ui);
+}
+
+.md h2 {
+  font: 600 var(--fs-lg) var(--font-ui);
+}
+
+.md h3 {
+  font: 600 var(--fs-md) var(--font-ui);
+}
+
+.md code {
+  padding: 0 0.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  font: var(--fs-sm) var(--font-mono);
+}
+
+.md pre.code-block {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+}
+
+.md pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.md a,
+.md .md-image-link {
+  color: var(--accent-strong);
+  text-decoration: underline;
+}
+
+/* markdown extras: tables, quotes, rules, nested lists */
+.md-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.md table {
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.md th,
+.md td {
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.md th {
+  background: var(--bg-raised);
+  font-weight: 600;
+}
+
+.md blockquote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding-left: var(--sp-4);
+  border-left: 3px solid var(--border);
+  color: var(--text-2);
+}
+
+.md hr {
+  width: 100%;
+  margin: var(--sp-2) 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.md li > ul,
+.md li > ol {
+  margin-top: 2px;
+}
+
+/* task lists (GFM): no bullet, the checkbox leads the item */
+.md ul.contains-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.md li.task-list-item > input {
+  margin: 0 var(--sp-2) 0 0;
+  vertical-align: middle;
+}
+
+@media (max-width: 720px) {
+  .md pre.code-block {
+    overflow-x: auto;
+  }
+}
+
+.md__plain {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

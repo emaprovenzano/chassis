@@ -1,0 +1,174 @@
+.tab {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-press) ease,
+    border-color var(--dur-press) ease,
+    color var(--dur-press) ease;
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  gap: var(--sp-2);
+  white-space: nowrap;
+  min-width: 5.625rem;
+  max-width: 13.75rem;
+  align-items: center;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+}
+
+.tab:active {
+  transform: scale(0.97);
+}
+
+.tabstrip {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: 2px;
+  height: 2.25rem;
+  padding: 0.25rem var(--sp-3) 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-chrome);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab.on {
+  border-color: var(--border);
+  background: var(--bg-raised);
+  color: var(--text-1);
+}
+
+.tab:hover:not(.on) {
+  background: var(--bg-selected);
+}
+
+.tab--home {
+  flex: none;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+}
+
+.tab__main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 100%;
+  padding: 0 var(--sp-2) 0 var(--sp-3);
+  color: inherit;
+  text-align: left;
+}
+
+.tab__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab__dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.tab__btn {
+  display: inline-grid;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: 2px;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  opacity: 0;
+  place-items: center;
+}
+
+.tab.on .tab__btn,
+.tab:hover .tab__btn,
+.tab__btn:focus-visible {
+  opacity: 1;
+}
+
+.tab__btn:hover {
+  background: var(--bg-selected);
+  color: var(--text-1);
+}
+
+@media (max-width: 720px) {
+  .tabstrip {
+    display: none;
+  }
+}
+
+/* The project switcher at the end of the tab strip (the desktop top bar is gone). */
+.tabstrip__spacer {
+  flex: 1;
+  min-width: var(--sp-3);
+}
+
+.tabstrip .switcher {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.tabstrip .switcher__trigger {
+  height: 100%;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+}
+
+.tabstrip .switcher__trigger .tab__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* dragging a tab: it follows the pointer, a bar shows where it will land */
+.tab.is-drag {
+  z-index: 2;
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-pop);
+  cursor: grabbing;
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.tab-drop {
+  align-self: center;
+  flex: none;
+  width: 2px;
+  height: 1.5rem;
+  margin: 0 -1px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+body.is-dragging-tab {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* The app menu at the very end of the strip: always visible, unlike the per-tab buttons. */
+.tabstrip__app {
+  display: inline-grid;
+  flex: none;
+  width: 1.75rem;
+  align-self: center;
+  height: 1.75rem;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  place-items: center;
+}
+
+.tabstrip__app:hover {
+  background: var(--bg-selected);
+  color: var(--text-1);
+}

@@ -1,0 +1,194 @@
+.dd {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  /* A dropdown never grows past the room it has: its text truncates instead. */
+  max-width: 100%;
+  min-width: 0;
+  height: var(--ctl-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-raised);
+  color: var(--text-2);
+  /* The app's UI sans, like the items of the panel: monospace is for code values only, and a
+     dropdown whose value is code asks for it with `.select--mono`. */
+  font: var(--fs-sm) var(--font-ui);
+  white-space: nowrap;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-press) ease,
+    border-color var(--dur-press) ease,
+    color var(--dur-press) ease;
+}
+
+/* Whatever text sits in the shell truncates rather than widening it. */
+.dd > :not(.ic) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dd .ic {
+  color: var(--text-3);
+}
+
+.dd:disabled {
+  opacity: 0.7;
+}
+
+.dd:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd {
+    transition-property: background-color, border-color, color;
+  }
+
+  .dd:active {
+    transform: none;
+  }
+}
+
+/* form controls: one look for dropdowns, focus and the colour picker */
+.dd:focus-visible {
+  outline: none;
+  border-color: var(--accent-fg);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+/* One dropdown for the whole app (checkpoints 2 and 6). The trigger keeps the `.dd` shell
+   the native selects had, so every width/flex rule that targeted `.dd` still applies; the panel is
+   the project menu's box: same radius, shadow, padding, item height and hover/selected state.
+
+   The trigger is `[icon?][label][caret]` with a gap: the icon sits next to its text, only the
+   caret goes to the far end, and the label truncates instead of pushing its row (and the page)
+   sideways. Nothing per screen changes this look: a screen may only size the slot it sits in. */
+
+.select {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select:disabled {
+  cursor: default;
+}
+
+.select__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select__label--placeholder {
+  color: var(--text-3);
+}
+
+.select__caret {
+  flex: none;
+  width: 0.6875rem;
+  height: 0.6875rem;
+  margin-left: auto;
+  color: var(--text-3);
+}
+
+/* A body portal placed by placeMenu: never clipped by a strip, flipped and clamped in the viewport,
+   never wider than the screen minus 1rem. Above every modal: a Select inside
+   Settings must open over its modal. */
+.select__menu {
+  position: fixed;
+  z-index: var(--z-popover);
+  display: flex;
+  max-height: min(22rem, 60vh);
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 12rem;
+  max-width: min(22rem, calc(100vw - 1rem));
+  padding: var(--sp-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: var(--shadow-pop);
+  /* Trigger and items share one font, the app's UI sans. */
+  font: var(--fs-sm) var(--font-ui);
+  @include card-surface;
+}
+
+.select__group {
+  display: flex;
+  flex-direction: column;
+}
+
+/* One heading per section, pinned while the list scrolls, covering the panel's
+   padding too. */
+.select__group-name {
+  position: sticky;
+  top: calc(-1 * var(--sp-2));
+  z-index: 1;
+  padding: var(--sp-2) var(--sp-3) var(--sp-1);
+  background: var(--bg-raised);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.select__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select__item:hover:not(:disabled),
+.select__item.is-active {
+  background: var(--bg-hover);
+}
+
+.select__item[aria-selected="true"] {
+  background: var(--bg-selected);
+}
+
+.select__item:disabled {
+  color: var(--text-3);
+  cursor: default;
+}
+
+.select__item .select__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select__check {
+  flex: none;
+  color: var(--accent-fg);
+}
+
+/* A dropdown whose value is code (a path, a branch name): monospace in the trigger and in the
+   panel, the one place where the monospace font is right. */
+.select--mono {
+  font-family: var(--font-mono);
+}
+
+/* small: the controls under a form, in the size of the text around them */
+.dd.select--sm {
+  gap: var(--sp-1);
+  height: 1.625rem;
+  padding: 0 var(--sp-2);
+  font-size: var(--fs-xs);
+}

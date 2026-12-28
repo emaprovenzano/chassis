@@ -1,0 +1,24 @@
+/* composer */
+.comp {
+  flex: none;
+  padding: 0 var(--sp-5) var(--sp-5);
+}
+
+.closed-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  max-width: 48.75rem;
+  margin: 0 auto;
+  padding: var(--sp-3) var(--sp-4);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  @include card-surface;
+}
+
+@media (max-width: 720px) {
+  .comp {
+    padding: 0 var(--sp-2) var(--sp-2);
+  }
+}

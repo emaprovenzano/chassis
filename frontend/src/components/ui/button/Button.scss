@@ -1,0 +1,95 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--ctl-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  @include press-feedback;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--bg-hover);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  /* primary = the one filled button of a view: amber with dark text; secondary stays outlined */
+  &.button--primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: var(--accent-hover);
+        background: var(--accent-hover);
+      }
+    }
+
+    &:active:not(:disabled) {
+      background: var(--accent-press);
+    }
+  }
+
+  &.button--grow {
+    flex: 1;
+    justify-content: center;
+  }
+
+  &.button--sm {
+    height: 1.75rem;
+    padding: 0 var(--sp-2);
+    font-size: var(--fs-xs);
+  }
+
+  &.button--danger {
+    border-color: var(--danger);
+    color: var(--danger);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--danger-soft);
+      }
+    }
+  }
+
+  &.button--tool {
+    height: 1.5rem;
+    padding: 0 var(--sp-2);
+    font-size: var(--fs-xs);
+
+    &.button--on {
+      border-color: var(--accent-fg);
+    }
+  }
+
+  &.button--ghost {
+    border-color: transparent;
+    color: var(--text-2);
+  }
+}
+
+/* Text only: a link that does something instead of going somewhere. */
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--accent);
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,0 +1,220 @@
+/* ───────── modals: one shell, one footer ───────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--sp-5);
+  background: var(--scrim);
+}
+
+/* Notification and confirm dialogs (ConfirmDialog, the offline banner): they size to their text
+   and buttons and never grow past 28rem. */
+.modal {
+  width: auto;
+  max-width: min(28rem, 100%);
+  padding: var(--sp-5);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  /* The height follows the content: Modal measures it into --modal-h and the transition slides to
+     each new one (instant with reduced motion). */
+  height: var(--modal-h, auto);
+  transition: height var(--dur) var(--ease-out);
+  @include card-surface;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal {
+    transition: none;
+  }
+}
+
+/* Confirm dialogs (ConfirmDialog): a fixed comfortable width, no divider under the title and no
+   close button (Cancel and Esc close it), a larger title, a filled danger action, and no focus ring
+   until a key is pressed (the dialog focuses its primary action on open, also after a mouse click). */
+.modal--confirm {
+  width: min(26rem, 100%);
+  padding: var(--sp-6);
+
+  .modal-header {
+    min-height: 0;
+    border-bottom: 0;
+  }
+
+  .modal-header__title {
+    font-size: var(--fs-xl);
+  }
+
+  .modal-body {
+    margin-top: var(--sp-4);
+    line-height: var(--lh-base);
+  }
+
+  .modal-acts {
+    margin-top: var(--sp-6);
+  }
+
+  .button--danger {
+    background: var(--danger);
+    color: var(--on-attention);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--danger);
+        filter: brightness(1.1);
+      }
+    }
+  }
+
+  &:not([data-keyboard]) .button:focus-visible {
+    outline: none;
+  }
+}
+
+/* A list inside a modal body, one item per line. */
+.modal-body__list {
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  list-style: none;
+}
+
+/* Action modals (wizards, edit forms, Settings): the height follows the content up to the window,
+   the header and the footer stay, only the body scrolls. */
+.modal--action {
+  --modal-pad: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  width: min(48rem, calc(100vw - 2rem));
+  max-width: 100%;
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  overflow: hidden;
+}
+
+/* The first step of a wizard: narrow. */
+.modal--compact {
+  width: min(30rem, calc(100vw - 2rem));
+}
+
+/* No scroll bar flashes in the body while the height slides. */
+.modal[data-resizing] .modal__body {
+  overflow-y: hidden;
+}
+
+/* The one part of an action modal that scrolls. */
+.modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--modal-pad, var(--sp-5));
+}
+
+/* A body made of rows (a banner, a note, a list): the gap spaces them, the fields drop their
+   own bottom margin so every row sits at the same distance. */
+.form-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.form-rows > .field {
+  margin-bottom: 0;
+}
+
+.modal-body {
+  margin: var(--sp-3) 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+/* The one footer of every modal: only its buttons, right-aligned, the primary last, inside the
+   modal's own padding. No strip, no background, no border, no container padding of its own
+   */
+.modal-acts {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
+}
+
+/* In an action modal the shell has no padding of its own, so the footer carries the one inset
+   token - the same one the body uses. Descendant, not child: Settings keeps its footer inside
+   `.settings-main`. */
+.modal--action .modal-acts {
+  margin-top: 0;
+  padding: 0 var(--modal-pad) var(--modal-pad);
+}
+
+@media (max-width: 720px) {
+  .modal-overlay {
+    padding: var(--sp-4);
+  }
+
+  .modal {
+    width: 100%;
+  }
+}
+
+/* The wizard shell (onboarding, add project, add provider): one card, a header with the step
+   counter on the right, a segmented progress bar, a body, and a footer with Back on the left and
+   the main action on the right. */
+.modal--wizard {
+  --modal-pad: var(--sp-7);
+  width: min(40rem, calc(100vw - 2rem));
+  border-radius: 1rem;
+
+  .modal-header {
+    align-items: baseline;
+    min-height: 0;
+    padding: var(--sp-6) var(--sp-7) 0;
+    border-bottom: 0;
+  }
+
+  .modal-header__title {
+    justify-content: space-between;
+    font-size: var(--fs-xl);
+  }
+
+  .modal__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-5);
+    padding: var(--sp-6) var(--sp-7);
+  }
+
+  .modal-acts {
+    justify-content: space-between;
+    padding: 0 var(--sp-7) var(--sp-6);
+  }
+
+  .modal-acts__end {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .modal--wizard {
+    --modal-pad: var(--sp-5);
+
+    .modal-header {
+      padding: var(--sp-5) var(--sp-5) 0;
+    }
+
+    .modal__body {
+      padding: var(--sp-5);
+    }
+
+    .modal-acts {
+      padding: 0 var(--sp-5) var(--sp-5);
+    }
+  }
+}

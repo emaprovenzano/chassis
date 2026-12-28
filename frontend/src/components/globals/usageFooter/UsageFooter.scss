@@ -1,0 +1,73 @@
+/* usage footer: one row, the usage readout on the left, Memory and Settings on the right */
+.sbf {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--border);
+  background: var(--bg-chrome);
+}
+
+.sbf-usage {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  overflow: hidden;
+  height: var(--ctl-h);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+  }
+}
+
+.sbf-ring {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke-width: 2;
+}
+
+.sbf-ring__track {
+  stroke: var(--border);
+}
+
+.sbf-ring__fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+.sbf-ring[data-tone="warn"] .sbf-ring__fill {
+  stroke: var(--attention);
+}
+
+.sbf-ring[data-tone="danger"] .sbf-ring__fill {
+  stroke: var(--danger);
+}
+
+.sbf-sum {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sbf-actions {
+  display: flex;
+  flex: none;
+  gap: var(--sp-1);
+  margin-left: auto;
+}
+
+.sbf-tip__block {
+  display: grid;
+}

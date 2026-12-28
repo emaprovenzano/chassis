@@ -1,0 +1,47 @@
+/* A long action in place of its form (ui/ProgressResult). */
+.progress-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-7) var(--sp-4);
+  text-align: center;
+}
+
+.progress-result__icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bg-sunken);
+  color: var(--text-3);
+  font-size: var(--fs-2xl);
+}
+
+.progress-result .spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-width: 3px;
+}
+
+.progress-result--ok .progress-result__icon {
+  color: var(--success);
+}
+
+.progress-result--error .progress-result__icon {
+  color: var(--danger);
+}
+
+.progress-result__message {
+  margin: 0;
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.progress-result__detail {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}

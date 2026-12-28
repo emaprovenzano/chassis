@@ -1,0 +1,2913 @@
+[
+  {
+    "id": "minimax-m4",
+    "modelID": "minimax-m4",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "minimax-m",
+    "name": "MiniMax M4",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": false
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1796256000000
+    },
+    "cost": [
+      {
+        "input": 0.8,
+        "output": 3.1,
+        "cache": {
+          "read": 0.05,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 262144
+    }
+  },
+  {
+    "id": "glm-5.4",
+    "modelID": "glm-5.4",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "glm",
+    "name": "GLM-5.4",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1796256000000
+    },
+    "cost": [
+      {
+        "input": 1.4,
+        "output": 4.4,
+        "cache": {
+          "read": 0.26,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 131072
+    }
+  },
+  {
+    "id": "beam-contributor",
+    "modelID": "beam-contributor",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "beam",
+    "name": "Beam Contributor",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1796083200000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "output": 131072
+    }
+  },
+  {
+    "id": "hy4-flash",
+    "modelID": "hy4-flash",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "hy-flash",
+    "name": "Hy4 flash",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "reasoningEffort": "none"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      }
+    ],
+    "time": {
+      "released": 1795996800000
+    },
+    "cost": [
+      {
+        "input": 0.07,
+        "output": 0.281,
+        "cache": {
+          "read": 0.003,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "input": 983040,
+      "output": 65536
+    }
+  },
+  {
+    "id": "step-5",
+    "modelID": "step-5",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "step",
+    "name": "Step 5",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "variants": [],
+    "time": {
+      "released": 1795996800000
+    },
+    "cost": [
+      {
+        "input": 1,
+        "output": 2.7,
+        "cache": {
+          "read": 0.1,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "input": 1000000,
+      "output": 65536
+    }
+  },
+  {
+    "id": "seaglass-alpha-free",
+    "modelID": "seaglass-alpha-free",
+    "providerID": "opencode",
+    "type": "chat",
+    "name": "Seaglass Alpha Free",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1",
+      "provider": "opencode"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "minimal",
+        "settings": {
+          "reasoningEffort": "minimal"
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1795651200000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "output": 131072
+    }
+  },
+  {
+    "id": "tidepool-alpha-free",
+    "modelID": "tidepool-alpha-free",
+    "providerID": "opencode",
+    "type": "chat",
+    "name": "Tidepool Alpha Free",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1",
+      "provider": "opencode"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "minimal",
+        "settings": {
+          "reasoningEffort": "minimal"
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1794960000000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "output": 131072
+    }
+  },
+  {
+    "id": "hy4-flash-free",
+    "modelID": "hy4-flash-free",
+    "providerID": "opencode",
+    "type": "chat",
+    "family": "hy-flash-free",
+    "name": "Hy4 flash Free",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1",
+      "provider": "opencode"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "reasoningEffort": "none"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      }
+    ],
+    "time": {
+      "released": 1794787200000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "input": 983040,
+      "output": 65536
+    }
+  },
+  {
+    "id": "qwen4-max",
+    "modelID": "qwen4-max",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "qwen-max",
+    "name": "Qwen4 Max",
+    "package": "@opencode/ai/providers/anthropic",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/anthropic/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "low"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "high"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "xhigh"
+        }
+      }
+    ],
+    "time": {
+      "released": 1794787200000
+    },
+    "cost": [
+      {
+        "input": 1.5,
+        "output": 4.5,
+        "cache": {
+          "read": 0.075,
+          "write": 1.875
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 262144
+    }
+  },
+  {
+    "id": "iceman-free",
+    "modelID": "iceman-free",
+    "providerID": "opencode",
+    "type": "chat",
+    "name": "Iceman Free",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1",
+      "provider": "opencode"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "variants": [],
+    "time": {
+      "released": 1793923200000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 262144,
+      "output": 131072
+    }
+  },
+  {
+    "id": "hy4",
+    "modelID": "hy4",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "hy",
+    "name": "Hy4",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "reasoningEffort": "none"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      }
+    ],
+    "time": {
+      "released": 1793750400000
+    },
+    "cost": [
+      {
+        "input": 0.834,
+        "output": 2.501,
+        "cache": {
+          "read": 0.042,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "input": 983040,
+      "output": 65536
+    }
+  },
+  {
+    "id": "longcat-2.5",
+    "modelID": "longcat-2.5",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "longcat",
+    "name": "LongCat-2.5",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": false
+    },
+    "variants": [],
+    "time": {
+      "released": 1793577600000
+    },
+    "cost": [
+      {
+        "input": 0.3,
+        "output": 1.2,
+        "cache": {
+          "read": 0.006,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 262144
+    }
+  },
+  {
+    "id": "iceman-contributor-free",
+    "modelID": "iceman-contributor-free",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "name": "Iceman Contributor Free",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "variants": [],
+    "time": {
+      "released": 1792800000000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 262144,
+      "output": 131072
+    }
+  },
+  {
+    "id": "kimi-k3.1-pro",
+    "modelID": "kimi-k3.1-pro",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "kimi-pro",
+    "name": "Kimi K3.1 Pro",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": false
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1792713600000
+    },
+    "cost": [
+      {
+        "input": 2,
+        "output": 10,
+        "cache": {
+          "read": 0.2,
+          "write": 2
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "output": 1048576
+    }
+  },
+  {
+    "id": "flint-40b-free",
+    "modelID": "flint-40b-free",
+    "providerID": "opencode",
+    "type": "chat",
+    "family": "flint-free",
+    "name": "Flint 40B Free",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1",
+      "provider": "opencode"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1792540800000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 262144,
+      "output": 65536
+    }
+  },
+  {
+    "id": "minimax-m3.1-flash",
+    "modelID": "minimax-m3.1-flash",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "minimax-m-flash",
+    "name": "MiniMax M3.1 Flash",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1792368000000
+    },
+    "cost": [
+      {
+        "input": 0.15,
+        "output": 0.6,
+        "cache": {
+          "read": 0.015,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 524288
+    }
+  },
+  {
+    "id": "deepseek-v4.1-flash-free",
+    "modelID": "deepseek-v4.1-flash-free",
+    "providerID": "opencode",
+    "type": "chat",
+    "family": "deepseek-flash-free",
+    "name": "DeepSeek V4.1 Flash Free",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1",
+      "provider": "opencode"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1792195200000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 200000,
+      "output": 32000
+    }
+  },
+  {
+    "id": "deepseek-v4.1-flash",
+    "modelID": "deepseek-v4.1-flash",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "deepseek-flash",
+    "name": "DeepSeek V4.1 Flash 1017",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1792195200000
+    },
+    "cost": [
+      {
+        "input": 0.15,
+        "output": 0.6,
+        "cache": {
+          "read": 0.003,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 384000
+    }
+  },
+  {
+    "id": "nemotron-3.5-super-vl-free",
+    "modelID": "nemotron-3.5-super-vl-free",
+    "providerID": "opencode",
+    "type": "chat",
+    "family": "nemotron-super-free",
+    "name": "Nemotron 3.5 Super VL Free",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1",
+      "provider": "opencode"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "reasoningEffort": "none"
+        }
+      },
+      {
+        "id": "minimal",
+        "settings": {
+          "reasoningEffort": "minimal"
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh"
+        }
+      }
+    ],
+    "time": {
+      "released": 1792022400000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "input": 1048576,
+      "output": 131072
+    }
+  },
+  {
+    "id": "gemini-4-argon",
+    "modelID": "gemini-4-argon",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "gemini",
+    "name": "Gemini 4 Argon",
+    "package": "@opencode/ai/providers/google/interactions",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/google/v1beta"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": false
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "thinkingLevel": "low",
+          "thinkingSummaries": "auto"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "thinkingLevel": "medium",
+          "thinkingSummaries": "auto"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "thinkingLevel": "high",
+          "thinkingSummaries": "auto"
+        }
+      }
+    ],
+    "time": {
+      "released": 1791849600000
+    },
+    "cost": [
+      {
+        "input": 4,
+        "output": 20,
+        "cache": {
+          "read": 0.2,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "output": 65536
+    }
+  },
+  {
+    "id": "claude-haiku-5-5",
+    "modelID": "claude-haiku-5-5",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "claude-haiku",
+    "name": "Claude Haiku 5.5",
+    "package": "@opencode/ai/providers/anthropic",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/anthropic/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": false
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "low"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "medium"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "high"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "xhigh"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1791331200000
+    },
+    "cost": [
+      {
+        "input": 0.1,
+        "output": 0.5,
+        "cache": {
+          "read": 0.01,
+          "write": 0.125
+        }
+      },
+      {
+        "tier": {
+          "type": "context",
+          "size": 100000
+        },
+        "input": 0.5,
+        "output": 2.5,
+        "cache": {
+          "read": 0.05,
+          "write": 0.625
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 128000
+    }
+  },
+  {
+    "id": "mimo-v2.6-flash-free",
+    "modelID": "mimo-v2.6-flash-free",
+    "providerID": "opencode",
+    "type": "chat",
+    "family": "mimo-flash-free",
+    "name": "MiMo-V2.6-Flash Free",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1",
+      "provider": "opencode"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [],
+    "time": {
+      "released": 1790035200000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 200000,
+      "output": 32000
+    }
+  },
+  {
+    "id": "gpt-6-luna",
+    "modelID": "gpt-6-luna",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "gpt-luna",
+    "name": "GPT-6 Luna",
+    "package": "@opencode/ai/providers/openai/responses",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "freeform": [
+        "text",
+        "lark",
+        "regex"
+      ],
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "reasoningEffort": "none",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      }
+    ],
+    "time": {
+      "released": 1790035200000
+    },
+    "cost": [
+      {
+        "input": 0.1,
+        "output": 0.5,
+        "cache": {
+          "read": 0.01,
+          "write": 0.125
+        }
+      },
+      {
+        "tier": {
+          "type": "context",
+          "size": 272000
+        },
+        "input": 0.2,
+        "output": 0.75,
+        "cache": {
+          "read": 0.02,
+          "write": 0.25
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1050000,
+      "input": 922000,
+      "output": 128000
+    }
+  },
+  {
+    "id": "mimo-v2.6-flash",
+    "modelID": "mimo-v2.6-flash",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "mimo-flash",
+    "name": "MiMo-V2.6-Flash",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [],
+    "time": {
+      "released": 1790035200000
+    },
+    "cost": [
+      {
+        "input": 0.14,
+        "output": 0.28,
+        "cache": {
+          "read": 0.0028,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "output": 131072
+    }
+  },
+  {
+    "id": "mimo-v2.6-pro",
+    "modelID": "mimo-v2.6-pro",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "mimo-pro",
+    "name": "MiMo-V2.6-Pro",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [],
+    "time": {
+      "released": 1790035200000
+    },
+    "cost": [
+      {
+        "input": 0.435,
+        "output": 0.87,
+        "cache": {
+          "read": 0.003625,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "output": 131072
+    }
+  },
+  {
+    "id": "grok-4.7",
+    "modelID": "grok-4.7",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "grok",
+    "name": "Grok 4.7",
+    "package": "@opencode/ai/providers/openai/responses",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      }
+    ],
+    "time": {
+      "released": 1789948800000
+    },
+    "cost": [
+      {
+        "input": 2,
+        "output": 6,
+        "cache": {
+          "read": 0.5,
+          "write": 0
+        }
+      },
+      {
+        "tier": {
+          "type": "context",
+          "size": 200000
+        },
+        "input": 4,
+        "output": 12,
+        "cache": {
+          "read": 1,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 500000,
+      "output": 500000
+    }
+  },
+  {
+    "id": "muse-spark-1.3-contributor",
+    "modelID": "muse-spark-1.3-contributor",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "muse-spark",
+    "name": "Muse Spark 1.3 Contributor",
+    "package": "@opencode/ai/providers/openai/responses",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video",
+        "pdf",
+        "audio"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "minimal",
+        "settings": {
+          "reasoningEffort": "minimal",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      }
+    ],
+    "time": {
+      "released": 1788307200000
+    },
+    "cost": [
+      {
+        "input": 0.1,
+        "output": 0.2,
+        "cache": {
+          "read": 0.002,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "output": 131072
+    }
+  },
+  {
+    "id": "hy4-preview",
+    "modelID": "hy4-preview",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "hy",
+    "name": "Hy4 preview",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "reasoningEffort": "none"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      }
+    ],
+    "time": {
+      "released": 1787875200000
+    },
+    "cost": [
+      {
+        "input": 0.834,
+        "output": 2.501,
+        "cache": {
+          "read": 0.042,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "input": 983040,
+      "output": 65536
+    }
+  },
+  {
+    "id": "glm-5.3-flash",
+    "modelID": "glm-5.3-flash",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "glm-flash",
+    "name": "GLM-5.3-Flash",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1787702400000
+    },
+    "cost": [
+      {
+        "input": 0.15,
+        "output": 0.5,
+        "cache": {
+          "read": 0.03,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 131072
+    }
+  },
+  {
+    "id": "qwen3.8-flash",
+    "modelID": "qwen3.8-flash",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "qwen-flash",
+    "name": "Qwen3.8 Flash",
+    "package": "@opencode/ai/providers/anthropic",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/anthropic/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "low"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "medium"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "xhigh"
+        }
+      }
+    ],
+    "time": {
+      "released": 1787702400000
+    },
+    "cost": [
+      {
+        "input": 0.15,
+        "output": 0.47,
+        "cache": {
+          "read": 0.016,
+          "write": 0.2
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 131072
+    }
+  },
+  {
+    "id": "glm-5.3",
+    "modelID": "glm-5.3",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "glm",
+    "name": "GLM-5.3",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1786665600000
+    },
+    "cost": [
+      {
+        "input": 1.4,
+        "output": 4.4,
+        "cache": {
+          "read": 0.26,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 131072
+    }
+  },
+  {
+    "id": "nemotron-3.5-lightning-free",
+    "modelID": "nemotron-3.5-lightning-free",
+    "providerID": "opencode",
+    "type": "chat",
+    "family": "nemotron-lightning-free",
+    "name": "Nemotron 3.5 Lightning Free",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1",
+      "provider": "opencode"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [],
+    "time": {
+      "released": 1786406400000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 262144,
+      "output": 262144
+    }
+  },
+  {
+    "id": "muse-spark-1.2-contributor",
+    "modelID": "muse-spark-1.2-contributor",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "muse-spark",
+    "name": "Muse Spark 1.2 Contributor",
+    "package": "@opencode/ai/providers/openai/responses",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video",
+        "pdf",
+        "audio"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "minimal",
+        "settings": {
+          "reasoningEffort": "minimal",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      }
+    ],
+    "time": {
+      "released": 1785888000000
+    },
+    "cost": [
+      {
+        "input": 0.1,
+        "output": 0.2,
+        "cache": {
+          "read": 0.002,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "output": 131072
+    }
+  },
+  {
+    "id": "qwen3.8-max",
+    "modelID": "qwen3.8-max",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "qwen-max",
+    "name": "Qwen3.8 Max",
+    "package": "@opencode/ai/providers/anthropic",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/anthropic/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "low"
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "medium"
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          },
+          "effort": "xhigh"
+        }
+      }
+    ],
+    "time": {
+      "released": 1785715200000
+    },
+    "cost": [
+      {
+        "input": 2,
+        "output": 6,
+        "cache": {
+          "read": 0.25,
+          "write": 2.5
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 131072
+    }
+  },
+  {
+    "id": "kimi-k3",
+    "modelID": "kimi-k3",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "kimi",
+    "name": "Kimi K3",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": false
+    },
+    "variants": [
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1784160000000
+    },
+    "cost": [
+      {
+        "input": 3,
+        "output": 15,
+        "cache": {
+          "read": 0.3,
+          "write": 3
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1048576,
+      "output": 1048576
+    }
+  },
+  {
+    "id": "gpt-5.6-luna",
+    "modelID": "gpt-5.6-luna",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "gpt-luna",
+    "name": "GPT-5.6 Luna",
+    "package": "@opencode/ai/providers/openai/responses",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "freeform": [
+        "text",
+        "lark",
+        "regex"
+      ],
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "reasoningEffort": "none",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "medium",
+        "settings": {
+          "reasoningEffort": "medium",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "xhigh",
+        "settings": {
+          "reasoningEffort": "xhigh",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max",
+          "reasoningSummary": "auto",
+          "include": [
+            "reasoning.encrypted_content"
+          ]
+        }
+      }
+    ],
+    "time": {
+      "released": 1783555200000
+    },
+    "cost": [
+      {
+        "input": 0.2,
+        "output": 1.2,
+        "cache": {
+          "read": 0.02,
+          "write": 0.25
+        }
+      },
+      {
+        "tier": {
+          "type": "context",
+          "size": 272000
+        },
+        "input": 0.4,
+        "output": 1.8,
+        "cache": {
+          "read": 0.04,
+          "write": 0.5
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1050000,
+      "input": 922000,
+      "output": 128000
+    }
+  },
+  {
+    "id": "hy3",
+    "modelID": "hy3",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "hy",
+    "name": "Hy3",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "reasoningEffort": "none"
+        }
+      },
+      {
+        "id": "low",
+        "settings": {
+          "reasoningEffort": "low"
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      }
+    ],
+    "time": {
+      "released": 1783296000000
+    },
+    "cost": [
+      {
+        "input": 0.14,
+        "output": 0.58,
+        "cache": {
+          "read": 0.035,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 256000,
+      "input": 192000,
+      "output": 128000
+    }
+  },
+  {
+    "id": "qwen3.7-plus",
+    "modelID": "qwen3.7-plus",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "qwen-plus",
+    "name": "Qwen3.7 Plus",
+    "package": "@opencode/ai/providers/anthropic",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/anthropic/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "id": "high",
+        "settings": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 16000
+          }
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "thinking": {
+            "type": "enabled",
+            "budgetTokens": 31999
+          }
+        }
+      }
+    ],
+    "time": {
+      "released": 1780358400000
+    },
+    "cost": [
+      {
+        "input": 0.4,
+        "output": 1.6,
+        "cache": {
+          "read": 0.04,
+          "write": 0.5
+        }
+      },
+      {
+        "tier": {
+          "type": "context",
+          "size": 256000
+        },
+        "input": 1.2,
+        "output": 4.8,
+        "cache": {
+          "read": 0.12,
+          "write": 1.5
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 65536
+    }
+  },
+  {
+    "id": "minimax-m3",
+    "modelID": "minimax-m3",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "minimax-m",
+    "name": "MiniMax-M3",
+    "package": "@opencode/ai/providers/anthropic",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/anthropic/v1"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "none",
+        "settings": {
+          "thinking": {
+            "type": "disabled"
+          }
+        }
+      },
+      {
+        "id": "thinking",
+        "settings": {
+          "thinking": {
+            "type": "adaptive",
+            "display": "summarized"
+          }
+        }
+      }
+    ],
+    "time": {
+      "released": 1780272000000
+    },
+    "cost": [
+      {
+        "input": 0.3,
+        "output": 1.2,
+        "cache": {
+          "read": 0.06,
+          "write": 0
+        }
+      },
+      {
+        "tier": {
+          "type": "context",
+          "size": 512000
+        },
+        "input": 0.6,
+        "output": 2.4,
+        "cache": {
+          "read": 0.12,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 131072
+    }
+  },
+  {
+    "id": "deepseek-v4-pro",
+    "modelID": "deepseek-v4-pro",
+    "providerID": "opencode-go",
+    "type": "chat",
+    "family": "deepseek-pro",
+    "name": "DeepSeek V4 Pro",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1",
+      "provider": "opencode-go"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [
+      {
+        "id": "high",
+        "settings": {
+          "reasoningEffort": "high"
+        }
+      },
+      {
+        "id": "max",
+        "settings": {
+          "reasoningEffort": "max"
+        }
+      }
+    ],
+    "time": {
+      "released": 1776988800000
+    },
+    "cost": [
+      {
+        "input": 0.66,
+        "output": 1.98,
+        "cache": {
+          "read": 0.022,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 1000000,
+      "output": 384000
+    }
+  },
+  {
+    "id": "big-pickle",
+    "modelID": "big-pickle",
+    "providerID": "opencode",
+    "type": "chat",
+    "family": "big-pickle",
+    "name": "Big Pickle",
+    "compatibility": {
+      "reasoningField": "reasoning_content"
+    },
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1",
+      "provider": "opencode"
+    },
+    "capabilities": {
+      "tools": true,
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ],
+      "temperature": true
+    },
+    "variants": [],
+    "time": {
+      "released": 1760659200000
+    },
+    "cost": [
+      {
+        "input": 0,
+        "output": 0,
+        "cache": {
+          "read": 0,
+          "write": 0
+        }
+      }
+    ],
+    "status": "active",
+    "enabled": true,
+    "limit": {
+      "context": 200000,
+      "input": 160000,
+      "output": 32000
+    }
+  }
+]

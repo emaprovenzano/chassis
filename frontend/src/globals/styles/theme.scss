@@ -1,0 +1,142 @@
+// Theme overrides of the tokens: dark, light by system preference, light and dark by attribute.
+
+/* ───────── dark ───────── */
+:root,
+[data-theme="dark"] {
+  --bg-app: #171717; /* center panel */
+  --bg-chrome: #111111; /* top bar, sidebar */
+  --bg-raised: #1f1f1f; /* cards */
+  --bg-sunken: #0e0e0e; /* code, terminal wells */
+  --bg-hover: #262626;
+  --bg-selected: #2a2519; /* accent-tinted selection */
+  --border-subtle: #272727;
+  --border: #343434;
+  --border-strong: #4a4a4a;
+  --text-1: #eceae4;
+  --text-2: #bababa;
+  --text-3: #959595; /* muted, ≥4.5:1 on bg-app and bg-hover */
+  --accent: #f2b04c;
+  --accent-strong: #ffcb7a;
+  --accent-fg: #f2b04c; /* accent used as text colour */
+  --accent-soft: rgba(242, 176, 76, 0.14);
+  --accent-border: #8c6a2c;
+  --accent-hover: #ffc065;
+  --accent-press: #e29d33;
+  --on-accent: #2a1a00;
+  --on-attention: #2a0f05;
+  --info: #7aa7f5;
+  --info-soft: rgba(122, 167, 245, 0.14);
+  --danger: #ec7b86;
+  --danger-soft: rgba(236, 123, 134, 0.14);
+  --success: #62c493;
+  --success-soft: rgba(98, 196, 147, 0.14);
+  --attention: #ff8f66;
+  --attention-soft: rgba(255, 143, 102, 0.13);
+  --attention-border: #9a5238;
+  --warn: #f0c64a; /* memory alerts: yellow */
+  --warn-soft: rgba(240, 198, 74, 0.14);
+  --warn-border: #8a7424;
+  --on-warn: #2a2100;
+  --diff-add-bg: rgba(98, 196, 147, 0.13);
+  --diff-add-fg: #8fe0b6;
+  --diff-del-bg: rgba(236, 123, 134, 0.13);
+  --diff-del-fg: #f4a2aa;
+  /* status */
+  --shadow-pop: 0 0 0 1px #4a4a4a, 0 12px 32px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+/* ───────── light: warm paper (Gruvbox Light spirit, less yellow) ───────── */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg-app: #f7f2e1;
+    --bg-chrome: #efe8d2;
+    --bg-raised: #fcf9ef;
+    --bg-sunken: #ece5cd;
+    --bg-hover: #e6dec3;
+    --bg-selected: #f2e3b6;
+    --border-subtle: #e6dfc6;
+    --border: #d9d0b0;
+    --border-strong: #b3a883;
+    --text-1: #3b3428;
+    --text-2: #5a5140;
+    --text-3: #675e4a;
+    --accent: #dc9a2a;
+    --accent-strong: #84540a;
+    --accent-fg: #84540a;
+    --accent-soft: rgba(220, 154, 42, 0.16);
+    --accent-border: #d2a554;
+    --accent-hover: #cf8d1d;
+    --accent-press: #bf7f12;
+    --on-accent: #2a1a00;
+    --on-attention: #fffdf5;
+    --info: #2b5f9b;
+    --info-soft: rgba(43, 95, 155, 0.1);
+    --danger: #b0322e;
+    --danger-soft: rgba(176, 50, 46, 0.09);
+    --success: #44721f;
+    --success-soft: rgba(75, 122, 37, 0.11);
+    --attention: #b8441a;
+    --attention-soft: rgba(184, 68, 26, 0.09);
+    --attention-border: #d9906f;
+    --warn: #8a6500;
+    --warn-soft: rgba(212, 160, 0, 0.16);
+    --warn-border: #c9a23a;
+    --on-warn: #2a2100;
+    --diff-add-bg: rgba(75, 122, 37, 0.12);
+    --diff-add-fg: #3f6a1d;
+    --diff-del-bg: rgba(176, 50, 46, 0.1);
+    --diff-del-fg: #9a2a2a;
+    --prov-opus: #a8541a;
+    --prov-haiku: #6a47b8;
+    --prov-deepseek: #2f56c9;
+    --shadow-pop: 0 0 0 1px #b3a883, 0 12px 32px rgba(59, 52, 40, 0.18);
+    color-scheme: light;
+  }
+}
+
+[data-theme="light"] {
+  --bg-app: #f7f2e1;
+  --bg-chrome: #efe8d2;
+  --bg-raised: #fcf9ef;
+  --bg-sunken: #ece5cd;
+  --bg-hover: #e6dec3;
+  --bg-selected: #f2e3b6;
+  --border-subtle: #e6dfc6;
+  --border: #d9d0b0;
+  --border-strong: #b3a883;
+  --text-1: #3b3428;
+  --text-2: #5a5140;
+  --text-3: #675e4a;
+  --accent: #dc9a2a;
+  --accent-strong: #84540a;
+  --accent-fg: #84540a;
+  --accent-soft: rgba(220, 154, 42, 0.16);
+  --accent-border: #d2a554;
+  --accent-hover: #cf8d1d;
+  --accent-press: #bf7f12;
+  --on-accent: #2a1a00;
+  --on-attention: #fffdf5;
+  --info: #2b5f9b;
+  --info-soft: rgba(43, 95, 155, 0.1);
+  --danger: #b0322e;
+  --danger-soft: rgba(176, 50, 46, 0.09);
+  --success: #44721f;
+  --success-soft: rgba(75, 122, 37, 0.11);
+  --attention: #b8441a;
+  --attention-soft: rgba(184, 68, 26, 0.09);
+  --attention-border: #d9906f;
+  --warn: #8a6500;
+  --warn-soft: rgba(212, 160, 0, 0.16);
+  --warn-border: #c9a23a;
+  --on-warn: #2a2100;
+  --diff-add-bg: rgba(75, 122, 37, 0.12);
+  --diff-add-fg: #3f6a1d;
+  --diff-del-bg: rgba(176, 50, 46, 0.1);
+  --diff-del-fg: #9a2a2a;
+  --prov-opus: #a8541a;
+  --prov-haiku: #6a47b8;
+  --prov-deepseek: #2f56c9;
+  --shadow-pop: 0 0 0 1px #b3a883, 0 12px 32px rgba(59, 52, 40, 0.18);
+  color-scheme: light;
+}

@@ -1,0 +1,12 @@
+.rename-input {
+  flex: 1;
+  min-width: 0;
+  height: 1.375rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-sm);
+  outline: none;
+  background: var(--bg-sunken);
+  color: var(--text-1);
+  font: var(--fs-md) var(--font-ui);
+}

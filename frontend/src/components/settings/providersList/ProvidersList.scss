@@ -1,0 +1,36 @@
+.provider-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-3) var(--sp-5);
+  align-items: center;
+}
+
+.provider-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-0);
+  min-width: 0;
+}
+
+.provider-row__name {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  font-weight: 500;
+}
+
+.provider-row__meta {
+  padding-left: calc(0.5rem + var(--sp-4));
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.provider-row__meta.is-warn {
+  color: var(--warn);
+}
+
+.provider-row__acts {
+  display: inline-flex;
+  gap: var(--sp-1);
+}

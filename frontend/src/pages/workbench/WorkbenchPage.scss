@@ -1,0 +1,53 @@
+/* ───────── shell ───────── */
+.app-shell {
+  display: grid;
+  /* No top bar on a desktop window: the phone block adds its row back. */
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+}
+
+.app-body {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.modal-title {
+  margin: 0;
+  font: 600 var(--fs-lg) var(--font-ui);
+}
+
+@media (max-width: 1100px) {
+  .app-body {
+    position: relative;
+  }
+}
+
+@media (max-width: 720px) {
+  .app-shell {
+    grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto;
+    height: 100dvh;
+  }
+
+  .app-body {
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .app-body > .resizer {
+    display: none;
+  }
+
+  .app-shell[data-v="list"] .sb {
+    display: flex;
+  }
+
+  .app-shell:not([data-v="main"]) .app-body::after {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-menu);
+    background: var(--scrim);
+    content: "";
+  }
+}

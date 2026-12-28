@@ -1,0 +1,46 @@
+.settings-color {
+  width: var(--ctl-h);
+  height: var(--ctl-h);
+  padding: 0.1875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-raised);
+  cursor: pointer;
+  appearance: none;
+}
+
+.settings-color:focus-visible {
+  outline: none;
+  border-color: var(--accent-fg);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.settings-color::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.settings-color::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--r-sm) - 2px);
+}
+
+.settings-color::-moz-color-swatch {
+  border: 0;
+  border-radius: calc(var(--r-sm) - 2px);
+}
+
+/* The badge colour row of the edit modal: picker and hex on one line. */
+.settings-hex-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.settings-hex-row .settings-hex {
+  flex: 0 1 9rem;
+  width: 9rem;
+  min-width: 6rem;
+  margin-bottom: 0;
+}

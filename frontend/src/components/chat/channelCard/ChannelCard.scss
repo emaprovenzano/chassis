@@ -1,0 +1,135 @@
+/* channel cards, gate cards, the Canali tab, presets */
+.chan-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.chan-ends {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-size: var(--fs-sm);
+}
+
+.chan-card.is-dropped {
+  opacity: 0.65;
+}
+
+.chan-to {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 14rem;
+}
+
+.chan-text {
+  font-size: 0.9rem;
+}
+
+.chan-field {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 0.8rem;
+  color: var(--text-3);
+}
+
+.chan-field .dd,
+.chan-field input {
+  flex: 1;
+  min-width: 0;
+}
+
+.chan-field code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chan-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sp-2);
+}
+
+.chan-card textarea,
+.chan-dock__content textarea {
+  flex: none;
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  background: var(--bg-app);
+  color: var(--text-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: var(--sp-2);
+}
+
+.chan-acts {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.chan-error {
+  color: var(--danger);
+  font-size: 0.8rem;
+}
+
+.chan-state {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: 0.8rem;
+  color: var(--text-3);
+  padding: var(--sp-1) 0;
+}
+
+.chan-reason {
+  color: var(--text-3);
+  font-size: 0.75rem;
+}
+
+.chan-queued-hint {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.chan-id {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.chan-from {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 14rem;
+}
+
+/* The status chip of a channel; the channels list in the sidebar uses it too. */
+.chan-st {
+  font-size: 0.7rem;
+  padding: 0 0.35rem;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.chan-st.is-pending {
+  color: var(--warn);
+  border-color: currentColor;
+}
+
+.chan-st.is-delivered,
+.chan-st.is-open {
+  color: var(--success);
+  border-color: currentColor;
+}
+
+.chan-st.is-dropped,
+.chan-st.is-closed {
+  text-decoration: line-through;
+}

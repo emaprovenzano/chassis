@@ -1,0 +1,39 @@
+/* Memory scopes, proposals and sync. */
+.prop-section {
+  margin-bottom: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.prop-title {
+  margin: 0 var(--sp-3) var(--sp-2);
+  color: var(--attention);
+  font-size: var(--fs-sm);
+}
+
+.prop-diff {
+  margin: var(--sp-2) 0;
+  padding: var(--sp-2);
+  overflow-x: auto;
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  font: var(--fs-sm) var(--font-mono);
+  white-space: pre;
+}
+
+.prop-add {
+  display: block;
+  background: var(--diff-add-bg);
+  color: var(--diff-add-fg);
+}
+
+.prop-del {
+  display: block;
+  background: var(--diff-del-bg);
+  color: var(--diff-del-fg);
+}
+
+.prop-same {
+  display: block;
+  color: var(--text-3);
+}

@@ -1,0 +1,120 @@
+/* ───────── sidebar ───────── */
+.sb {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-chrome);
+  border-right: 1px solid var(--border);
+  container: sb / inline-size;
+}
+
+.sb-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .sb {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: calc(var(--z-menu) + 1);
+    display: none;
+    width: min(92%, 26.25rem) !important;
+    min-width: 0;
+    background: var(--bg-chrome);
+    box-shadow: var(--shadow-pop);
+    left: 0;
+    border: 0;
+    border-right: 1px solid var(--border);
+    animation: drawer-in-left 200ms var(--ease-out);
+  }
+}
+
+@keyframes drawer-in-left {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb {
+    animation: none !important;
+  }
+}
+
+/* the sidebar: its content is one column; collapsed (desktop) it is the icon rail only */
+.sb-inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.sb-tabs {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border);
+}
+
+.sb-tabs .tabs {
+  flex: 1;
+  border-bottom: 0;
+}
+
+.sb-tabs__collapse {
+  align-self: center;
+  margin: 0 var(--sp-2);
+}
+
+.ic--flip {
+  transform: scaleX(-1);
+}
+
+.sb > .rail {
+  display: none;
+  width: 100%;
+}
+
+@media (min-width: 721px) {
+  .sb.is-collapsed {
+    width: 2.75rem;
+  }
+
+  .sb.is-collapsed > .rail {
+    display: flex;
+  }
+
+  .sb.is-collapsed > .sb-inner {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .sb-tabs__collapse {
+    display: none;
+  }
+}
+
+/* The drawer header is for phones; on wider screens the top bar brand is the switcher. */
+.sb-switch {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .sb-switch {
+    display: block;
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: 1px solid var(--border);
+  }
+}

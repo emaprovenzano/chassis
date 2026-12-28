@@ -1,0 +1,90 @@
+.run-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.run-h {
+  flex: none;
+  padding: var(--sp-4) var(--sp-5) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.run-h__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.run-h h1 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font: 500 var(--fs-xl) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.run-h .spacer {
+  flex: 1;
+}
+
+.run-parent {
+  color: var(--text-3);
+  font: var(--fs-xs) var(--font-mono);
+  white-space: nowrap;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.375rem, 1fr));
+  gap: var(--sp-3) var(--sp-5);
+  margin: var(--sp-4) 0;
+}
+
+.kv div {
+  min-width: 0;
+}
+
+.kv small {
+  display: block;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.kv span {
+  display: block;
+  overflow: hidden;
+  color: var(--text-1);
+  font: var(--fs-sm) var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.run-body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ext-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-raised);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.ext-banner .spacer {
+  flex: 1;
+}

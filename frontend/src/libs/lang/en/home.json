@@ -1,0 +1,25 @@
+{
+  "homeScreen": {
+    "itMayHaveBeen": "It may have been deleted.",
+    "sessionNotFound": "Session not found",
+    "todoLinkFailed": "The session started, but it could not be linked to the todo {{id}}.",
+    "todoLinkRetry": "Retry",
+    "todoStillNotLinked": "Still could not link the session to the todo."
+  },
+  "newSessionForm": {
+    "couldNotCreateThe": "Could not create the session",
+    "theAgentCouldNotStart": "The agent did not start the session",
+    "hi": "Hi {{name}},",
+    "hi2": "Hi,",
+    "whatAreWeWorking": "what are we working on today?",
+    "addDetailsForThis": "Add details for this task",
+    "describeTheTaskOr": "Describe the task, or name a spec",
+    "describeTheTaskFor": "Describe the task. / for commands, @ for files",
+    "startEnter": "Start (Enter)"
+  },
+  "startStages": {
+    "agent": "Starting {{agent}}…",
+    "session": "Opening the session…",
+    "waiting": "Waiting for the answer…"
+  }
+}

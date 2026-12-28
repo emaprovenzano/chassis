@@ -1,0 +1,65 @@
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+/* ACP agents: verified / installed / docs, and the policy-only guard note */
+.settings-subhead {
+  margin: var(--sp-4) 0 var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.settings-link {
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+}
+
+.settings-link:hover {
+  text-decoration: underline;
+}
+
+.settings-actions--start {
+  justify-content: flex-start;
+  margin-bottom: var(--sp-3);
+}
+
+/* Provider table: the status dot, the badge dot next to the label, and the two
+   icon actions at the end of the row. */
+/* The live check of the variable: its own line, dot first, like the provider table. */
+.keysrc__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+}
+
+.settings-provider__source {
+  color: var(--text-1);
+  font: var(--fs-sm) var(--font-mono);
+}
+
+/* The Models heading with the refresh button at its end. */
+.provider-models__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* A CLI update run: the spinner and its label on one line. */
+.provider-update__running {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* The failure under the update banner: the log path on its own line. */
+.provider-update__error .mono {
+  display: block;
+}

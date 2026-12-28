@@ -1,0 +1,204 @@
+.recap-tabs {
+  margin: 0;
+}
+
+/* ───────── settings, role picker, tree extras, context meter ───────── */
+.settings-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.row-caret {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--text-3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row-caret:hover {
+    color: var(--text-1);
+  }
+}
+
+.recap-list,
+.recap-subs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recap-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.recap-open,
+.recap-sub {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .recap-open:hover,
+  .recap-sub:hover {
+    background: var(--bg-hover);
+  }
+}
+
+.recap-sub {
+  width: 100%;
+}
+
+.recap-subs {
+  margin-left: var(--sp-6, 1.5rem);
+}
+
+.recap-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recap-count,
+.recap-elapsed {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+/* Session cleanup: select mode, pin marker, trash */
+.recap-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4) 0;
+}
+
+.recap-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.recap-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.recap-selected {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  min-width: 6.5rem;
+}
+
+.recap-sub-row {
+  display: flex;
+  align-items: center;
+}
+
+.trash-note {
+  color: var(--text-3);
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-sm);
+}
+
+.row-check {
+  flex: none;
+  margin: 0 var(--sp-2) 0 0;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+
+/* recap: text filter and status chips */
+.recap-filter {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.recap-search {
+  display: flex;
+  flex: 1 1 12.5rem;
+  align-items: center;
+  gap: var(--sp-3);
+  max-width: 20rem;
+  height: var(--ctl-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-raised);
+  color: var(--text-3);
+}
+
+.recap-search:focus-within {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.recap-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-1);
+  font: var(--fs-sm) var(--font-ui);
+}
+
+.recap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.trash-title {
+  cursor: default;
+}
+
+.recap-body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--sp-5);
+  overflow-y: auto;
+}
+
+@media (max-width: 720px) {
+  .recap-body {
+    padding: var(--sp-3);
+  }
+}
+
+.row-caret--none {
+  visibility: hidden;
+}
+
+.recap-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}

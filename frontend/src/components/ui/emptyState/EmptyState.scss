@@ -1,0 +1,47 @@
+/* The one empty state (ui/EmptyState). */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-4);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--bg-sunken);
+  color: var(--text-3);
+}
+
+.empty__text {
+  max-width: 32ch;
+  margin: 0;
+}
+
+.empty--error {
+  color: var(--text-2);
+}
+
+.empty--error .empty__icon {
+  color: var(--danger);
+}
+
+/* a list on its way: a quiet pulse, not a spinner */
+.empty--loading .empty__text {
+  animation: empty-fade 1.4s var(--ease-io) infinite alternate;
+}
+
+@keyframes empty-fade {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}

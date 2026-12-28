@@ -1,0 +1,144 @@
+{
+  "errors": {
+    "model_not_offered": "Il modello {{model}} non è più offerto da {{connection}}: scegline un altro.",
+    "connection_unknown": "Connessione «{{connection}}» sconosciuta: scegline una dall'elenco.",
+    "effort_not_offered": "Il modello {{model}} non offre l'effort «{{effort}}»: scegline un altro.",
+    "first_turn_failed": "L'agente di {{connection}}, con il modello {{model}}, non è riuscito a rispondere: nessuna sessione è stata creata. Dettagli nel log.",
+    "engine_start_failed": "{{connection}} non è partito. Riprova; i dettagli sono nel log.",
+    "update_running": "{{agent}} si sta già aggiornando.",
+    "update_unknown_method": "Chassis non sa come aggiornare {{agent}}: aggiornalo dal terminale.",
+    "CODEX_RESTRICTED": "Codex caricherebbe le impostazioni del progetto (.codex/). Fidati del progetto, o togli .codex/, per usare Codex qui.",
+    "ANTIGRAVITY_RESTRICTED": "Per usare Antigravity devi riconoscere il progetto come sicuro.",
+    "AGENT_RESTRICTED": "{{agent}} potrebbe caricare le impostazioni del progetto e chassis non può impedirlo. Per usarlo qui, fidati del progetto.",
+    "AGENT_CONFIG_RESTRICTED": "{{agent}} caricherebbe le impostazioni del progetto ({{path}}). Fidati del progetto, o togli {{path}}, per usarlo qui.",
+    "draft_changed": "La spec è cambiata dopo questa bozza: chiedi al lead di prepararne una nuova.",
+    "turn_in_progress": "L'agente sta ancora lavorando: riprova quando ha finito.",
+    "unknown": "Qualcosa è andato storto. Dettagli nel log.",
+    "editor_path_invalid": "Il percorso {{path}} non è valido: resta dentro il progetto e deve esistere.",
+    "REGISTRY_UNWRITABLE": "Questo nome o percorso non si può salvare nell'elenco dei progetti: rinomina la cartella o il progetto."
+  },
+  "colorField": {
+    "hex": "{{label}}, hex"
+  },
+  "continueExternal": {
+    "closingTheExternalSession": "Chiusura della sessione esterna…",
+    "couldNotContinueThe": "Impossibile continuare la sessione"
+  },
+  "general": {
+    "agentModel": "Modello predefinito dell'agente",
+    "default": "Predefinito",
+    "theChannelActionFailed": "Azione sul canale non riuscita",
+    "channelOpen": "Aperto",
+    "channelPaused": "In pausa",
+    "channelClosed": "Chiuso",
+    "connection": "Connessione",
+    "model": "Modello",
+    "noModelAvailable": "Nessun modello disponibile",
+    "effort": "Impegno",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "retry": "Riprova",
+    "somethingWentWrong": "Qualcosa è andato storto",
+    "edit": "Modifica",
+    "copySessionId": "Copia id sessione",
+    "reasoningEffort": "Impegno di ragionamento",
+    "failed": "Fallito",
+    "loading": "Caricamento…",
+    "files": "File",
+    "refresh": "Aggiorna",
+    "recap": "Riepilogo",
+    "searchFilesMemoryChats": "Cerca file, memoria, chat, sessioni",
+    "settings": "Impostazioni",
+    "usage": "Utilizzo",
+    "todo": "Todo",
+    "spec": "Spec",
+    "newSession": "Nuova sessione",
+    "sessionType": "Tipo di sessione",
+    "startSession": "Avvia sessione",
+    "chooseAModel": "Scegli un modello",
+    "thisModelIsNo": "Questo modello non è più disponibile: scegline uno esistente.",
+    "theModelListWas": "L’elenco dei modelli non è stato aggiornato.",
+    "memory": "Memoria",
+    "pending": "{{n}} in coda",
+    "project": "Progetto",
+    "confirm": "Conferma",
+    "dismiss": "Chiudi",
+    "push": "Push al remote",
+    "userMemory": "Memoria utente",
+    "close": "Chiudi",
+    "back": "Indietro",
+    "remove": "Rimuovi",
+    "running": "{{n}} in corso",
+    "language": "Lingua",
+    "remote": "Remote",
+    "continue": "Continua",
+    "openedOutsideChassis": "Aperta fuori da chassis",
+    "messagesWithoutAUser": "Messaggi senza un tuo intervento",
+    "actions": "Azioni",
+    "worker": "Worker",
+    "models": "Modelli",
+    "saved": "Salvato",
+    "aColourIsRrggbb": "Un colore è #rrggbb.",
+    "running2": "In corso",
+    "sessions": "Sessioni",
+    "all": "Tutte"
+  },
+  "memoryGrouping": {
+    "projectFile": "File del progetto"
+  },
+  "modalHeader": {
+    "closeEsc": "Chiudi (Esc)"
+  },
+  "modelPicker": {
+    "searchModels": "Cerca modelli",
+    "selectAll": "Seleziona tutti",
+    "none": "Nessuno",
+    "selected": "{{n}} selezionati",
+    "thisConnectionListsNo": "Questa connessione non elenca modelli.",
+    "noModelMatchesThe": "Nessun modello corrisponde alla ricerca.",
+    "notAvailable": "Non disponibile"
+  },
+  "timelineCard": {
+    "ok": "Riuscito"
+  },
+  "todos": {
+    "couldNotLoadThe": "Impossibile caricare i todo"
+  },
+  "loadErrors": {
+    "fChannels": "Impossibile caricare i canali",
+    "fProviders": "Impossibile caricare le connessioni",
+    "fFiles": "Impossibile caricare i file",
+    "fMemory": "Impossibile caricare la memoria",
+    "fRuns": "Impossibile caricare le sessioni"
+  },
+  "relativeTime": {
+    "justNow": "adesso",
+    "minutesAgo": "{{n}} min fa",
+    "hoursAgo": "{{n}} h fa",
+    "daysAgo": "{{n}} g fa"
+  },
+  "login": {
+    "okUntil": "Accesso fatto, valido fino al {{date}}.",
+    "okNoExpiry": "Credenziali presenti (questo agente non indica la scadenza).",
+    "expiredOn": "Accesso scaduto il {{date}}.",
+    "expired": "Accesso scaduto.",
+    "signedOut": "Accesso non fatto.",
+    "signInWith": "Accedi con",
+    "signInSettings": "Accedi dalle impostazioni dell'agente.",
+    "unknown": "Stato dell'accesso sconosciuto.",
+    "invalid": "Login non valido: rifai il login di {{agent}}.",
+    "account": "Account {{name}}",
+    "apiKey": "Chiave API",
+    "reconnectConsole": "Ricollega OpenCode alla Console."
+  },
+  "editorPicker": {
+    "choose": "Scegli editor",
+    "title": "Scegli l'editor",
+    "searching": "Cerco gli editor installati…",
+    "noneFound": "Nessun editor trovato su questa macchina.",
+    "couldNotDetect": "Impossibile leggere gli editor installati."
+  },
+  "sidePanel": {
+    "close": "Chiudi"
+  }
+}

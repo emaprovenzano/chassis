@@ -1,0 +1,65 @@
+/* Switcher: the brand as a menu. */
+.switcher {
+  position: relative;
+}
+
+.switcher__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.switcher__trigger:hover,
+.switcher__trigger[aria-expanded="true"] {
+  background: var(--bg-hover);
+}
+
+.switcher__caret {
+  width: 0.6875rem;
+  height: 0.6875rem;
+  color: var(--text-3);
+}
+
+.switcher__dot {
+  min-width: 1.4em;
+  padding: 0 0.4em;
+  border-radius: var(--r-pill);
+  background: var(--attention);
+  color: var(--on-attention);
+  font-size: var(--fs-xs, 0.7rem);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .top .switcher__trigger {
+    pointer-events: none;
+  }
+
+  .top .switcher__caret,
+  .top .switcher__dot {
+    display: none;
+  }
+}
+
+.switcher__row {
+  display: flex;
+  align-items: center;
+}
+
+.switcher__row .menu__item {
+  flex: 1;
+}
+
+.switcher__note {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}

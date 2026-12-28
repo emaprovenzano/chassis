@@ -1,0 +1,198 @@
+/* The onboarding steps: the wizard shell comes from `.modal--wizard`. */
+.onboarding .onb-body {
+  gap: var(--sp-5);
+}
+
+.onb-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.onb-head__title {
+  margin: 0;
+  font: 600 var(--fs-lg) / var(--lh-tight) var(--font-ui);
+}
+
+.onb-head__text {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.onb-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.onb-field__label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.onb-field__optional {
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.onb-field__hint,
+.onb-note {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.onb-field .padd__input {
+  flex: none;
+  background: var(--bg-sunken);
+}
+
+.onb-suggest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  border: 1px solid var(--accent);
+  border-radius: 0.875rem;
+}
+
+.onb-suggest__text {
+  margin: 0;
+  color: var(--text-1);
+}
+
+.onb-segmented.tabs--segmented {
+  align-self: flex-start;
+  padding: 3px;
+  border-radius: var(--r-md);
+}
+
+.onb-segmented.tabs--segmented .tabs__tab {
+  height: 1.875rem;
+  padding: 0 var(--sp-5);
+  font-weight: 400;
+}
+
+.onb-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+}
+
+.onb-list__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-0) var(--sp-4);
+  align-items: center;
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.onb-list__row + .onb-list__row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.onb-list__name {
+  font-weight: 500;
+}
+
+.onb-check {
+  margin-right: var(--sp-2);
+  accent-color: var(--accent);
+  vertical-align: middle;
+}
+
+.onb-list__sub {
+  grid-column: 1 / -1;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.onb-list__sub code {
+  color: var(--text-1);
+}
+
+.onb-list__error {
+  grid-column: 1 / -1;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+.onb-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.onb-state.is-ok {
+  color: var(--success);
+}
+
+.onb-state.is-warn {
+  color: var(--warn);
+}
+
+.onb-state.is-muted {
+  color: var(--text-3);
+}
+
+.onb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+}
+
+.onb-grid .field {
+  margin: 0;
+}
+
+.onb-done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onb-done li {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: baseline;
+}
+
+.onb-done__ok {
+  flex: none;
+  color: var(--success);
+  align-self: center;
+}
+
+.onboarding .info-rows__row:first-child {
+  border-top: 0;
+}
+
+.onboarding .info-rows {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+}
+
+@media (max-width: 720px) {
+  .onb-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The restore form follows its own body: no double gap between the question and "Where from". */
+.onboarding .onb-body--tight {
+  flex: none;
+  padding-bottom: 0;
+}
+
+/* ...and the form that follows it starts one normal gap below, not a padded body further down. */
+.onboarding .restore {
+  padding-top: var(--sp-5);
+}

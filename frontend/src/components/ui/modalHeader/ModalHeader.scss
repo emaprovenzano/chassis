@@ -1,0 +1,78 @@
+/* The one header of every modal and sheet: title, optional back, one close.
+   The buttons are vertically centred at every size; no modal styles its own header.
+   Its horizontal padding is the one inset token of the modal, so the title lines up with the body
+   content: none extra when the modal already pads itself, `--modal-pad` in an action
+   modal, whose shell does not. */
+.modal-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 3.25rem;
+  padding: 0 var(--modal-pad, 0);
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header__title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font: 600 var(--fs-lg) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-header__note {
+  color: var(--text-3);
+  font: 500 var(--fs-sm) var(--font-ui);
+}
+
+.modal-header .icon-button {
+  align-self: center;
+}
+
+/* Settings: a header without the rule, title over a one-line description, close at the top right. */
+.modal-header--bare {
+  align-items: flex-start;
+  min-height: 0;
+  padding: var(--sp-6) var(--sp-7) 0;
+  border-bottom: 0;
+}
+
+.modal-header__stack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.modal-header--bare .modal-header__title {
+  flex: none;
+  font-size: 1.1875rem;
+}
+
+.modal-header__subtitle {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+}
+
+.modal-header--bare .icon-button {
+  align-self: flex-start;
+}
+
+.modal-header--bare > .modal-header__title {
+  flex: 1;
+}
+
+@media (max-width: 720px) {
+  .modal-header__subtitle {
+    font-size: var(--fs-sm);
+  }
+}

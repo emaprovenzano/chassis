@@ -1,0 +1,18 @@
+.code {
+  overflow-x: auto;
+  background: var(--bg-sunken);
+  font: var(--fs-sm) / 1.55 var(--font-mono);
+}
+
+.code .ln {
+  display: grid;
+  grid-template-columns: 2.75rem max-content;
+  white-space: pre;
+}
+
+.code .ln span:first-child {
+  padding-right: var(--sp-3);
+  color: var(--text-3);
+  text-align: right;
+  user-select: none;
+}

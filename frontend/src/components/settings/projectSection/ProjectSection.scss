@@ -1,0 +1,96 @@
+.project-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4) var(--sp-6);
+}
+
+.project-swatches__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+}
+
+/* The preset colours are data (stored as the project's colour), so they come in through --c. */
+.project-swatches__dot {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--c);
+  cursor: pointer;
+}
+
+.project-swatches__dot[aria-checked="true"] {
+  border-color: var(--text-1);
+}
+
+.project-swatches__dot:focus-visible {
+  outline: 2px solid var(--accent-fg);
+  outline-offset: 2px;
+}
+
+.project-swatches__preview {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+/* One folder of the project with the editor that opens it: a
+   labelled two-column grid, the path and the editor, and the remove icon in a column of its own
+   that is always there, so adding or removing a row never moves the others. */
+.project-editors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--ctl-h);
+  gap: var(--sp-3) var(--sp-4);
+  align-items: center;
+}
+
+.project-editors__row {
+  display: contents;
+}
+
+.project-editors__path {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  position: relative;
+}
+
+.project-editors__slash {
+  position: absolute;
+  left: var(--sp-3);
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.project-editors__path .project-editors__input {
+  width: 100%;
+  min-width: 0;
+  padding-left: calc(var(--sp-3) + 0.6ch);
+}
+
+.project-editors__error {
+  grid-column: 1 / -1;
+}
+
+/* A row can always be removed once there are two: with one row the icon keeps its column but
+   is out of sight and out of reach, so the widths never change. */
+.project-editors__remove--hidden {
+  visibility: hidden;
+}
+
+.project-trust {
+  padding: var(--sp-4);
+}
+
+.project-trust__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

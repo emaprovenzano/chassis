@@ -1,0 +1,203 @@
+{
+  "sessionCard": {
+    "title": "Dettagli della sessione",
+    "subagentsLabel": "Subagenti",
+    "subagents": "Subagenti · {{n}} in corso",
+    "subagentRunning": "In corso",
+    "actions": {
+      "openFolder": "Apri cartella",
+      "openIn": "Apri {{path}} in {{editor}}"
+    },
+    "couldNotOpenFolder": "Impossibile aprire la cartella",
+    "couldNotOpenEditor": "Impossibile aprire l'editor",
+    "status": {
+      "running": "In corso",
+      "done": "Fatto",
+      "error": "Errore",
+      "stopped": "Interrotto"
+    },
+    "theProject": "progetto"
+  },
+  "activity": {
+    "waitingForYourApproval": "In attesa della tua approvazione",
+    "running": "Eseguo {{name}}: {{summary}}…",
+    "running2": "Eseguo {{name}}…",
+    "thinking": "Sto pensando…"
+  },
+  "contextMenuItems": {
+    "open": "Apri",
+    "rename": "Rinomina",
+    "markAsRead": "Segna come letto",
+    "fork": "Duplica",
+    "unpin": "Sblocca",
+    "pinKeepFromDeletion": "Fissa (protegge dall’eliminazione)",
+    "delete": "Elimina…",
+    "continueInChassis": "Continua in chassis",
+    "hideFromList": "Nascondi dall’elenco…",
+    "viewDiff": "Vedi diff",
+    "markDone": "Segna conclusa",
+    "archive": "Archivia"
+  },
+  "eventFlow": {
+    "thought": "Pensato",
+    "thoughtForS": "Pensato per {{n}} s",
+    "thoughtForMS": "Pensato per {{m}} min {{s}} s"
+  },
+  "eyebrow": {
+    "1SessionNeedsYou": "1 sessione ti aspetta",
+    "sessionsNeedYou": "{{n}} sessioni ti aspettano"
+  },
+  "recapView": {
+    "deleted": "Eliminata",
+    "deletedMAgo": "Eliminata {{n}} min fa",
+    "deletedHAgo": "Eliminata {{n}} h fa",
+    "deletedDAgo": "Eliminata {{n}} g fa",
+    "select": "Seleziona {{title}}",
+    "recapSections": "Sezioni del riepilogo",
+    "select2": "Seleziona",
+    "deleteForever2": "Elimina per sempre",
+    "emptyTrash": "Svuota cestino",
+    "filterSessions": "Filtra sessioni",
+    "filterByTitleRepo": "Filtra per titolo, repo o branch",
+    "filterByStatus": "Filtra per stato",
+    "theTrashIsEmpty": "Il cestino è vuoto.",
+    "restore": "Ripristina",
+    "noSessionsYet": "Ancora nessuna sessione.",
+    "noSessionMatchesThis": "Nessuna sessione corrisponde al filtro.",
+    "subShells": "{{n}} sotto-sessioni",
+    "pages": "Pagine",
+    "previousPage": "Precedente",
+    "nextPage": "Successiva",
+    "pageOf": "Pagina {{page}} di {{pages}}",
+    "workers": "Worker · {{n}}",
+    "otherSessions": "Altre sessioni · {{n}}",
+    "allSessionsInThe": "Le {{n}} sessioni nel cestino vengono eliminate per sempre. Non si può annullare.",
+    "theyAreDeletedFor": "Vengono eliminate per sempre e non si possono ripristinare. La memoria del progetto non cambia.",
+    "trash": "Cestino",
+    "deleteSessionForever_one": "Eliminare {{count}} sessione per sempre?",
+    "deleteSessionForever_other": "Eliminare {{count}} sessioni per sempre?",
+    "deleteSession_one": "Eliminare {{count}} sessione?",
+    "deleteSession_other": "Eliminare {{count}} sessioni?",
+    "couldNotLoadThe": "Impossibile caricare il cestino",
+    "couldNotRestoreThe": "Impossibile ripristinare la sessione",
+    "couldNotDeleteFrom": "Impossibile eliminare dal cestino",
+    "emptyTheTrash": "Svuotare il cestino?",
+    "sessions_one": "{{count}} sessione",
+    "sessions_other": "{{count}} sessioni",
+    "couldNotDelete_one": "Impossibile eliminare {{count}} sessione",
+    "couldNotDelete_other": "Impossibile eliminare {{count}} sessioni",
+    "collapseTitle": "Comprimi {{title}}",
+    "expandTitle": "Espandi {{title}}",
+    "moveToTrashBody": "Vanno nel cestino e si possono ripristinare. La memoria del progetto non cambia.",
+    "deletedStayHere": "Le sessioni eliminate restano qui finché non le elimini per sempre. La memoria del progetto non cambia mai. Le sessioni di Claude Code aperte fuori da chassis vengono tolte solo da chassis: il loro file di Claude Code resta.",
+    "selectAll": "Seleziona tutto",
+    "selectedCount_one": "{{count}} selezionata",
+    "selectedCount_other": "{{count}} selezionate",
+    "claudeCode": "Claude Code"
+  },
+  "runRow": {
+    "messagesWaitingInA": "{{n}} messaggi in attesa in un canale",
+    "openChannel": "Canale aperto",
+    "pinned": "Fissata",
+    "theWorkerSentIts": "Il worker ha inviato il report finale: il lead lo controlla",
+    "reportSent": "Report inviato",
+    "select": "Seleziona {{title}}",
+    "rename": "Rinomina {{title}}",
+    "actionsFor": "Azioni per {{title}}",
+    "orchestrator": "Lead: {{title}}",
+    "state": {
+      "approval": "Approvazione",
+      "working": "Al lavoro",
+      "yourTurn": "Tocca a te",
+      "new": "Nuova",
+      "open": "Aperta",
+      "closed": "Chiusa",
+      "error": "Errore",
+      "lost": "Persa"
+    },
+    "starting": "In avvio"
+  },
+  "runsRecap": {
+    "needsYou": "Tocca a te",
+    "active": "Attive",
+    "closed": "Chiuse"
+  },
+  "sessions": {
+    "reasoning": "Lead",
+    "plansWritesSpecsNever": "Pianifica, scrive spec, non modifica codice",
+    "implementsASpecIn": "Implementa una spec nei propri worktree"
+  },
+  "sessionsPanel": {
+    "theSessionWillBe": "La sessione sarà segnata come conclusa.",
+    "itDisappearsFromThe": "Sparisce dall’elenco. La trascrizione di Claude Code non viene toccata.",
+    "hide": "Nascondi",
+    "itMovesToThe": "Va nel cestino e si può ripristinare. La memoria del progetto non cambia.",
+    "openTheNewSession": "Apri il modulo di nuova sessione",
+    "runs": "Sessioni",
+    "orchestrator": "Lead · {{n}}",
+    "worker": "Worker · {{n}}",
+    "couldNotRenameThe": "Impossibile rinominare la sessione",
+    "couldNotCompleteThe": "Impossibile completare l’azione",
+    "loadingRuns": "Caricamento sessioni…",
+    "closeTitle": "Chiudere \"{{title}}\"?",
+    "hideTitle": "Nascondere \"{{title}}\"?",
+    "deleteTitle": "Eliminare \"{{title}}\"?",
+    "archiveInTurn": "La sessione sta lavorando o ti aspetta: archiviala quando ha finito.",
+    "recent": "Recenti",
+    "all": "Tutti →"
+  },
+  "sessionsPrefs": {
+    "ask": "Chiedi",
+    "acceptEdits": "Accetta modifiche",
+    "auto": "Automatico",
+    "autoNeverAsks": "Non chiede mai: ogni azione viene eseguita con i tuoi permessi, anche fuori dal progetto.",
+    "plan": "Piano",
+    "askBeforeEditsAnd": "Chiedi prima di modifiche e comandi (alcuni agenti eseguono da soli i comandi di sola lettura)",
+    "autoApproveFileEdits": "Approva in automatico le modifiche ai file; gli altri comandi chiedono",
+    "readOnlyPlanningNo": "Solo pianificazione, nessuna modifica"
+  },
+  "shared": {
+    "delete": "Elimina"
+  },
+  "statusPill": {
+    "yourTurn": "Tocca a te",
+    "waitingApproval": "Attesa approvazione",
+    "idle": "Inattiva",
+    "done": "Conclusa",
+    "error": "Errore",
+    "lost": "Persa"
+  },
+  "takeoverDialog": {
+    "sessionOpenInAnother": "Sessione aperta in un’altra finestra",
+    "closeAndContinue": "Chiudi e continua",
+    "openInTerminal": "Questa conversazione è aperta in un terminale. Chiudila lì e continua qui?",
+    "openInTerminalPid": "Questa conversazione è aperta in un terminale (pid {{pid}}). Chiudila lì e continua qui?"
+  },
+  "providerBadge": {
+    "unknownConnection": "Connessione sconosciuta"
+  },
+  "subagentPanel": {
+    "title": "Subagente",
+    "prompt": "Richiesta",
+    "calls": "Chiamate",
+    "result": "Risultato"
+  },
+  "channelsModal": {
+    "title": "Canali",
+    "thisProject": "Questo progetto",
+    "otherProjects": "Altri progetti",
+    "open": "Aperto",
+    "paused": "In pausa",
+    "closed": "Chiuso",
+    "pausedChannels": "{{n}} canali in pausa",
+    "pause": "Metti in pausa",
+    "resume": "Riprendi",
+    "pausedHint": "In pausa: nessun messaggio viene consegnato finché non lo riprendi.",
+    "closeTitle": "Chiudere questo canale?",
+    "closeBody": "I messaggi in attesa vengono scartati.",
+    "noChannels": "Ancora nessuna conversazione tra le sessioni.",
+    "noMessages": "Ancora nessun messaggio.",
+    "messagesFailed": "Impossibile caricare i messaggi",
+    "loadingMessages": "Caricamento messaggi…"
+  }
+}

@@ -1,0 +1,143 @@
+.settings-check {
+  cursor: pointer;
+}
+
+.add-modal__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sp-6);
+  padding-block: var(--sp-5) var(--sp-6);
+  overflow-wrap: anywhere;
+}
+
+/* a step: its title, the hint, the form row and the notice below it, each one grouped tightly */
+.add-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-content: start;
+}
+
+.add-step > * {
+  margin-block: 0;
+}
+
+.add-step__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font: 600 var(--fs-lg) / var(--lh-tight) var(--font-ui);
+}
+
+.add-plan {
+  margin: var(--sp-2) 0 0;
+  padding-left: var(--sp-5);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.add-step__sub {
+  margin: var(--sp-3) 0 0;
+  font: 600 var(--fs-md) var(--font-ui);
+}
+
+/* other projects: the folder name in body text, the full path muted after it, one line each */
+.add-others {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+}
+
+.add-others .add-step__sub {
+  margin: 0;
+}
+
+.add-others ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.add-other {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--ctl-h);
+  padding: var(--sp-1) var(--sp-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-1);
+  font: var(--fs-md) var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+}
+
+.add-other .ic {
+  color: var(--text-3);
+}
+
+.add-other:hover,
+.add-other:focus-visible {
+  background: var(--bg-hover);
+}
+
+.add-other__name {
+  flex: none;
+  font-weight: 500;
+}
+
+.add-other__path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add-modal .padd__row {
+  flex-wrap: wrap;
+}
+
+.add-modal .padd__row .padd__input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .modal-overlay:has(.add-modal) {
+    padding: 0;
+  }
+
+  /* On a phone the wizard is a full-screen sheet: it keeps the window's height, not its content's. */
+  .modal.add-modal {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* Add-project wizard: one step per screen, Back/Next, a short explanation per step. */
+.add-step--done .add-step__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.add-step--done .add-step__title .ic {
+  color: var(--accent-fg);
+}
+
+.add-modal .modal-acts {
+  gap: var(--sp-2);
+}

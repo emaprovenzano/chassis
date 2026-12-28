@@ -1,0 +1,135 @@
+/* diff view and file editor */
+.diff-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-3);
+  /* the modal body does not scroll: the file list and the diff do, each on its own */
+  overflow: hidden;
+}
+
+.diff-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.diff-controls .dd {
+  flex: 1 1 7.5rem;
+  min-width: 0;
+}
+
+.diff-summary {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.diff-summary .add,
+.diff-add > span:first-child {
+  color: var(--diff-add-fg);
+}
+
+.diff-summary .del,
+.diff-del > span:first-child {
+  color: var(--diff-del-fg);
+}
+
+/* the file list with +/- on the left, the unified diff of the picked file on the right */
+.diff-split {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+  flex: 1;
+  gap: var(--sp-3);
+  min-height: 0;
+}
+
+/* One track that may shrink (a plain grid track grows to the longest path and spills out of the
+   list), so every row stays inside its column and the paths ellipse. */
+.diff-files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+  gap: var(--sp-0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diff-files__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+.diff-files__item:hover {
+  background: var(--bg-hover);
+}
+
+.diff-files__item[aria-current="true"] {
+  background: var(--bg-selected);
+  color: var(--text-1);
+}
+
+.diff-files__path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diff-files__num {
+  flex: none;
+}
+
+.diff-files__num .add {
+  color: var(--diff-add-fg);
+}
+
+.diff-files__num .del {
+  color: var(--diff-del-fg);
+}
+
+/* the diff modal: a wide modal whose height follows the diff, the list above the diff on a phone */
+.diff-modal {
+  width: min(70rem, calc(100vw - 2rem));
+}
+
+@media (max-width: 720px) {
+  /* On a phone the diff is a full-screen sheet: it keeps the window's height, not its content's. */
+  .modal.diff-modal {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: var(--r-md);
+    animation: sheet-in 220ms var(--ease-out);
+  }
+
+  .diff-split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 11rem) minmax(0, 1fr);
+  }
+}
+
+.diff-code {
+  min-height: 0;
+  overflow: auto;
+}
+
+.diff-add {
+  background: var(--diff-add-bg);
+}
+
+.diff-del {
+  background: var(--diff-del-bg);
+}

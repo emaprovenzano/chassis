@@ -1,0 +1,110 @@
+/* Model picker: a search field, two bulk actions, a counter and a scrolling list of
+   checkboxes. Used by Edit provider and by the add-provider wizard, so the same everywhere. */
+
+.mp {
+  display: flex;
+  min-width: 0;
+  flex: none;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.mp__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.mp__search {
+  flex: 1 1 12rem;
+  min-width: 0;
+  height: var(--ctl-h);
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-raised);
+  color: var(--text-1);
+  font: var(--fs-sm) var(--font-ui);
+}
+
+.mp__count {
+  margin-left: auto;
+  color: var(--text-3);
+  font: var(--fs-sm) var(--font-ui);
+  white-space: nowrap;
+}
+
+/* The header must also cover the list's padding: pinned at `top: 0` it stopped under it and the
+   rows scrolling by showed above it. */
+.mp__group {
+  position: sticky;
+  top: calc(-1 * var(--sp-1));
+  padding: var(--sp-2) var(--sp-3) var(--sp-1);
+  background: var(--bg-raised);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mp__list {
+  display: flex;
+  min-height: 10rem;
+  max-height: max(10rem, min(18rem, 45vh));
+  margin: 0;
+  padding: var(--sp-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--bg-raised);
+  flex-direction: column;
+  list-style: none;
+}
+
+.mp__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  color: var(--text-1);
+  font: var(--fs-sm) var(--font-ui);
+  cursor: pointer;
+}
+
+.mp__item:hover {
+  background: var(--bg-hover);
+}
+
+.mp__item--off {
+  color: var(--text-3);
+  cursor: default;
+}
+
+.mp__item input {
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.mp__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mp__empty {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+/* A checked model the provider no longer reports. */
+.mp__gone {
+  margin-left: var(--sp-2);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+}

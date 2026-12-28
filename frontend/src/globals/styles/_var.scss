@@ -1,0 +1,108 @@
+// Design tokens: custom properties. Dark: blue-grey ramps with an amber accent. Light: warm paper.
+// Inter + JetBrains Mono. Colours are roles: accent = primary action + selection, attention = needs
+// you, info = running, danger = error or destroying data, success = the result tick.
+:root {
+  /* type */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:
+    "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo,
+    Consolas, monospace;
+  --ui-scale: 1; /* raised on large screens, see bottom; scales the root font size, so every rem with it */
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: 1.3125rem;
+  --fs-2xl: 1.5rem;
+  --lh-tight: 1.25;
+  --lh-base: 1.5;
+  /* spacing (4px base) */
+  --sp-0: 0.125rem;
+  --sp-1: 0.25rem;
+  --sp-2: 0.375rem;
+  --sp-3: 0.5rem;
+  --sp-4: 0.75rem;
+  --sp-5: 1rem;
+  --sp-6: 1.5rem;
+  --sp-7: 2rem;
+  /* radii */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-pill: 999px;
+  /* layout */
+  --topbar-h: 2.75rem;
+  /* the three bars along the top of the workbench: sidebar tabs, conversation, right panel */
+  --pane-bar-h: 2.5rem;
+  --sidebar-w: 20rem;
+  --row-h: 3.875rem;
+  --ctl-h: 2.25rem;
+  --icon: 1.0625rem;
+  --rp-w: 27.5rem;
+  /* stacking scale: panels < menu < palette < modal < popover */
+  --z-menu: 40;
+  --z-palette: 50;
+  --z-modal: 60;
+  /* A floating list opened from a control inside a modal (the Select panel) must clear the modal
+     it belongs to: it sits above --z-modal and below the offline overlay (--z-modal + 10). */
+  --z-popover: 65;
+  --scrim: rgba(8, 9, 16, 0.78);
+  /* motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  /* provider badges — same in both themes, tint made per theme below */
+  --prov-opus: #d49a68;
+  --prov-haiku: #b6a0e8;
+  --prov-deepseek: #6f94f2;
+  /* orchestrator palette: stable color per orchestrator, same in both themes */
+  --orch-1: #e0836a;
+  --orch-2: #d4a64a;
+  --orch-3: #5cb88a;
+  --orch-4: #4fa6c9;
+  --orch-5: #8c82e6;
+  --orch-6: #d476a8;
+  /* terminal (dark in both themes) */
+  --term-bg: #0c0e16;
+  --term-fg: #cdd1e2;
+  --term-dim: #6c7088;
+  --term-green: #7bd3a0;
+  --term-red: #f08a94;
+  --term-yellow: #ecc06c;
+  --term-blue: #82aaf7;
+  --term-magenta: #c395ea;
+}
+
+/* every size is in rem, so the root font size is the one knob: the browser's font setting and
+   the screen tier below both scale type, icons, controls and spacing together */
+html {
+  font-size: calc(100% * var(--ui-scale));
+}
+
+/* touch: hit areas of at least 44 px (2.75rem) */
+@media (pointer: coarse) {
+  :root {
+    --ctl-h: 2.75rem;
+  }
+}
+
+/* large screens: scale type, spacing and control sizes together; the tiers need height too, so an
+   ultrawide 3440x1440 gets 1.3 and not a scale that leaves only ~900 px of effective height */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  :root {
+    --ui-scale: 1.15;
+  }
+}
+
+@media (min-width: 2200px) and (min-height: 1300px) {
+  :root {
+    --ui-scale: 1.3;
+  }
+}
+
+@media (min-width: 2800px) and (min-height: 1800px) {
+  :root {
+    --ui-scale: 1.6;
+  }
+}

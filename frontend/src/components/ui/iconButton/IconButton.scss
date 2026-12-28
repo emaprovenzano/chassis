@@ -1,0 +1,32 @@
+.icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--ctl-h);
+  height: var(--ctl-h);
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  @include press-feedback;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--bg-hover);
+      color: var(--text-1);
+    }
+  }
+
+  &.icon-button--on {
+    background: var(--bg-selected);
+    color: var(--accent-fg);
+  }
+
+  &:disabled {
+    color: var(--text-3);
+    opacity: 0.55;
+  }
+
+  @media (max-width: 720px) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}

@@ -1,0 +1,236 @@
+/* A status line in a footer ("Saved", an error) takes the room on the left, so the buttons stay
+   right-aligned. */
+.modal-acts__note {
+  margin-right: auto;
+  font-size: var(--fs-sm);
+}
+
+/* Settings sits in the one action-modal shell: the size, the scrolling body and the
+   fitted height come from `.modal--action` / `.modal__body`; here only its two columns and the
+   sections column. The row is one flexible track, so a long list scrolls inside the column
+   instead of making the modal (and the grid row) taller than the shell. */
+.settings-modal {
+  display: grid;
+  grid-template-columns: 14.5rem minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  /* The width is shared by every section; the height follows the content and Modal slides it when
+     switching section, so the footer does not jump. */
+  width: min(62.5rem, calc(100vw - 2rem));
+  border-radius: 1rem;
+}
+
+@media (max-width: 720px) {
+  /* On a phone Settings is a full-screen sheet: it keeps the window's height, not its content's. */
+  .modal.settings-modal {
+    width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    max-width: none;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    animation: sheet-in 220ms var(--ease-out);
+  }
+}
+
+/* The list of sections scrolls inside the modal on its own (12 sections do not fit in 35rem) and
+   the header stays pinned at the top of the column, level with the one of the open section. */
+.settings-nav {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--sp-4) var(--sp-4);
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-app);
+}
+
+/* In a column flex box items shrink on the block axis: without this the list squashes instead of
+   scrolling. */
+.settings-nav > * {
+  flex: none;
+}
+
+.settings-nav > .modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* The column's own padding, not the modal's: the title lines up with the items under it. */
+  padding: var(--sp-6) var(--sp-4) var(--sp-5);
+  margin-bottom: var(--sp-2);
+  background: var(--bg-app);
+}
+
+@media (min-width: 721px) {
+  .settings-nav > .modal-header .modal-header__close,
+  .settings-main > .modal-header .modal-header__back {
+    display: none;
+  }
+}
+
+.settings-group {
+  display: grid;
+  gap: 2px;
+}
+
+.settings-group + .settings-group {
+  margin-top: var(--sp-6);
+}
+
+.settings-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  height: 2.375rem;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-md);
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  text-align: left;
+  transition:
+    background-color var(--dur-press) ease,
+    color var(--dur-press) ease;
+}
+
+.settings-nav__item .ic {
+  flex: none;
+}
+
+.settings-nav__item[aria-current="page"] {
+  background: var(--bg-selected);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.settings-nav__item[aria-current="page"] .ic {
+  color: var(--accent-fg);
+}
+
+.settings-nav__item.is-danger {
+  margin-top: var(--sp-4);
+  color: var(--danger);
+}
+
+.settings-main {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+@media (max-width: 720px) {
+  .settings-nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom));
+    border-right: 0;
+  }
+
+  .settings-nav__item {
+    height: auto;
+    padding: var(--sp-4) var(--sp-3);
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    font-size: var(--fs-lg);
+  }
+
+  .settings-nav__item[aria-current="page"] {
+    box-shadow: none;
+  }
+
+  .settings-nav__item.is-danger {
+    margin-top: 0;
+  }
+
+  .settings-modal[data-view="list"] .settings-main,
+  .settings-modal[data-view="detail"] .settings-nav {
+    display: none;
+  }
+}
+
+.settings-note {
+  margin: 0 0 var(--sp-4);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-style: italic;
+}
+
+@media (max-width: 720px) {
+  .modal-overlay:has(.settings-modal) {
+    padding: max(0.25rem, env(safe-area-inset-top))
+      max(0.25rem, env(safe-area-inset-right))
+      max(0.25rem, env(safe-area-inset-bottom))
+      max(0.25rem, env(safe-area-inset-left));
+  }
+
+  .settings-main {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .settings-main .settings-body {
+    padding: var(--sp-4);
+    padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-modal {
+    animation: none !important;
+  }
+}
+
+.settings-group__title {
+  margin: 0 var(--sp-4) var(--sp-3);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The footer of a section: a rule above, Cancel and Save at the right. */
+.settings-main .modal-acts {
+  padding: var(--sp-4) var(--sp-7);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Save with nothing to save is a quiet grey button, not a faded amber one. */
+.settings-main .modal-acts .button--primary:disabled {
+  border-color: var(--border);
+  background: var(--bg-hover);
+  color: var(--text-3);
+  opacity: 1;
+}
+
+.settings-main > .modal-header .modal-header__close {
+  margin-right: calc(-1 * var(--sp-3));
+}
+
+@media (max-width: 720px) {
+  .settings-main > .modal-header {
+    padding: var(--sp-4) var(--sp-4) 0;
+  }
+
+  .settings-main .modal-acts {
+    padding: var(--sp-4);
+  }
+
+  .settings-nav > .modal-header {
+    padding: var(--sp-5) var(--sp-3) var(--sp-4);
+  }
+}

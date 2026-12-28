@@ -1,0 +1,49 @@
+.diff {
+  min-width: max-content;
+  background: var(--bg-sunken);
+  font: var(--fs-sm) / 1.55 var(--font-mono);
+}
+
+.diff .h {
+  padding: 2px var(--sp-3);
+  background: var(--bg-hover);
+  color: var(--text-3);
+}
+
+.diff .ln {
+  display: grid;
+  grid-template-columns: 2.125rem 2.125rem 1rem 1fr;
+  padding-right: var(--sp-3);
+  white-space: pre;
+}
+
+.diff .ln span:nth-child(-n + 2) {
+  padding-right: 0.375rem;
+  opacity: 0.7;
+  color: var(--text-3);
+  text-align: right;
+  user-select: none;
+}
+
+.diff .ln span:nth-child(3) {
+  color: var(--text-3);
+  text-align: center;
+}
+
+.diff .add {
+  background: var(--diff-add-bg);
+}
+
+.diff .add span:nth-child(3),
+.diff .add span:nth-child(4) {
+  color: var(--diff-add-fg);
+}
+
+.diff .del {
+  background: var(--diff-del-bg);
+}
+
+.diff .del span:nth-child(3),
+.diff .del span:nth-child(4) {
+  color: var(--diff-del-fg);
+}

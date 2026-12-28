@@ -1,0 +1,13 @@
+.terminal {
+  padding: var(--sp-3) var(--sp-4);
+  overflow: auto;
+  max-height: 20rem;
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font: var(--fs-sm) / 1.55 var(--font-mono);
+  white-space: pre;
+}
+
+.terminal__dim {
+  color: var(--term-dim);
+}

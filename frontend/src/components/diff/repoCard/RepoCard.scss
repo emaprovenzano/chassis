@@ -1,0 +1,59 @@
+/* The repos of the project, the section of the session card: a branch and its changes vs main. */
+.repo-card__repos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.repo-card__repo {
+  display: grid;
+  gap: var(--sp-0);
+}
+
+.repo-card__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  color: var(--text-2);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.repo-card__row b {
+  overflow: hidden;
+  color: var(--text-1);
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.repo-card__row--clean {
+  color: var(--text-3);
+}
+
+.repo-card__changes {
+  width: 100%;
+}
+
+.repo-card__changes:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.repo-card__num {
+  overflow: hidden;
+  margin-left: auto;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.repo-card .add {
+  color: var(--diff-add-fg);
+}
+
+.repo-card .del {
+  color: var(--diff-del-fg);
+}

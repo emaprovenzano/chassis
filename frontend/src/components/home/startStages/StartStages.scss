@@ -1,0 +1,32 @@
+/* The lines of a session's start. */
+.start-stages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-stages__line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+
+  &.is-active,
+  &.is-done {
+    color: var(--text-1);
+  }
+}
+
+.start-stages__mark {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--success);
+}

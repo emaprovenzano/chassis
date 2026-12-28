@@ -1,0 +1,11 @@
+.providers-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.providers-top__count {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}

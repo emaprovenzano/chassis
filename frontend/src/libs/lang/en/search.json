@@ -1,0 +1,13 @@
+{
+  "quickPalette": {
+    "quickSearch": "Quick search",
+    "searchRuns": "Search runs",
+    "results": "Results",
+    "noMatches": "No matches",
+    "recentSessions": "Recent sessions",
+    "recentFiles": "Recent files",
+    "move": "Move",
+    "open": "Open",
+    "close": "Close"
+  }
+}

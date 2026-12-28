@@ -1,0 +1,71 @@
+/* The one tooltip (ui/Tooltip). */
+.tip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip {
+  position: absolute;
+  z-index: var(--z-popover);
+  width: max-content;
+  max-width: 16rem;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--text-1);
+  color: var(--bg-app);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-base);
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    visibility var(--dur-fast);
+}
+
+.tip--top {
+  bottom: calc(100% + var(--sp-2));
+}
+
+.tip--bottom {
+  top: calc(100% + var(--sp-2));
+}
+
+.tip--left {
+  top: 50%;
+  right: calc(100% + var(--sp-2));
+  transform: translateY(-50%);
+}
+
+.tip--right {
+  top: 50%;
+  left: calc(100% + var(--sp-2));
+  transform: translateY(-50%);
+}
+
+.tip--center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.tip--start {
+  left: 0;
+}
+
+.tip--end {
+  right: 0;
+}
+
+/* hover on a fine pointer, focus from the keyboard; a tap on a phone does not open it, and a press
+   closes it until the pointer leaves */
+@media (hover: hover) and (pointer: fine) {
+  .tip-wrap:not([data-pressed]):hover > .tip {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+.tip-wrap:not([data-pressed]):has(:focus-visible) > .tip {
+  visibility: visible;
+  opacity: 1;
+}

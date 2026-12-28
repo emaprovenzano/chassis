@@ -1,0 +1,34 @@
+/* ACP plan update: the agent's checklist, styled like the todo list. */
+.plan-list {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  list-style: none;
+}
+
+.plan-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+}
+
+.plan-entry--completed .plan-text {
+  color: var(--text-3);
+  text-decoration: line-through;
+}
+
+.plan-ic {
+  flex: none;
+  color: var(--text-3);
+}
+
+.plan-entry--in_progress .plan-ic {
+  color: var(--accent-fg);
+}
+
+.plan-p {
+  margin-left: auto;
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "opencode",
+    "integrationID": "opencode",
+    "name": "ada / OpenCode",
+    "activation": "enabled",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/openai/v1"
+    }
+  },
+  {
+    "id": "opencode-go",
+    "integrationID": "opencode",
+    "name": "OpenCode Go",
+    "activation": "enabled",
+    "package": "@opencode/ai/providers/openai-compatible",
+    "settings": {
+      "baseURL": "https://opencode.ai/inference/go/openai/v1"
+    }
+  }
+]
