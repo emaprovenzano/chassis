@@ -762,6 +762,7 @@ describe("Onboarding", () => {
       root: "/w/app",
       meta: "/w/app/.chassis",
       repair: true,
+      has_memory: true,
       broad: false,
       warnings: [],
       steps: [],
@@ -823,6 +824,134 @@ describe("Onboarding", () => {
         })
       )
     );
+  });
+
+  it("step 5 with a hand-made memory keeps it as the first option, asks before replacing it, and changing the folder clears the trust choice", async () => {
+    const handPlan = (root: string) => ({
+      root,
+      meta: `${root}/.chassis`,
+      repair: false,
+      has_memory: true,
+      broad: false,
+      warnings: [],
+      steps: [],
+      changes: 1,
+      has_material: true,
+      needs_conventions: false,
+      memory_has_content: true,
+    });
+    vi.mocked(planInit)
+      .mockResolvedValueOnce(handPlan("/w/hand") as never)
+      .mockResolvedValueOnce(handPlan("/w/other") as never);
+    vi.mocked(addProject).mockResolvedValue({
+      id: "hand-1",
+      name: "hand",
+      context_written: true,
+    } as never);
+    vi.mocked(fetchBackup).mockResolvedValue({
+      backup: "git@example.com:me/chassis-memory.git",
+      backup_dir: "",
+      export_name: "x.bundle",
+      stores: [],
+      registered: [],
+      restorable: [],
+    } as never);
+    vi.mocked(listBackup).mockResolvedValue([
+      {
+        branch: "project/shop-1",
+        kind: "project",
+        id: "shop-1",
+        name: "shop",
+        updated: "2026-11-26T10:00:00+00:00",
+      },
+    ] as never);
+    renderOnboarding();
+    await toStep(5);
+    fireEvent.change(screen.getByLabelText("Project folder"), {
+      target: { value: "/w/hand" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check git" }));
+    await screen.findByText(/Git repo found.*\/w\/hand/);
+    expect(
+      await screen.findByText(
+        "This folder already has a memory: it stays as it is unless you choose another one here."
+      )
+    ).toBeTruthy();
+    const picker = await screen.findByRole("button", {
+      name: "Import memory",
+    });
+    await waitFor(() => expect(picker.hasAttribute("disabled")).toBe(false));
+    fireEvent.click(picker);
+    expect(
+      screen.queryByRole("option", { name: /None — start from scratch/ })
+    ).toBeNull();
+    expect(
+      screen.getByRole("option", { name: "Keep this folder's memory" })
+    ).toBeTruthy();
+    fireEvent.click(await screen.findByRole("option", { name: /shop ·/ }));
+
+    expect(screen.getByText(/memory has content/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Replace this folder's memory"));
+    fireEvent.click(screen.getByRole("button", { name: "Trust" }));
+    expect(
+      screen.getByRole("button", { name: "Trust" }).getAttribute("aria-pressed")
+    ).toBe("true");
+    const trustStatus = () =>
+      screen
+        .getAllByRole("status")
+        .find((item) => item.classList.contains("trust-step__status"))
+        ?.textContent ?? "";
+    expect(trustStatus()).toBe("This project will be trusted.");
+    const add = () =>
+      screen.getByRole("button", { name: "Add project" }) as HTMLButtonElement;
+    expect(add().disabled).toBe(false);
+
+    fireEvent.change(screen.getByLabelText("Project folder"), {
+      target: { value: "/w/other" },
+    });
+    expect(add().disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Check git" }));
+    await screen.findByText(/Git repo found.*\/w\/other/);
+    expect(
+      screen.getByRole("button", { name: "Trust" }).getAttribute("aria-pressed")
+    ).toBe("false");
+    expect(trustStatus()).toBe("");
+    expect(add().disabled).toBe(true);
+  });
+
+  it("step 5 says a folder keeps its hand-made memory even without a backup menu", async () => {
+    vi.mocked(planInit).mockResolvedValue({
+      root: "/w/hand",
+      meta: "/w/hand/.chassis",
+      repair: false,
+      has_memory: true,
+      broad: false,
+      warnings: [],
+      steps: [],
+      changes: 1,
+      has_material: true,
+      needs_conventions: false,
+      memory_has_content: true,
+    });
+    renderOnboarding();
+    await toStep(5);
+    fireEvent.change(screen.getByLabelText("Project folder"), {
+      target: { value: "/w/hand" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check git" }));
+
+    expect(
+      await screen.findByText(
+        "This folder already has a memory: it stays as it is."
+      )
+    ).toBeTruthy();
+    await waitFor(() => expect(fetchBackup).toHaveBeenCalled());
+    expect(screen.queryByRole("button", { name: "Import memory" })).toBeNull();
+    expect(
+      screen.queryByText(
+        "This folder already has a memory: it stays as it is unless you choose another one here."
+      )
+    ).toBeNull();
   });
 
   describe("repos side by side", () => {

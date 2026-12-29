@@ -210,6 +210,8 @@
     "title": "Importa memoria",
     "hint": "Prende la memoria di questo progetto dal repository di backup. La memoria importata mantiene il suo id di progetto.",
     "none": "Nessuna — parto da zero",
+    "keep": "Tieni la memoria di questa cartella",
+    "keepHint": "Oppure sostituiscila con una del repository di backup.",
     "alreadyHere": "già su questa macchina",
     "couldNotList": "Non è stato possibile leggere le memorie nel backup."
   }

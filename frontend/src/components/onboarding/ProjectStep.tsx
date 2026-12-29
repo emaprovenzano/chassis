@@ -1,7 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { addProject, findProject } from "@/services/ProjectsService";
-import type { InitPlan, ProjectCard } from "@/globals/ts/types/ResInterfaces";
+import { fetchBackup } from "@/services/MemoryService";
+import type {
+  BackupStatus,
+  InitPlan,
+  ProjectCard,
+} from "@/globals/ts/types/ResInterfaces";
 import FolderPicker from "@/components/project/folderPicker/FolderPicker";
 import TrustStep from "@/components/project/trustStep/TrustStep";
 import ImportMemory from "@/components/memory/importMemory/ImportMemory";
@@ -58,13 +63,29 @@ export default function ProjectStep({
   const [copyName, setCopyName] = useState("");
   // The root whose memory the person said yes to replacing (never another folder's).
   const [replaceRoot, setReplaceRoot] = useState<string | null>(null);
+  // A backup repository or a waiting .bundle: the import menu has something to list.
+  const [backupStatus, setBackupStatus] = useState<BackupStatus | null>(null);
   const blocked = plan ? blockedBy(plan) : null;
   // The folder's memory has content: the chosen one replaces it only with an explicit yes for
   // this folder.
   const replaceOk = replaceRoot !== null && replaceRoot === plan?.root;
   const needsReplaceConfirm = Boolean(
-    plan?.repair && plan.memory_has_content && memory && !replaceOk
+    plan?.has_memory && plan.memory_has_content && memory && !replaceOk
   );
+  const canImport = Boolean(
+    backupStatus && (backupStatus.backup || backupStatus.restorable.length)
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchBackup().then(
+      (found) => active && setBackupStatus(found),
+      () => undefined
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
   const copyNameValue = copyName.trim();
   const copyTaken = Boolean(
     plan?.copy_of &&
@@ -212,20 +233,28 @@ export default function ProjectStep({
         />
       )}
       <p className="onb-note">{t("project.defaultsNote")}</p>
-      {plan?.repair && (
+      {plan?.has_memory && (
         <p className="onb-note">
-          {t("project:addProjectModal.memoryStepExisting")}
+          {t(
+            canImport
+              ? "project:addProjectModal.memoryStepExisting"
+              : "project:addProjectModal.memoryKept"
+          )}
         </p>
       )}
-      <ImportMemory
-        value={memory}
-        onChange={(branch) => {
-          setMemory(branch);
-          setReplaceRoot(null);
-        }}
-        disabled={adding || blocked !== null}
-      />
-      {plan?.repair && memory && plan.memory_has_content && (
+      {backupStatus && (
+        <ImportMemory
+          value={memory}
+          onChange={(branch) => {
+            setMemory(branch);
+            setReplaceRoot(null);
+          }}
+          disabled={adding || blocked !== null}
+          keeps={plan?.has_memory}
+          status={backupStatus}
+        />
+      )}
+      {plan?.has_memory && memory && plan.memory_has_content && (
         <>
           <Banner variant="warn">
             {t("project:addProjectModal.memoryReplaceWarning")}
@@ -243,7 +272,7 @@ export default function ProjectStep({
           </label>
         </>
       )}
-      {plan?.repair && memory && !plan.memory_has_content && (
+      {plan?.has_memory && memory && !plan.memory_has_content && (
         <p className="onb-note">
           {t("project:addProjectModal.memoryStepTemplates")}
         </p>

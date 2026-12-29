@@ -162,7 +162,7 @@ export default function AddProjectModal({ onAdded, onClose }: Props) {
   // this folder (never another one the person confirmed before changing the path).
   const replaceOk = replaceRoot !== null && replaceRoot === plan?.root;
   const needsReplaceConfirm = Boolean(
-    plan?.repair && plan.memory_has_content && memory && !replaceOk
+    plan?.has_memory && plan.memory_has_content && memory && !replaceOk
   );
   // A copy takes a name of its own (the folder's, by default), never the copied project's.
   const copyNameValue = copyName.trim();
@@ -281,7 +281,7 @@ export default function AddProjectModal({ onAdded, onClose }: Props) {
               {t("addProjectModal.memoryTitle")}
             </h3>
             <Hint>
-              {plan?.repair
+              {plan?.has_memory
                 ? t("addProjectModal.memoryStepExisting")
                 : t("addProjectModal.memoryStepHint")}
             </Hint>
@@ -292,9 +292,10 @@ export default function AddProjectModal({ onAdded, onClose }: Props) {
                 setReplaceRoot(null);
               }}
               disabled={busy}
+              keeps={plan?.has_memory}
               status={backupStatus ?? undefined}
             />
-            {plan?.repair && memory && plan.memory_has_content && (
+            {plan?.has_memory && memory && plan.memory_has_content && (
               <>
                 <Banner variant="warn">
                   {t("addProjectModal.memoryReplaceWarning")}
@@ -311,7 +312,7 @@ export default function AddProjectModal({ onAdded, onClose }: Props) {
                 </label>
               </>
             )}
-            {plan?.repair && memory && !plan.memory_has_content && (
+            {plan?.has_memory && memory && !plan.memory_has_content && (
               <Hint>{t("addProjectModal.memoryStepTemplates")}</Hint>
             )}
           </section>

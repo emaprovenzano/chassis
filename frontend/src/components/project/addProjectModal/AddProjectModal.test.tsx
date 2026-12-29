@@ -253,6 +253,7 @@ describe("AddProjectModal", () => {
       root: "/work/shop",
       meta: "/work/shop/.chassis",
       repair: true,
+      has_memory: true,
       broad: false,
       warnings: [],
       steps: [],
@@ -307,6 +308,7 @@ describe("AddProjectModal", () => {
       root: "/work/other",
       meta: "/work/other/.chassis",
       repair: true,
+      has_memory: true,
       broad: false,
       warnings: [],
       steps: [],
@@ -371,6 +373,7 @@ describe("AddProjectModal", () => {
       root: "/work/shop",
       meta: "/work/shop/.chassis",
       repair: true,
+      has_memory: true,
       broad: false,
       warnings: [],
       steps: [],
@@ -408,6 +411,93 @@ describe("AddProjectModal", () => {
         expect.objectContaining({
           restore: "project/shop-1",
           confirm: false,
+          trusted: true,
+        })
+      )
+    );
+  });
+
+  it("offers the folder's memory and asks before replacing it when repair is false and has_memory is true", async () => {
+    vi.mocked(fetchBackup).mockResolvedValue({
+      backup: "git@example.com:me/chassis-memory.git",
+      backup_dir: "",
+      export_name: "",
+      stores: [],
+      registered: [],
+      restorable: [],
+    } as never);
+    vi.mocked(listBackup).mockResolvedValue([
+      {
+        branch: "project/shop-1",
+        kind: "project",
+        id: "shop-1",
+        name: "shop",
+        updated: "2026-11-26T10:00:00+00:00",
+      },
+    ] as never);
+    vi.mocked(planInit).mockResolvedValue({
+      root: "/work/hand",
+      meta: "/work/hand/.chassis",
+      repair: false,
+      has_memory: true,
+      memory_has_content: true,
+      broad: false,
+      warnings: [],
+      steps: [],
+      changes: 1,
+      has_material: true,
+      needs_conventions: false,
+    });
+    vi.mocked(addProject).mockResolvedValue({
+      id: "hand-1",
+      name: "hand",
+      context_written: true,
+    } as never);
+    render(<AddProjectModal onAdded={vi.fn()} onClose={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText("Project folder"), {
+      target: { value: "/work/hand" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check git" }));
+    await screen.findByText(/Git repo found/);
+    await waitFor(() => expect(fetchBackup).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole("button", { name: /Next/ }));
+
+    expect(await screen.findByText("Step 2 of 4")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "This folder already has a memory: it stays as it is unless you choose another one here."
+      )
+    ).toBeTruthy();
+    const picker = screen.getByRole("button", { name: "Import memory" });
+    await waitFor(() => expect(picker.hasAttribute("disabled")).toBe(false));
+    fireEvent.click(picker);
+    expect(
+      screen.queryByRole("option", { name: /None — start from scratch/ })
+    ).toBeNull();
+    expect(
+      screen.getByRole("option", { name: "Keep this folder's memory" })
+    ).toBeTruthy();
+    fireEvent.click(await screen.findByRole("option", { name: /shop ·/ }));
+
+    expect(screen.getByText(/This folder's memory has content/)).toBeTruthy();
+    const next = () =>
+      screen.getByRole("button", { name: /Next/ }) as HTMLButtonElement;
+    expect(next().disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText("Replace this folder's memory"));
+    await waitFor(() => expect(next().disabled).toBe(false));
+    fireEvent.click(next());
+    fireEvent.click(await screen.findByRole("button", { name: "Trust" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /Apply and add|^Add$/ })
+    );
+
+    await waitFor(() =>
+      expect(addProject).toHaveBeenCalledWith(
+        "/work/hand",
+        expect.objectContaining({
+          restore: "project/shop-1",
+          confirm: true,
           trusted: true,
         })
       )
