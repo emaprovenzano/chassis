@@ -304,6 +304,48 @@ def test_writes_wait_for_the_shared_lock(meta: Path) -> None:
     assert done.is_set()
 
 
+def test_commit_settings_waits_for_the_memory_lock(meta: Path) -> None:
+    import threading
+
+    from chassis.memory.history import exclusive
+    from chassis.memory.repository import commit_settings
+
+    store = MemoryStore(meta)
+    (meta / "chassis.toml").write_text(
+        'name = "test"\n\n[project]\nid = "test-mem-store01"\n\n'
+        '[appearance]\nproject_color = "#112233"\n',
+        encoding="utf-8",
+        newline="\n",
+    )
+    holding = threading.Event()
+    release = threading.Event()
+    done = threading.Event()
+
+    def hold() -> None:
+        with exclusive(store.lock_path):
+            holding.set()
+            release.wait(5)
+
+    def commit() -> None:
+        commit_settings(store)
+        done.set()
+
+    holder = threading.Thread(target=hold)
+    holder.start()
+    assert holding.wait(5)
+    worker = threading.Thread(target=commit)
+    worker.start()
+    try:
+        assert not done.wait(0.2)  # waiting for the lock another thread holds
+    finally:
+        release.set()
+    assert done.wait(5)
+    holder.join(timeout=5)
+    worker.join(timeout=5)
+    assert git(meta, "log", "-1", "--format=%s").strip() == "chassis: project settings"
+    assert git(meta, "status", "--porcelain", "--", "chassis.toml") == ""
+
+
 def test_writes_stamp_updated_and_list_exposes_type(meta: Path) -> None:
     store = MemoryStore(meta)
     v = store.read("topics/product.md")["version"]
