@@ -4,13 +4,10 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 from typing import TYPE_CHECKING
 
-from ..window import (
-    OTHER_OS_HELP,
-    desktop_install,
-    desktop_uninstall,
-)
+from ..launchers import desktop_install, desktop_uninstall
 from . import common, output
 
 if TYPE_CHECKING:
@@ -40,13 +37,22 @@ def key_helper(connection_id: str) -> int:
     return common.EXIT_OK
 
 
-def _desktop_install() -> int:
-    if not sys.platform.startswith("linux"):
-        output.emit([("warn", "desktop", OTHER_OS_HELP)])
-        return common.EXIT_OK
+def _running_chassis() -> str | None:
+    if not sys.argv:
+        return None
     try:
-        lines = desktop_install(None)
-    except FileNotFoundError as exc:
+        path = Path(sys.argv[0]).expanduser().resolve()
+    except (OSError, RuntimeError):
+        return None
+    if path.is_file() and path.name.lower() in ("chassis", "chassis.exe"):
+        return str(path)
+    return None
+
+
+def _desktop_install() -> int:
+    try:
+        lines = desktop_install(_running_chassis())
+    except (FileNotFoundError, OSError, RuntimeError) as exc:
         output.emit([("error", "desktop", str(exc))])
         return common.EXIT_ERROR
     output.emit([("ok", "desktop", line) for line in lines])
@@ -54,10 +60,12 @@ def _desktop_install() -> int:
 
 
 def _desktop_uninstall() -> int:
-    if not sys.platform.startswith("linux"):
-        output.emit([("warn", "desktop", OTHER_OS_HELP)])
-        return common.EXIT_OK
-    output.emit([("ok", "desktop", line) for line in desktop_uninstall()])
+    try:
+        lines = desktop_uninstall()
+    except (FileNotFoundError, OSError, RuntimeError) as exc:
+        output.emit([("error", "desktop", str(exc))])
+        return common.EXIT_ERROR
+    output.emit([("ok", "desktop", line) for line in lines])
     return common.EXIT_OK
 
 

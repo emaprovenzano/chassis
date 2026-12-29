@@ -2,7 +2,7 @@
 
 Read-only and quick: each agent's own status command, never a token spent. Claude says when its
 login expires; OpenCode and Codex only say whether credentials are stored (nothing they print
-carries an expiry), so for them ``ok`` means "credentials present". The account fields some of
+carries an expiry), so for them ``ok`` means "credentials found". The account fields some of
 these commands print (email, organisation) are never read: the kind of login is the
 plan, the API key or the provider names, nothing that names the person.
 """
@@ -206,7 +206,7 @@ def login_row(harness: Harness, login: Login) -> tuple[str, str, str]:
     run = f"run `{harness.login_hint}`" if harness.login_hint else "sign in from its own settings"
     day = login.expires_at[:10] if login.expires_at else None
     if login.state == OK:
-        until = f"signed in, valid until {day}" if day else "credentials present (no expiry known)"
+        until = f"signed in, valid until {day}" if day else "credentials found"
         return ("ok", "login", f"{harness.label}: {until}")
     if login.state == EXPIRED:
         return ("warn", "login", f"{harness.label}: login expired on {day}; {run}")

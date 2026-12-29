@@ -72,7 +72,11 @@ def test_row_says_how_many_instances_are_free(
     monkeypatch.setattr(inotify, "used", lambda: 3)
     write_limit(inotify.LIMIT_FILE, "128\n")
 
-    assert inotify.row() == ("ok", "inotify", "125 of 128 instances free")
+    assert inotify.row() == (
+        "ok",
+        "system",
+        "enough file watchers for the agents (125 of 128 free)",
+    )
 
 
 def test_row_warns_when_few_instances_are_free(
@@ -85,7 +89,7 @@ def test_row_warns_when_few_instances_are_free(
 
     assert inotify.row() == (
         "warn",
-        "inotify",
+        "system",
         f"only 6 of 16 instances free: agents can hang at start. Raise the limit: {inotify.FIX}",
     )
 

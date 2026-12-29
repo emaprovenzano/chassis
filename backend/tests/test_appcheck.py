@@ -113,8 +113,7 @@ def test_doctor_reports_and_exits_by_the_result(
     monkeypatch.setattr(cli.appwindow, "available", lambda: True)
     monkeypatch.setattr(appcheck, "preflight", lambda: None)
     assert (
-        cli.main(["doctor"]) == 0
-        and "folder picker of the app are there" in capsys.readouterr().out
+        cli.main(["doctor"]) == 0 and "ready to open in its own window" in capsys.readouterr().out
     )
     row = ("error", "app", "missing system libraries: libxkbcommon.so.0")
     monkeypatch.setattr(appcheck, "preflight", lambda: row)
@@ -141,7 +140,7 @@ def test_doctor_prints_one_block_when_the_output_is_not_a_terminal(
     assert captured.out.splitlines() == [
         "ok      app    not installed: chassis opens in your browser",
         "ok      git    git commits as Ada",
-        "ok      login  Claude Code: credentials present (no expiry known)",
+        "ok      login  Claude Code: credentials found",
     ]
 
 
@@ -174,10 +173,10 @@ def test_doctor_shows_what_it_is_checking_on_a_terminal(
     assert "checking git" in steps[1]
     assert "checking Claude Code" in steps[2] and "checking OpenCode" in steps[3]
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].startswith("ok      app    the system libraries and the folder picker")
+    assert lines[0] == "ok      app    ready to open in its own window"
     assert lines[1] == "ok      git    git commits as Ada"
-    assert lines[2] == "ok      login  Claude Code: credentials present (no expiry known)"
-    assert lines[3] == "ok      login  OpenCode: credentials present (no expiry known)"
+    assert lines[2] == "ok      login  Claude Code: credentials found"
+    assert lines[3] == "ok      login  OpenCode: credentials found"
 
 
 def test_doctor_reports_the_git_identity_or_says_it_is_missing(

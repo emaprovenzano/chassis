@@ -129,8 +129,9 @@ Windows (PowerShell):
 powershell -ExecutionPolicy ByPass -c "irm https://raw.githubusercontent.com/emaprovenzano/chassis/main/install.ps1 | iex"
 ```
 
-The scripts say what they do before doing it. To update, run `uv tool install --upgrade
-'chassis-ai[app]'`.
+The scripts say what they do before doing it, and add chassis to your applications menu (the Start
+menu on Windows, `~/Applications` on macOS). To update, run `uv tool install --upgrade
+'chassis-ai[app]'`; after a manual install, `chassis desktop install` adds the menu entry.
 
 **The app.** The `app` extra installs [pywebview](https://pywebview.flowrl.com/), so chassis opens
 in its own app. On Linux it brings the Qt web engine (about 540 MB); on macOS and Windows it uses
@@ -155,6 +156,7 @@ cd chassis/backend
 scripts/build-ui.sh                  # builds ../frontend (needs Node.js) into the package
 uv tool install --editable '.[app]'  # leave out [app] to use chassis in the browser
 chassis doctor                       # with [app]: the system libraries the app needs (Linux)
+chassis desktop install              # adds chassis to your applications menu
 ```
 
 The same choice as above: with `[app]` chassis opens in its own app and `chassis doctor` says what
@@ -210,7 +212,8 @@ folders, the desktop launcher, and in every registered project what `chassis ini
 project's `.chassis/` memory. It never touches the agents' own logins (`~/.claude`, `~/.codex`,
 OpenCode), your project files, git history or the backup repository. It lists every path and
 shows, for each memory, whether it is backed up; type `purge` to confirm. Try `chassis purge
---dry-run` first. Then remove the program with `uv tool uninstall chassis-ai`.
+--dry-run` first. To remove the program and keep the data, run `chassis desktop uninstall` before
+`uv tool uninstall chassis-ai`.
 
 ## Known issues
 
