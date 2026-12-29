@@ -293,7 +293,7 @@ def build_parser() -> argparse.ArgumentParser:
     worktrees_actions = worktrees.add_subparsers(dest="action", metavar="{remove}")
     worktrees_remove = worktrees_actions.add_parser("remove", help="remove the worktrees of a spec")
     worktrees_remove.add_argument("id", help="spec id, e.g. S-00001")
-    worktrees_remove.add_argument("--root", type=Path, default=None, help=ROOT_HELP)
+    worktrees_remove.add_argument("--root", type=Path, default=argparse.SUPPRESS, help=ROOT_HELP)
 
     context = subparsers.add_parser(
         "context", help="gather the AI context a project already has into .chassis/"

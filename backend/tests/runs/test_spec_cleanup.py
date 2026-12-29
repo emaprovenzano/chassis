@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from chassis import cli
+from chassis.runs.registry import RunRegistry
 from chassis.runs.spec_cleanup import finish_spec
 
 BRANCH = "feature/S-00001-demo"
@@ -49,6 +50,13 @@ class Project:
             path = self.root if repo == "." else self.root / repo
             path.mkdir(exist_ok=True)
             _git(path, "init", "-q")
+            if repo == ".":
+                exclude = path / ".git" / "info" / "exclude"
+                exclude.write_text(
+                    exclude.read_text(encoding="utf-8") + ".chassis/\n",
+                    encoding="utf-8",
+                    newline="\n",
+                )
             (path / "file.txt").write_text("base\n", encoding="utf-8", newline="\n")
             _git(path, "add", ".")
             _git(path, "commit", "-qm", "init")
@@ -214,6 +222,51 @@ def test_worktrees_outside_the_worktrees_folder_and_through_a_link_are_never_tou
     assert outside.exists() and real.exists()
     assert _git(project.repos["outside"], "branch", "--list", BRANCH)
     assert _git(project.repos["linked"], "branch", "--list", BRANCH)
+
+
+@pytest.mark.parametrize("repo_name", ["project", "."])
+def test_a_single_repo_in_the_root_matches_the_name_written_in_the_spec(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, repo_name: str
+) -> None:
+    project = Project(tmp_path, monkeypatch, repos=(".",))
+    project.write_spec(f"# S-00001 — demo\n- Repos: {repo_name}\n- Branch: {BRANCH}\n")
+    worktree = project.worktree(".")
+
+    result = finish_spec(project.root, project.meta, "S-00001")
+
+    assert result["worktrees"] == [
+        {"repo": repo_name, "path": str(worktree), "status": "removed", "reason": None}
+    ]
+    assert not worktree.exists()
+    assert not worktree.parent.exists()
+    assert _git(project.root, "branch", "--list", BRANCH)
+
+
+def test_unknown_session_state_keeps_the_worktree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = Project(tmp_path, monkeypatch)
+    project.write_spec()
+    worktree = project.worktree()
+    (project.state / "runs").mkdir(parents=True)
+
+    def fail(self: RunRegistry) -> list[object]:
+        raise OSError("unreadable")
+
+    monkeypatch.setattr(RunRegistry, "list", fail)
+
+    result = finish_spec(project.root, project.meta, "S-00001")
+
+    assert result["committed"] is True
+    assert result["worktrees"] == [
+        {
+            "repo": "app",
+            "path": str(worktree),
+            "status": "kept",
+            "reason": "could not check the sessions",
+        }
+    ]
+    assert worktree.exists()
 
 
 def test_a_spec_with_no_branch_is_archived_with_no_worktrees(

@@ -40,6 +40,16 @@ def test_app_is_an_accepted_no_op_and_browser_is_the_way_out_of_the_window() -> 
     assert cli.parse_args(["start", "--browser"]).browser is True
 
 
+def test_worktrees_remove_takes_root_before_or_after_remove(tmp_path: Path) -> None:
+    root = tmp_path / "project"
+    before = cli.parse_args(["worktrees", "--root", str(root), "remove", "S-00001"])
+    after = cli.parse_args(["worktrees", "remove", "S-00001", "--root", str(root)])
+    absent = cli.parse_args(["worktrees", "remove", "S-00001"])
+    assert before.root == root and before.action == "remove"
+    assert after.root == root and after.action == "remove"
+    assert absent.root is None and absent.action == "remove"
+
+
 def test_serve_options_parsed() -> None:
     args = cli.parse_args(["serve", "--port", "0", "--log", "quiet"])
     assert (args.command, args.port, args.log) == ("serve", 0, "quiet")
