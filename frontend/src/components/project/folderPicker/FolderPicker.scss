@@ -1,0 +1,11 @@
+.padd__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.padd__row .padd__input {
+  flex: 1 1 220px;
+  min-width: 0;
+}

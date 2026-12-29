@@ -1,3 +1,4 @@
+import "./FolderPicker.scss";
 import "@/components/project/addProjectModal/AddProjectModal.scss";
 import { FolderOpen } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
