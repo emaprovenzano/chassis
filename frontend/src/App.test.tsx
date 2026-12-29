@@ -10,6 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunSummary } from "@/globals/ts/types/ResInterfaces";
 import { renderApp } from "@/testing/renderRoute";
+import pkg from "../package.json";
 import { makeRun } from "@/testing/runs";
 import { OPENCODE_LIVE_SUMMARY } from "@/testing/liveSummary";
 import { EMPTY_CONTEXT_SCAN } from "@/testing/context";
@@ -331,7 +332,7 @@ describe("recap navigation", () => {
         name: "System",
       })
     );
-    expect(screen.getAllByText("chassis v0.1.0")).toHaveLength(1);
+    expect(screen.getAllByText(`chassis v${pkg.version}`)).toHaveLength(1);
   });
 });
 

@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 from chassis import cli, launchers
+from chassis.commands import misc
 from chassis.core import userdirs
 
 
@@ -147,7 +148,8 @@ def test_desktop_install_uses_which_when_given_none(
     launchers.desktop_install(None, _ui(tmp_path / "ui"), platform="linux")
 
     assert seen == ["chassis"]
-    assert "/opt/chassis/bin/chassis" in _linux_entry().read_text(encoding="utf-8")
+    exe = str(Path("/opt/chassis/bin/chassis").resolve())
+    assert _linux_entry().read_text(encoding="utf-8") == launchers.desktop_entry(exe)
 
 
 def test_linux_desktop_install_and_uninstall(tmp_path: Path) -> None:
@@ -193,9 +195,11 @@ def test_desktop_install_cli_works_when_chassis_is_not_on_path(
     fake.chmod(0o755)
     monkeypatch.setattr(sys, "argv", [str(fake), "desktop", "install"])
     monkeypatch.setenv("PATH", "")
+    seen: list[str | None] = []
+    monkeypatch.setattr(misc, "desktop_install", lambda exe: seen.append(exe) or [])
 
     assert cli.main(["desktop", "install"]) == 0
-    assert str(fake.resolve()) in _linux_entry().read_text(encoding="utf-8")
+    assert seen == [str(fake.resolve())]
 
 
 @pytest.mark.parametrize("plist", [b"not a plist", plistlib.dumps({"CFBundleName": "mine"})])
