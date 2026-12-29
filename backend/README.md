@@ -14,7 +14,8 @@ uv tool install --editable '.[app]'   # the same, plus the chassis app (see "Sta
 ```
 
 After a UI change, run `scripts/build-ui.sh` again and restart chassis; the editable
-install picks the new files up. While developing the UI, `CHASSIS_UI_DIR=../frontend/dist` serves a
+install picks the new files up. With the app extra, `chassis desktop install` adds the menu entry.
+While developing the UI, `CHASSIS_UI_DIR=../frontend/dist` serves a
 build from another folder. Without any UI the server answers `503` with a short page.
 
 ## Run
@@ -29,7 +30,7 @@ wins). `chassis` alone is `chassis start`.
 | `chassis stop [--force]` | controlled stop: sessions in a turn refuse it (a terminal is asked, otherwise exit 1 and `--force`); then the sessions are extracted into the memory (60 s at most; the rest is extracted at next start) and the server exits. Stopping nothing is a success and says so |
 | `chassis restart [--force] [start options]` | the same `stop`, then `start` |
 | `chassis status [--json]` | server (pid, port, uptime, URL), projects, sessions per state, how many stale/orphan items to clean |
-| `chassis open [--root P] [--browser]` | open the running instance (the app by default, as `start`); never starts the server |
+| `chassis open [--root P] [--browser]` | open the running instance (the app by default, as `start`); plain `open` never starts the server (`open --app`, kept for older launchers, starts it when stopped) |
 | `chassis serve [--port N] [--log-level info\|debug\|warning]` | the server in the foreground (what `start` runs detached as) |
 | `chassis sessions [--root P \| --all] [--json]` | what chassis started: id, project, kind, state (`running`, `waiting`, `idle`, `finished`, `stale`, `orphan`), age, last activity |
 | `chassis sessions close <id> \| --stale \| --all [--yes] [--dry-run] [--json]` | close sessions: a running session is closed by the server that owns it (`POST /api/p/<id>/runs/<run_id>/stop`), never by killing the server's children; a run whose process is gone is only marked done. `--all` asks first unless `--yes` |
@@ -45,7 +46,7 @@ wins). `chassis` alone is `chassis start`.
 | `chassis worktrees [--root P \| --all] [--json]` | one row per worktree of a project: project, folder, branch, size and `open` or `archived`, then the total |
 | `chassis worktrees remove <S-NNNNN> [--root P]` | remove the worktrees of a spec without archiving it; exit 1 if any worktree was kept |
 | `chassis doctor` | check that the app can start here: on Linux, every missing system library of the Qt engine and the command that installs them (exit 1 when something is missing) |
-| `chassis desktop install\|uninstall` | Linux launcher in `~/.local/share/applications` + icons |
+| `chassis desktop install\|uninstall` | add or remove the applications menu launcher (Start menu on Windows, `~/Applications` on macOS) and its icons |
 
 Closing the chassis app (the default way `chassis start` opens) asks "Shut down chassis?" and, on yes, runs the same forced controlled stop; the app closes itself when the server is gone. Closing a browser tab does nothing (browsers give no reliable close signal): use `chassis stop` or the app menu.
 
@@ -342,8 +343,8 @@ straight to the default browser, step 2; the old `--app` is accepted and does no
 Without the extra everything else works as before. The UI is also an installable web app (manifest
 and icons are served by the app), so Chromium offers "Install chassis" by itself. `chassis open`
 logs in with a one-time code and opens the project of the current folder, or the projects home
-elsewhere. The launcher written by `desktop install` runs `chassis open --app` (a no-op now), so it opens the
-home, in the chassis window when the extra is installed.
+elsewhere. The launcher written by `desktop install` runs `chassis start`, so it opens the home in
+the chassis window when the extra is installed and starts the server when it is stopped.
 
 ## OpenCode and non-git roots
 
