@@ -11,7 +11,6 @@ import {
   DotsThree,
   MagnifyingGlass,
   SquaresFour,
-  Stack,
   X,
 } from "@phosphor-icons/react";
 import type { ProjectCard } from "@/globals/ts/types/ResInterfaces";
@@ -22,6 +21,7 @@ import ProjectSwitcher from "@/components/project/projectSwitcher/ProjectSwitche
 import Menu, { MenuItem } from "@/components/ui/menu/Menu";
 import type { Anchor } from "@/utils/PlaceMenuUtils";
 import type { LiveCounts } from "@/hooks/useProjects";
+import BrandMark from "@/components/ui/brandMark/BrandMark";
 import Badge from "@/components/ui/badge/Badge";
 import { finalIndex, insertionIndex, moveItem } from "@/utils/TabOrderUtils";
 
@@ -169,7 +169,7 @@ export default function TabStrip({
         className={`tab tab--home${active === null ? " on" : ""}`}
         onClick={() => onSelect(null)}
       >
-        <Stack className="ic" weight="fill" aria-hidden="true" />
+        <BrandMark />
         <span className="tab__name">{t("tabStrip.home")}</span>
       </button>
       {open.map((id, index) => {

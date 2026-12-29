@@ -15,6 +15,7 @@ pure helpers sit in `hooks/`, `api/`, `services/` and `utils/` (one file per nam
 | ModalHeader | `components/ui/modalHeader/ModalHeader.tsx` | title, optional back and close of a modal | `title`, `note`, `onBack`, `onClose` |
 | ConfirmDialog | `components/ui/confirmDialog/ConfirmDialog.tsx` | yes/no question | `danger`, `confirmLabel`, `returnFocus` |
 | Badge | `components/ui/badge/Badge.tsx` | small status or count chip | `variant`, `dot`, `pulse`, `mono`, `onClick` |
+| BrandMark | `components/ui/brandMark/BrandMark.tsx` | the chassis symbol beside the brand or the Home tab | |
 | Banner | `components/ui/banner/Banner.tsx` | inline notice with optional action | `variant`, `action` |
 | EmptyState | `components/ui/emptyState/EmptyState.tsx` | nothing to show / loading | `tone` |
 | Field | `components/ui/field/Field.tsx` | label + control row of a form (`.padd__input` fills the row) | `label`, `wrap` |

@@ -1,0 +1,17 @@
+.brand-mark {
+  fill: none;
+  stroke-width: 2.625;
+  stroke-linecap: round;
+}
+
+.brand-mark__outer {
+  stroke: var(--accent);
+}
+
+.brand-mark__middle {
+  stroke: var(--orch-1);
+}
+
+.brand-mark__inner {
+  stroke: var(--orch-3);
+}
