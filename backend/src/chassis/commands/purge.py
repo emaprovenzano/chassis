@@ -34,7 +34,7 @@ KEYS_LINE = (
     "The API keys saved by chassis ({count}) will be deleted from the system keyring: "
     "you will need to enter them again"
 )
-PROGRAM_HINT = "To remove the program too: uv tool uninstall chassis"
+PROGRAM_HINT = "To remove the program too: uv tool uninstall chassis-ai"
 
 
 @dataclass
@@ -117,7 +117,10 @@ def build_plan() -> Plan:
     """Everything purge would do, read only (no remote is attached, nothing is written)."""
     plan = Plan()
     plan.machine = [path for path in userdirs.chassis_dirs() if path.exists()]
-    plan.launcher = desktop_uninstall(dry_run=True)
+    try:
+        plan.launcher = desktop_uninstall(dry_run=True)
+    except (OSError, RuntimeError) as exc:
+        plan.launcher = [f"the launcher cannot be read: {exc}"]
     plan.keys, plan.keyring_unreachable = _keyring_entries()
     url = userdirs.memory_settings(tomlfile.read(userdirs.config_dir() / userdirs.CONFIG_FILE))[
         "backup"
@@ -204,8 +207,12 @@ def _apply(plan: Plan) -> None:
         if project.meta is not None:
             _remove_tree(project.root, project.meta)
         output.emit([("ok", f"project {project.name}", "removed what chassis added")])
-    desktop_uninstall()
-    output.emit([("ok", "launcher", "removed")])
+    try:
+        desktop_uninstall()
+    except (OSError, RuntimeError) as exc:
+        output.emit([("warn", "launcher", f"could not remove it: {exc}")])
+    else:
+        output.emit([("ok", "launcher", "removed")])
     for name in plan.keys:
         if not _forget_key(name):
             output.emit([("warn", "keyring", f"could not delete {keyring_store.SERVICE}/{name}")])

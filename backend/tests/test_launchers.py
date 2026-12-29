@@ -90,13 +90,35 @@ def test_the_mac_plist_has_the_fields_and_the_marker() -> None:
     assert data["XChassis"] is True
 
 
-def test_the_mac_script_goes_through_the_shell_with_a_quoted_chassis() -> None:
+def test_the_mac_script_goes_through_the_shell_without_dollar_zero() -> None:
     script = launchers.mac_script("/path with space/chassis")
 
     assert script.startswith("#!/bin/sh\n")
-    assert (
-        "exec \"${SHELL:-/bin/zsh}\" -ilc 'exec \"$0\" start' '/path with space/chassis'\n"
-    ) in script
+    assert "$0" not in script
+    assert 'exec "${SHELL:-/bin/zsh}" -ilc ' in script
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX shell script")
+def test_the_mac_script_runs_chassis_from_a_path_with_space_and_apostrophe(
+    tmp_path: Path,
+) -> None:
+    folder = tmp_path / "dir with space and it's"
+    folder.mkdir()
+    record = tmp_path / "recorded.txt"
+    fake = folder / "chassis"
+    fake.write_text(
+        f'#!/bin/sh\nprintf "%s\\n" "$@" > "{record}"\n', encoding="utf-8", newline="\n"
+    )
+    fake.chmod(0o755)
+    script = tmp_path / "chassis"
+    script.write_text(launchers.mac_script(str(fake)), encoding="utf-8", newline="\n")
+    script.chmod(0o755)
+
+    subprocess.run(
+        [str(script)], env={**os.environ, "SHELL": "/bin/bash"}, check=True, capture_output=True
+    )
+
+    assert record.read_text(encoding="utf-8").splitlines() == ["start"]
 
 
 def test_windows_shortcut_values(tmp_path: Path) -> None:
@@ -174,6 +196,27 @@ def test_desktop_install_cli_works_when_chassis_is_not_on_path(
 
     assert cli.main(["desktop", "install"]) == 0
     assert str(fake.resolve()) in _linux_entry().read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("plist", [b"not a plist", plistlib.dumps({"CFBundleName": "mine"})])
+def test_mac_install_refuses_a_bundle_it_did_not_write(tmp_path: Path, plist: bytes) -> None:
+    app = Path.home() / "Applications" / "chassis.app"
+    contents = app / "Contents"
+    contents.mkdir(parents=True)
+    info = contents / "Info.plist"
+    info.write_bytes(plist)
+    sentinel = contents / "keep.txt"
+    sentinel.write_text("mine", encoding="utf-8", newline="\n")
+    before = {p.name: p.read_bytes() for p in contents.iterdir() if p.is_file()}
+
+    with pytest.raises(RuntimeError, match="was not written by chassis: left alone"):
+        launchers.desktop_install(
+            str(tmp_path / "chassis"), _ui(tmp_path / "ui"), platform="darwin"
+        )
+
+    assert {p.name: p.read_bytes() for p in contents.iterdir() if p.is_file()} == before
+    assert not (contents / "MacOS").exists()
+    assert not (contents / "Resources").exists()
 
 
 def test_mac_bundle_install_and_uninstall_with_marker(tmp_path: Path) -> None:

@@ -141,8 +141,31 @@ def test_a_full_purge_keeps_agents_sources_and_git(
     home: Path, two: tuple[Path, Path], capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert purge.run(args(yes=True, force=True)) == 0
-    assert "uv tool uninstall chassis" in capsys.readouterr().out
+    assert "uv tool uninstall chassis-ai" in capsys.readouterr().out
     assert_purged(home, *two)
+
+
+def test_purge_continues_when_the_launcher_cannot_be_read_or_removed(
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def fail(dry_run: bool = False) -> list[str]:
+        raise RuntimeError("powershell refused")
+
+    monkeypatch.setattr(purge, "desktop_uninstall", fail)
+
+    plan = purge.build_plan()
+    assert plan.launcher == ["the launcher cannot be read: powershell refused"]
+
+    capsys.readouterr()
+    assert purge.run(args(yes=True, force=True)) == 0
+    out = capsys.readouterr().out
+    assert "the launcher cannot be read: powershell refused" in out
+    assert "could not remove it: powershell refused" in out
+    assert not userdirs.config_dir().exists()
+    assert not userdirs.state_dir().exists()
+    assert not userdirs.data_dir().exists()
 
 
 def test_purge_lists_and_removes_the_launcher_on_any_system(

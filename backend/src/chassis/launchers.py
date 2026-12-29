@@ -109,9 +109,8 @@ def plist_bytes(version: str | None = None) -> bytes:
 
 
 def mac_script(chassis: str) -> str:
-    return (
-        f'#!/bin/sh\nexec "${{SHELL:-/bin/zsh}}" -ilc \'exec "$0" start\' {shlex.quote(chassis)}\n'
-    )
+    inner = f"exec {shlex.quote(chassis)} start"
+    return f'#!/bin/sh\nexec "${{SHELL:-/bin/zsh}}" -ilc {shlex.quote(inner)}\n'
 
 
 def windows_shortcut_values(python: str, home: Path, icon: Path | None) -> dict[str, str]:
@@ -173,7 +172,7 @@ def _windows_start_menu() -> Path:
 def _powershell(script: str, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     exe = shutil.which("powershell") or shutil.which("pwsh") or "powershell"
     try:
-        done = subprocess.run(
+        return subprocess.run(
             [exe, "-NoProfile", "-NonInteractive", "-Command", script],
             env=env,
             capture_output=True,
@@ -184,7 +183,13 @@ def _powershell(script: str, env: dict[str, str]) -> subprocess.CompletedProcess
         )
     except OSError as exc:
         raise RuntimeError(str(exc)) from exc
-    if done.returncode != 0:
+
+
+def _run_powershell(
+    script: str, env: dict[str, str], *, ok: tuple[int, ...] = (0,)
+) -> subprocess.CompletedProcess[str]:
+    done = _powershell(script, env)
+    if done.returncode not in ok:
         message = (done.stderr or done.stdout).strip() or f"powershell exited {done.returncode}"
         raise RuntimeError(message)
     return done
@@ -211,7 +216,7 @@ def _install_windows(exe: str, ui_dir: Path | None) -> list[str]:
         "CHASSIS_DESC": values["description"],
         "CHASSIS_ICON": values["icon"],
     }
-    _powershell(_WINDOWS_CREATE, env)
+    _run_powershell(_WINDOWS_CREATE, env)
     written = [f"launcher: {lnk}"]
     if icon is not None:
         written.append(f"icon: {icon}")
@@ -228,26 +233,11 @@ def _uninstall_windows(dry_run: bool) -> list[str]:
         "CHASSIS_DESC": WINDOWS_DESCRIPTION,
         "CHASSIS_DRY_RUN": "1" if dry_run else "",
     }
-    exe = shutil.which("powershell") or shutil.which("pwsh") or "powershell"
-    try:
-        done = subprocess.run(
-            [exe, "-NoProfile", "-NonInteractive", "-Command", _WINDOWS_UNINSTALL],
-            env=env,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            check=False,
-        )
-    except OSError as exc:
-        raise RuntimeError(str(exc)) from exc
+    done = _run_powershell(_WINDOWS_UNINSTALL, env, ok=(0, 2, 3))
     if done.returncode == 3:
         return ["no chassis launcher installed"]
     if done.returncode == 2:
         return [f"{lnk} was not written by chassis: left alone"]
-    if done.returncode != 0:
-        message = (done.stderr or done.stdout).strip() or f"powershell exited {done.returncode}"
-        raise RuntimeError(message)
     lines = [f"launcher: {lnk}"]
     icon = userdirs.data_dir() / WINDOWS_ICO
     if icon.is_file():
@@ -261,10 +251,20 @@ def _mac_app() -> Path:
     return Path.home() / "Applications" / MAC_APP_NAME
 
 
+def _mac_marked(app: Path) -> bool:
+    try:
+        data = plistlib.loads((app / "Contents" / "Info.plist").read_bytes())
+    except (OSError, ValueError, plistlib.InvalidFileException):
+        return False
+    return isinstance(data, dict) and data.get("XChassis") is True
+
+
 def _install_mac(exe: str, ui_dir: Path | None) -> list[str]:
     app = _mac_app()
     if app.is_symlink():
         raise RuntimeError(f"{app} is a link: left alone")
+    if app.exists() and not _mac_marked(app):
+        raise RuntimeError(f"{app} was not written by chassis: left alone")
     contents = app / "Contents"
     macos = contents / "MacOS"
     resources = contents / "Resources"
@@ -291,11 +291,7 @@ def _uninstall_mac(dry_run: bool) -> list[str]:
         return [f"{app} is a link: left alone"]
     if not app.exists():
         return ["no chassis launcher installed"]
-    try:
-        data = plistlib.loads((app / "Contents" / "Info.plist").read_bytes())
-    except (OSError, ValueError, plistlib.InvalidFileException):
-        return [f"{app} was not written by chassis: left alone"]
-    if not isinstance(data, dict) or data.get("XChassis") is not True:
+    if not _mac_marked(app):
         return [f"{app} was not written by chassis: left alone"]
     if not dry_run:
         safefs.remove(app.parent, app)
