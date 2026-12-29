@@ -1,4 +1,4 @@
-"""Server file, `chassis open [--app]` and the desktop launcher."""
+"""Server file, `chassis open [--app]` and the system's openers."""
 
 from __future__ import annotations
 
@@ -158,48 +158,6 @@ def test_without_ipv6_the_server_starts_on_127_0_0_1_alone(
     finally:
         for sock in socks:
             sock.close()
-
-
-def test_desktop_entry_quotes_and_marks_the_file() -> None:
-    entry = window.desktop_entry("/home/a b/.local/bin/chassis")
-    assert 'Exec="/home/a b/.local/bin/chassis" open --app\n' in entry
-    assert "--root" not in entry
-    assert "Icon=chassis" in entry and window.DESKTOP_MARKER in entry
-
-
-def _ui(base: Path) -> Path:
-    (base / "icons").mkdir(parents=True)
-    for name in ("icon-512.png", "icon-192.png", "icon.svg"):
-        (base / "icons" / name).write_bytes(b"x")
-    return base
-
-
-def test_desktop_install_and_uninstall(tmp_path: Path, xdg: Path) -> None:
-    lines = window.desktop_install("/bin/true", _ui(tmp_path / "ui"))
-
-    entry = xdg / "applications" / "chassis.desktop"
-    assert entry.is_file() and len(lines) == 4
-    assert (xdg / "icons" / "hicolor" / "512x512" / "apps" / "chassis.png").is_file()
-    assert (xdg / "icons" / "hicolor" / "scalable" / "apps" / "chassis.svg").is_file()
-
-    window.desktop_uninstall()
-    assert not entry.exists()
-    assert not list((xdg / "icons").rglob("chassis.*"))
-    assert window.desktop_uninstall() == ["no chassis launcher installed"]
-
-
-def test_uninstall_leaves_a_launcher_it_did_not_write(xdg: Path) -> None:
-    entry = xdg / "applications" / "chassis.desktop"
-    entry.parent.mkdir(parents=True)
-    entry.write_text("[Desktop Entry]\nName=mine\n", encoding="utf-8", newline="\n")
-    assert "left alone" in window.desktop_uninstall()[0]
-    assert entry.exists()
-
-
-def test_install_without_ui_still_writes_the_launcher(tmp_path: Path, xdg: Path) -> None:
-    lines = window.desktop_install("/bin/true", tmp_path / "missing")
-    assert (xdg / "applications" / "chassis.desktop").is_file()
-    assert "no icon" in lines[-1]
 
 
 def test_the_server_file_records_when_the_server_started(tmp_path: Path) -> None:

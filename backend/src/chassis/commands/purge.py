@@ -19,9 +19,9 @@ from ..core import discovery, safefs, tomlfile, userdirs
 from ..core.discovery import STATE_DIR_NAME, DiscoveryError, resolve_meta
 from ..init.deinit import deinit_project
 from ..init.plan import InitPlan
+from ..launchers import desktop_uninstall
 from ..memory import backup
 from ..memory import sync as memory_sync
-from ..window import desktop_uninstall
 from . import common, launcher, output
 
 CONFIRM_WORD = "purge"
@@ -117,7 +117,7 @@ def build_plan() -> Plan:
     """Everything purge would do, read only (no remote is attached, nothing is written)."""
     plan = Plan()
     plan.machine = [path for path in userdirs.chassis_dirs() if path.exists()]
-    plan.launcher = desktop_uninstall(dry_run=True) if sys.platform.startswith("linux") else []
+    plan.launcher = desktop_uninstall(dry_run=True)
     plan.keys, plan.keyring_unreachable = _keyring_entries()
     url = userdirs.memory_settings(tomlfile.read(userdirs.config_dir() / userdirs.CONFIG_FILE))[
         "backup"
@@ -204,9 +204,8 @@ def _apply(plan: Plan) -> None:
         if project.meta is not None:
             _remove_tree(project.root, project.meta)
         output.emit([("ok", f"project {project.name}", "removed what chassis added")])
-    if sys.platform.startswith("linux"):
-        desktop_uninstall()
-        output.emit([("ok", "launcher", "removed")])
+    desktop_uninstall()
+    output.emit([("ok", "launcher", "removed")])
     for name in plan.keys:
         if not _forget_key(name):
             output.emit([("warn", "keyring", f"could not delete {keyring_store.SERVICE}/{name}")])

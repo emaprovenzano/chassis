@@ -286,6 +286,22 @@ def test_no_browser_prints_the_address_with_the_code_and_no_ok(
     assert any(line.startswith("http://chassis.localhost:8765/?code=") for line in out.split("\n"))
 
 
+def test_open_app_without_a_server_starts_it_and_plain_open_does_not(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    started: list[int | None] = []
+    monkeypatch.setattr(launcher, "running_port", lambda _state: None)
+    monkeypatch.setattr(launcher, "ensure_server", lambda port, **_k: started.append(port) or 8765)
+    monkeypatch.setattr(launcher, "find_project", lambda *args, **kwargs: None)
+    monkeypatch.setattr(launcher, "open_ui", lambda *args, **kwargs: "http://x/")
+
+    assert cli.main(["open", "--app"]) == cli.EXIT_OK
+    assert started == [None]
+    started.clear()
+    assert cli.main(["open"]) == cli.EXIT_NOT_RUNNING
+    assert started == []
+
+
 def free_port() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))

@@ -50,6 +50,22 @@ def test_worktrees_remove_takes_root_before_or_after_remove(tmp_path: Path) -> N
     assert absent.root is None and absent.action == "remove"
 
 
+def test_python_m_chassis_status_works_without_stdout_and_stderr(tmp_path: Path) -> None:
+    code = (
+        "import sys; sys.stdout = None; sys.stderr = None; "
+        "import runpy; sys.argv = ['chassis', 'status']; "
+        "runpy.run_module('chassis', run_name='__main__')"
+    )
+    done = subprocess.run(
+        [sys.executable, "-P", "-c", code],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert done.returncode == cli.EXIT_NOT_RUNNING
+
+
 def test_serve_options_parsed() -> None:
     args = cli.parse_args(["serve", "--port", "0", "--log", "quiet"])
     assert (args.command, args.port, args.log) == ("serve", 0, "quiet")

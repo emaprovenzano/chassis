@@ -145,6 +145,24 @@ def test_a_full_purge_keeps_agents_sources_and_git(
     assert_purged(home, *two)
 
 
+def test_purge_lists_and_removes_the_launcher_on_any_system(
+    home: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    calls: list[bool] = []
+    monkeypatch.setattr(purge.sys, "platform", "darwin")
+    monkeypatch.setattr(
+        purge, "desktop_uninstall", lambda dry_run=False: calls.append(dry_run) or ["launcher: x"]
+    )
+
+    plan = purge.build_plan()
+    assert plan.launcher == ["launcher: x"]
+    purge._apply(purge.Plan())  # noqa: SLF001
+    assert calls == [True, False]
+    assert "launcher" in capsys.readouterr().out
+
+
 def test_yes_alone_is_enough_when_everything_is_backed_up(
     home: Path, two: tuple[Path, Path]
 ) -> None:

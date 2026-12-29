@@ -15,7 +15,6 @@ from collections.abc import Callable
 from pathlib import Path
 
 from . import appwindow
-from .app import find_ui_dir
 from .commands import output
 from .core import userdirs
 from .core.auth import BROWSER_CODE_TTL_S, CodeStore, identity_proof, write_private
@@ -25,19 +24,6 @@ from .core.security import IDENTITY_PATH
 SERVER_FILE = "server.json"
 HOST = "127.0.0.1"
 IDENTITY_TIMEOUT_S = 3.0
-DESKTOP_FILE = "chassis.desktop"
-ICON_NAME = "chassis"
-ICON_FILES = (
-    ("icons/icon-512.png", "hicolor/512x512/apps"),
-    ("icons/icon-192.png", "hicolor/192x192/apps"),
-    ("icons/icon.svg", "hicolor/scalable/apps"),
-)
-DESKTOP_MARKER = "X-Chassis=true"
-OTHER_OS_HELP = (
-    "chassis: no launcher is written on this system. Open chassis in Chrome, Edge or Brave "
-    "and use the install icon in the address bar (Install chassis); "
-    "`chassis open` opens the same standalone app."
-)
 
 
 # -- the running instance ---------------------------------------------------
@@ -238,77 +224,3 @@ def open_url(
     if not opened:
         raise OpenFailed("no browser could be opened here", target, app=False)
     return "default"
-
-
-# -- desktop launcher (Linux) -----------------------------------------------
-
-
-def data_home() -> Path:
-    value = os.environ.get("XDG_DATA_HOME", "")
-    if value.strip() and Path(value).is_absolute():
-        return Path(value)
-    return Path.home() / ".local" / "share"
-
-
-def _exec_quote(arg: str) -> str:
-    if arg and all(c.isalnum() or c in "-_./:=@%+," for c in arg):
-        return arg
-    escaped = arg.replace("\\", "\\\\").replace('"', '\\"').replace("`", "\\`").replace("$", "\\$")
-    return f'"{escaped}"'
-
-
-def desktop_entry(chassis: str) -> str:
-    exec_line = " ".join(_exec_quote(a) for a in (chassis, "open", "--app"))
-    return (
-        "[Desktop Entry]\nType=Application\nName=chassis\n"
-        "Comment=Local workbench over agent CLIs with one shared project memory\n"
-        f"Exec={exec_line}\nIcon={ICON_NAME}\nTerminal=false\nCategories=Development;\n"
-        f"{DESKTOP_MARKER}\n"
-    )
-
-
-def desktop_install(chassis: str | None, ui_dir: Path | None = None) -> list[str]:
-    """Write the launcher and its icons; returns the lines to print."""
-    exe = chassis or shutil.which("chassis")
-    if exe is None:
-        raise FileNotFoundError("chassis is not on PATH: install it first (see the README)")
-    home = data_home()
-    entry = home / "applications" / DESKTOP_FILE
-    entry.parent.mkdir(parents=True, exist_ok=True)
-    entry.write_text(desktop_entry(str(Path(exe).resolve())), encoding="utf-8")
-    written = [f"launcher: {entry}"]
-    ui = ui_dir if ui_dir is not None else find_ui_dir()
-    for source, target in ICON_FILES:
-        if ui is None or not (ui / source).is_file():
-            continue
-        dest = home / "icons" / target / (ICON_NAME + Path(source).suffix)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ui / source, dest)
-        written.append(f"icon: {dest}")
-    if len(written) == 1:
-        written.append("no UI build found: the launcher has no icon (run scripts/build-ui.sh)")
-    return written
-
-
-def desktop_uninstall(dry_run: bool = False) -> list[str]:
-    """Remove the launcher and icons chassis wrote; a launcher not made by chassis stays.
-
-    With *dry_run* only the files that would go are listed."""
-    home = data_home()
-    entry = home / "applications" / DESKTOP_FILE
-    removed: list[str] = []
-    try:
-        if DESKTOP_MARKER not in entry.read_text(encoding="utf-8"):
-            return [f"{entry} was not written by chassis: left alone"]
-    except OSError:
-        return ["no chassis launcher installed"]
-    if not dry_run:
-        entry.unlink()
-    removed.append(f"launcher: {entry}")
-    for source, target in ICON_FILES:
-        icon = home / "icons" / target / (ICON_NAME + Path(source).suffix)
-        if icon.is_file():
-            if not dry_run:
-                icon.unlink()
-            removed.append(f"icon: {icon}")
-    return removed

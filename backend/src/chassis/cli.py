@@ -67,6 +67,12 @@ def _token(_args: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _open(args: argparse.Namespace) -> int:
+    if getattr(args, "app", False):
+        return launcher.launch(args.root, None, browser=args.browser)
+    return launcher.open_running(args.root, browser=args.browser)
+
+
 #: The label column of ``chassis doctor``: fixed so rows printed one at a time still line up.
 DOCTOR_LABEL_WIDTH = len("login")
 
@@ -195,7 +201,7 @@ _HANDLERS: dict[str, Handler] = {
     "stop": lambda args: launcher.stop(force=args.force),
     "token": _token,
     "doctor": _doctor,
-    "open": lambda args: launcher.open_running(args.root, browser=args.browser),
+    "open": _open,
     "sessions": lambda args: sessions.run(args),
     "desktop": lambda args: misc.desktop(args),
     "key-helper": lambda args: misc.key_helper(args.connection_id),

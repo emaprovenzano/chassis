@@ -9,9 +9,19 @@ and the same ``connections.toml`` as the server, without depending on the shell'
 
 from __future__ import annotations
 
+import os
 import sys
 
-from .cli import main
+
+def _main() -> int:
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w", encoding="utf-8")  # noqa: SIM115
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w", encoding="utf-8")  # noqa: SIM115
+    from .cli import main
+
+    return main(sys.argv[1:])
+
 
 if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
+    raise SystemExit(_main())

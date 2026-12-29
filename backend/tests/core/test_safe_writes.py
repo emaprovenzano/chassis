@@ -22,8 +22,10 @@ EXEMPT = frozenset({"core.safefs", "core.atomic"})
 
 #: ``module -> why it may write directly``; each one writes only under a folder chassis owns.
 ALLOWED: dict[str, str] = {
+    "__main__": "the missing standard streams when started without a console",
     "appwindow": "the desktop window's storage folder",
-    "window": "the desktop launcher entry and the window's server file",
+    "launchers": "the desktop launcher entry, shortcuts, the app bundle and their icons",
+    "window": "the window's server file",
     "commands.launcher": "the launcher's log file",
     "connections.keyring_store": "the plain-file keyring fallback in the config folder",
     "connections.models_snapshot": "the saved model listings in the config folder",
