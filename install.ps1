@@ -20,6 +20,7 @@ try {
     if ($uv) { Say "  1. use the uv you already have ($($uv.Source))" }
     else { Say "  1. install uv with its official installer ($UvInstaller)" }
     Say "  2. run: uv tool install --upgrade '$Package'"
+    Say '  3. add chassis to the Start menu'
 
     if (-not $uv) {
         Invoke-RestMethod $UvInstaller | Invoke-Expression
@@ -35,16 +36,46 @@ try {
         Fail "uv could not install $Package (is it published yet? see the README for installing from source)"
     }
 
-    if (-not (Get-Command chassis -ErrorAction SilentlyContinue)) {
-        Say 'chassis is installed, but its folder is not on your PATH yet.'
-        Say 'run: uv tool update-shell    then open a new terminal.'
+    $chassisCommand = Get-Command chassis -ErrorAction SilentlyContinue
+    $onPath = $null -ne $chassisCommand
+    $chassis = $null
+    if ($chassisCommand) { $chassis = $chassisCommand.Source }
+    if (-not $chassis) {
+        $toolBin = & uv tool dir --bin
+        $toolBinOk = ($LASTEXITCODE -eq 0)
+        if ($toolBinOk -and $toolBin) { $chassis = Join-Path $toolBin 'chassis.exe' }
     }
-    Say 'done. Next: cd into a project folder and run: chassis'
 
-    # Check git and the agents' logins; a failing check does not fail the install.
-    $chassis = (Get-Command chassis -ErrorAction SilentlyContinue).Source
-    if (-not $chassis) { $chassis = Join-Path (uv tool dir --bin) 'chassis.exe' }
-    if (Test-Path $chassis) { & $chassis doctor }
+    $launcherOk = $false
+    if ($chassis -and (Test-Path -LiteralPath $chassis)) {
+        try {
+            & $chassis desktop install *> $null
+            $launcherOk = ($LASTEXITCODE -eq 0)
+        } catch {
+            $launcherOk = $false
+        }
+    }
+    if ($launcherOk) { Say 'added chassis to the Start menu' }
+    else { Say 'could not add chassis to the Start menu; try later: chassis desktop install' }
+
+    Say 'checking this computer:'
+    $doctorOk = $false
+    if ($chassis -and (Test-Path -LiteralPath $chassis)) {
+        try {
+            & $chassis doctor
+            $doctorOk = ($LASTEXITCODE -eq 0)
+        } catch {
+            $doctorOk = $false
+        }
+    }
+
+    Write-Host ''
+    if ($doctorOk) { Say 'chassis is installed.' }
+    else { Say 'chassis is installed, but something is missing: see the "error" lines above.' }
+    if (-not $onPath) {
+        Say 'first run: uv tool update-shell    then open a new terminal'
+    }
+    Say 'to start: open chassis from the Start menu, or run: chassis'
 }
 catch {
     Fail "$($_.Exception.Message)"

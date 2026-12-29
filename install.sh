@@ -10,18 +10,25 @@ set -eu
 # Everything is in main, called on the last line: a download that breaks off runs nothing.
 main() {
     UV_INSTALLER_URL="https://astral.sh/uv/install.sh"
+    say() { printf '%s\n' "install: $*"; }
+    fail() {
+        printf '%s\n' "install: $*" >&2
+        exit 1
+    }
+
     # The app is chassis in its own window. On Linux it brings the Qt web engine (about 540 MB) and
     # needs system libraries; macOS uses the system web view, which is small, so it always gets the app.
     # Without a terminal to ask in (no tty), the answer is the app.
-    case "$(uname -s)" in
+    OS="$(uname -s)"
+    case "$OS" in
         Darwin) ANSWER=a ;;
         *)
             ANSWER=""
-            printf '%s' "install: Install the chassis app (about 540 MB, needs system libraries) or use chassis in your browser? [A/b] "
             if ( : </dev/tty ) 2>/dev/null; then
+                printf '%s' "install: Install the chassis app (about 540 MB, needs system libraries) or use chassis in your browser? [A/b] "
                 read -r ANSWER </dev/tty || ANSWER=""
             else
-                echo
+                say "no terminal to ask in: installing the chassis app"
             fi
             ;;
     esac
@@ -29,12 +36,10 @@ main() {
         [bB]*) PACKAGE="chassis-ai" ;;
         *) PACKAGE="chassis-ai[app]" ;;
     esac
-
-    say() { printf '%s\n' "install: $*"; }
-    fail() {
-        printf '%s\n' "install: $*" >&2
-        exit 1
-    }
+    case "$PACKAGE" in
+        *"[app]") APP=1 ;;
+        *) APP=0 ;;
+    esac
 
     say "this will:"
     if ! command -v uv >/dev/null 2>&1; then
@@ -43,6 +48,13 @@ main() {
         say "  1. use the uv you already have ($(command -v uv))"
     fi
     say "  2. run: uv tool install --upgrade '$PACKAGE'"
+    if [ "$APP" = 1 ]; then
+        if [ "$OS" = "Darwin" ]; then
+            say "  3. add chassis to your Applications folder"
+        else
+            say "  3. add chassis to your applications menu"
+        fi
+    fi
 
     if ! command -v uv >/dev/null 2>&1; then
         # To a file first: a download that breaks off must not run by half.
@@ -62,26 +74,61 @@ main() {
         command -v uv >/dev/null 2>&1 || fail "uv was installed but is not on the PATH: open a new terminal and run this again"
     fi
 
-    uv tool install --upgrade "$PACKAGE" || fail "uv could not install $PACKAGE (is it published yet? see the README for installing from source)"
-
-    if ! command -v chassis >/dev/null 2>&1; then
-        say "chassis is installed, but its folder is not on your PATH yet."
-        say "run: uv tool update-shell    then open a new terminal."
+    if [ "$APP" = 1 ] && [ "$OS" != "Darwin" ]; then
+        say "downloading chassis: about 540 MB the first time, it can take a few minutes"
     fi
 
-    say "done. Next: cd into a project folder and run: chassis"
+    uv tool install --upgrade "$PACKAGE" || fail "uv could not install $PACKAGE (is it published yet? see the README for installing from source)"
 
-    case "$PACKAGE" in
-        *"[app]")
-            # The libraries are not installed by this script (no sudo): say which ones are missing.
-            CHASSIS="$(command -v chassis || printf '%s/chassis' "$(uv tool dir --bin)")"
-            "$CHASSIS" doctor || true
-            ;;
-        *)
-            say "to add the chassis app later (about 540 MB with the Qt web engine), run:"
-            say "  uv tool install --upgrade 'chassis-ai[app]'"
-            ;;
-    esac
+    CHASSIS="$(command -v chassis || printf '%s/chassis' "$(uv tool dir --bin)")"
+    CHASSIS_ON_PATH=1
+    if ! command -v chassis >/dev/null 2>&1; then
+        CHASSIS_ON_PATH=0
+    fi
+
+    if [ "$APP" = 1 ]; then
+        if "$CHASSIS" desktop install >/dev/null; then
+            if [ "$OS" = "Darwin" ]; then
+                say "added chassis to your Applications folder"
+            else
+                say "added chassis to your applications menu"
+            fi
+        else
+            if [ "$OS" = "Darwin" ]; then
+                say "could not add chassis to your Applications folder; try later: chassis desktop install"
+            else
+                say "could not add chassis to your applications menu; try later: chassis desktop install"
+            fi
+        fi
+    fi
+
+    say "checking this computer:"
+    DOCTOR_STATUS=0
+    if "$CHASSIS" doctor; then
+        DOCTOR_STATUS=0
+    else
+        DOCTOR_STATUS=$?
+    fi
+
+    echo
+    if [ "$DOCTOR_STATUS" -eq 0 ]; then
+        say "chassis is installed."
+    else
+        say "chassis is installed, but something is missing: see the \"error\" lines above."
+    fi
+    if [ "$CHASSIS_ON_PATH" = 0 ]; then
+        say "first run: uv tool update-shell    then open a new terminal"
+    fi
+    if [ "$APP" = 1 ]; then
+        if [ "$OS" = "Darwin" ]; then
+            say "to start: open chassis from your Applications folder, or run: chassis"
+        else
+            say "to start: open chassis from your applications menu, or run: chassis"
+        fi
+    else
+        say "to start, run: chassis"
+        say "to add the app later (about 540 MB): uv tool install --upgrade 'chassis-ai[app]' && chassis desktop install"
+    fi
 }
 
 main
