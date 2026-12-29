@@ -42,6 +42,8 @@ wins). `chassis` alone is `chassis start`.
 | `chassis init [PATH] [--root PATH] [--dry-run] [--yes]` | set a folder up as a chassis project, or repair one |
 | `chassis deinit [--yes]` | remove what `init` added; the meta folder is kept |
 | `chassis token --reset` | sign out everywhere: end every browser login (app and browsers) and replace the server token |
+| `chassis worktrees [--root P \| --all] [--json]` | one row per worktree of a project: project, folder, branch, size and `open` or `archived`, then the total |
+| `chassis worktrees remove <S-NNNNN> [--root P]` | remove the worktrees of a spec without archiving it; exit 1 if any worktree was kept |
 | `chassis doctor` | check that the app can start here: on Linux, every missing system library of the Qt engine and the command that installs them (exit 1 when something is missing) |
 | `chassis desktop install\|uninstall` | Linux launcher in `~/.local/share/applications` + icons |
 

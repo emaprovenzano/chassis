@@ -93,3 +93,11 @@ def test_the_orchestrator_prompt_reads_a_worktree_with_git_dash_c() -> None:
 
 def test_the_orchestrator_prompt_says_idle_workers_close() -> None:
     assert "closed by chassis" in prompts.load("orchestrator")
+
+
+def test_the_orchestrator_prompt_says_archiving_removes_worktrees() -> None:
+    text = " ".join(prompts.load("orchestrator").split())
+    assert (
+        "When the user has merged the work, or dropped it, archive the spec: its worktrees "
+        "take disk space until then."
+    ) in text

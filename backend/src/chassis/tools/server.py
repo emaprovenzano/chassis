@@ -279,7 +279,8 @@ def register_memory_tools(
         return run_tool(Tools(resolve()).mem_pending)
 
     def spec_archive(id: str) -> CallToolResult:
-        """Archive a finished spec (`T-NNN`): spec and notes move to specs/archive/YYYY-MM/."""
+        """Archive a finished spec (`T-NNN`): spec and notes move to specs/archive/YYYY-MM/.
+        The spec's worktrees are removed and its branch stays."""
         return run_tool(Tools(resolve()).spec_archive, id)
 
     add(mem_list, "mem_list")

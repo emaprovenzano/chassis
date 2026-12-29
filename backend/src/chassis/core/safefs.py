@@ -173,3 +173,13 @@ def remove(base: Path, path: Path) -> None:
         rmtree(path)
     else:
         path.unlink()
+
+
+def rmdir(base: Path, path: Path) -> None:
+    """Remove *path* only when it is an empty folder strictly inside *base*."""
+    path = Path(path)
+    real_base = Path(os.path.realpath(base))
+    real = inside(base, path)
+    if real == real_base:
+        raise _refuse(base, path)
+    path.rmdir()

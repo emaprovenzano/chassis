@@ -11,7 +11,7 @@ from ..core import userdirs
 
 COMMANDS = (
     "start", "launch", "serve", "stop", "restart", "status", "open", "sessions",
-    "mem", "memory", "todo", "spec", "context", "token", "init", "deinit", "desktop",
+    "mem", "memory", "todo", "spec", "worktrees", "context", "token", "init", "deinit", "desktop",
     "purge", "doctor",
     "key-helper", "provider-probe", "window",
 )  # fmt: skip
@@ -282,6 +282,18 @@ def build_parser() -> argparse.ArgumentParser:
     archive = spec_actions.add_parser("archive", help="move a finished spec to specs/archive/")
     archive.add_argument("id", help="spec id, e.g. S-00070")
     archive.add_argument("--root", type=Path, default=None, help=ROOT_HELP)
+
+    worktrees = subparsers.add_parser(
+        "worktrees", help="the worktrees of a project, with their size and state"
+    )
+    worktrees_scope = worktrees.add_mutually_exclusive_group()
+    worktrees_scope.add_argument("--root", type=Path, default=None, help=ROOT_HELP)
+    worktrees_scope.add_argument("--all", action="store_true", help="every registered project")
+    worktrees.add_argument("--json", action="store_true", help="machine-readable output")
+    worktrees_actions = worktrees.add_subparsers(dest="action", metavar="{remove}")
+    worktrees_remove = worktrees_actions.add_parser("remove", help="remove the worktrees of a spec")
+    worktrees_remove.add_argument("id", help="spec id, e.g. S-00001")
+    worktrees_remove.add_argument("--root", type=Path, default=None, help=ROOT_HELP)
 
     context = subparsers.add_parser(
         "context", help="gather the AI context a project already has into .chassis/"
