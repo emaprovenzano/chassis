@@ -202,6 +202,8 @@ export interface InitPlan {
   legacy_metas?: string[];
   /** The folder holds files beyond `.git`, `.chassis` and what chassis writes: context to gather. */
   has_material?: boolean;
+  /** The folder already has a memory (`.chassis/` is present and not empty). */
+  has_memory?: boolean;
   /** The folder already has a memory with content: replacing it asks for an explicit yes. */
   memory_has_content?: boolean;
   /** No git conventions or checks yet: the form is shown. */

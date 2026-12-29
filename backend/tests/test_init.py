@@ -599,6 +599,28 @@ def test_repair_of_a_meta_with_only_the_config_writes_the_whole_skeleton(repo: P
     assert len(list((meta / "context").iterdir())) == 6
 
 
+def test_init_commits_an_untracked_chassis_toml_and_leaves_other_staged_files(repo: Path) -> None:
+    init_project(repo)
+    meta = repo / ".chassis"
+    git(meta, "rm", "--cached", "-q", "chassis.toml")
+    git(meta, "commit", "-q", "-m", "drop the settings")
+    assert "chassis.toml" in git(meta, "status", "--porcelain")
+    (meta / "memory" / "other.md").write_text("- other\n", encoding="utf-8")
+    git(meta, "add", "memory/other.md")
+
+    init_project(repo)
+
+    assert git(meta, "log", "-1", "--format=%s").strip() == "chassis: project settings"
+    assert "chassis.toml" in git(meta, "ls-files").splitlines()
+    assert git(meta, "status", "--porcelain").splitlines() == ["A  memory/other.md"]
+    head = git(meta, "rev-parse", "HEAD").strip()
+
+    init_project(repo)
+
+    assert git(meta, "rev-parse", "HEAD").strip() == head
+    assert git(meta, "status", "--porcelain").splitlines() == ["A  memory/other.md"]
+
+
 def test_plan_says_whether_there_is_something_to_gather(tmp_path: Path) -> None:
     from chassis.projects.service import plan_json
 

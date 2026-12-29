@@ -33,8 +33,10 @@
     "checkTheFolderAgain": "Check the folder: is it a git repository?",
     "checkGit": "Check git",
     "repoFound": "Git repo found: chassis adds .chassis/ (memory and context) in {{root}}",
+    "repoFoundMemory": "Git repo found, with its memory in .chassis/: {{root}}",
     "newRepoWillBe": "New git repo: chassis creates it and adds .chassis/ (memory and context) in {{root}}",
     "insideRepo": "{{repo}}/{{sub}} is inside the git repo {{repo}}: the project will be {{repo}}, and chassis adds .chassis/ (memory and context) in {{root}}",
+    "insideRepoMemory": "{{repo}}/{{sub}} is inside the git repo {{repo}}: the project will be {{repo}}, with its memory in .chassis/: {{root}}",
     "alreadyConfigured": "Already set up with chassis: it is added to the list; anything missing is restored",
     "alreadyAdded": "Already added: {{name}}",
     "otherProjects": "Other projects",
@@ -82,7 +84,8 @@
     "inExistingFile": "(added to the existing file)",
     "memoryTitle": "Memory",
     "memoryStepHint": "Start with an empty memory, or import one of this project's memories from your backup repository.",
-    "memoryStepExisting": "This folder already has a memory. One chosen here replaces it; None keeps it as it is.",
+    "memoryStepExisting": "This folder already has a memory: it stays as it is unless you choose another one here.",
+    "memoryKept": "This folder already has a memory: it stays as it is.",
     "memoryStepTemplates": "This folder's memory is still on its empty templates: the chosen one replaces it.",
     "memoryReplaceWarning": "This folder's memory has content. Replacing it keeps the current one in git as a before-import-<date> branch.",
     "memoryReplaceConfirm": "Replace this folder's memory",
@@ -95,7 +98,9 @@
       "workers": "In a trusted project workers act on their own: they edit files and run commands without asking, with your own permissions. Trust only folders whose origin you know.",
       "empty": "No settings or instructions for agents were found in this folder.",
       "trust": "Trust",
-      "restricted": "Keep restricted"
+      "restricted": "Keep restricted",
+      "chosenTrusted": "This project will be trusted.",
+      "chosenRestricted": "This project will stay restricted; you can trust it later."
     }
   },
   "projectSwitcher": {

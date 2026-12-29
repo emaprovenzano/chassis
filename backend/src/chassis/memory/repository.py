@@ -17,7 +17,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from ..core import safefs
+from ..core import projectconf, safefs
 from ..core.discovery import state_dir_for
 from ..core.gitutil import GitFailed, git_commit, run_git
 from ..core.pathutil import PathError, confine
@@ -32,6 +32,8 @@ from .parser import TAG_RE, split_frontmatter
 #: Called with the store after each memory commit (the server sets it for ``push = "auto"``).
 commit_listener: Callable[[MemoryStore], None] | None = None
 
+log = logging.getLogger(__name__)
+
 
 def notify_commit(store: MemoryStore) -> None:
     """Tell the listener that *store* got a commit (setup commits that skip the store call it)."""
@@ -39,7 +41,22 @@ def notify_commit(store: MemoryStore) -> None:
         try:
             commit_listener(store)
         except Exception:  # a push schedule must never fail a write
-            logging.getLogger(__name__).exception("memory commit listener failed")
+            log.exception("memory commit listener failed")
+
+
+def commit_settings(store: MemoryStore) -> None:
+    """Commit ``chassis.toml`` under the memory lock, then tell the backup listener.
+
+    ``GitFailed`` never fails the save: the file stays written and a later save commits it.
+    """
+    committed = False
+    try:
+        with exclusive(store.lock_path):
+            committed = projectconf.commit_conf(store.meta_dir, "chassis: project settings")
+    except GitFailed as exc:
+        log.warning("%s: chassis.toml not committed: %s", store.meta_dir, exc)
+    if committed:
+        notify_commit(store)
 
 
 WRITE_GROUPS = ("topics", "areas", "people", "_inbox", CONTEXT_DIR)

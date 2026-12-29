@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 import tomllib
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -176,7 +177,9 @@ class SettingsStore:
         safefs.write_text(self._meta_dir, self._path, body)
 
 
-def create_settings_router(store: SettingsStore) -> APIRouter:
+def create_settings_router(
+    store: SettingsStore, on_project_write: Callable[[], None] | None = None
+) -> APIRouter:
     router = APIRouter()
 
     @router.get("/api/settings", response_model=AppSettings)
@@ -190,7 +193,10 @@ def create_settings_router(store: SettingsStore) -> APIRouter:
             return store.get()
         if not appearance.connection_colors and appearance.project_color is None:
             return store.get()
-        return store.update(appearance.connection_colors, appearance.project_color)
+        saved = store.update(appearance.connection_colors, appearance.project_color)
+        if on_project_write is not None and appearance.project_color is not None:
+            on_project_write()
+        return saved
 
     return router
 

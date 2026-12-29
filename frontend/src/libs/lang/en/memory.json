@@ -210,6 +210,8 @@
     "title": "Import memory",
     "hint": "Take this project's memory from the backup repository. The imported memory keeps its own project id.",
     "none": "None — start from scratch",
+    "keep": "Keep this folder's memory",
+    "keepHint": "Or replace it with one from the backup repository.",
     "alreadyHere": "already on this machine",
     "couldNotList": "Could not read the memories in the backup."
   }

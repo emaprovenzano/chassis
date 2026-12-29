@@ -14,6 +14,8 @@ from .core.config import Settings
 from .core.project import project_info
 from .core.reqlog import client_log_router
 from .core.userdirs import CONFIG_FILE
+from .memory.history import LOCK_FILE
+from .memory.repository import MemoryStore, commit_settings
 
 
 class CheckBody(BaseModel):
@@ -214,6 +216,7 @@ def create_project_router(settings: Settings) -> APIRouter:
             projectconf.write(settings.root, settings.meta_dir, body.git, checks)
         except projectconf.InvalidConf as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from None
+        commit_settings(MemoryStore(settings.meta_dir, lock_path=settings.state_dir / LOCK_FILE))
         if checks is not None:
             # The person typed the checks in Settings: what was saved is what they accepted
             # A restricted project accepts nothing.

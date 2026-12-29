@@ -103,15 +103,6 @@
   white-space: nowrap;
 }
 
-.add-modal .padd__row {
-  flex-wrap: wrap;
-}
-
-.add-modal .padd__row .padd__input {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-
 @media (max-width: 720px) {
   .modal-overlay:has(.add-modal) {
     padding: 0;

@@ -90,9 +90,7 @@ def write_identity(root: Path, meta: Path, ident: str, name: str) -> None:
     target = meta / "chassis.toml"
     text = _read(target, root) or ""
     _write(root, target, _id_block(ident, text, name).rstrip("\n") + "\n")
-    if (meta / ".git").exists():
-        git_checked(meta, "add", "chassis.toml")
-        git_commit(meta, "chassis: new project id")
+    projectconf.commit_conf(meta, "chassis: new project id")
 
 
 def _committed(plan: InitPlan) -> None:
@@ -109,12 +107,22 @@ def _internal_id(plan: InitPlan, apply: bool) -> None:
     def write() -> None:
         text = _read(target, plan.root) or ""
         _write(plan.root, target, _id_block(plan.pid, text).rstrip("\n") + "\n")
-        if (plan.meta / ".git").exists():
-            git_checked(plan.meta, "add", "chassis.toml")
-            git_commit(plan.meta, "chassis: add the project id")
+        if projectconf.commit_conf(plan.meta, "chassis: add the project id"):
             _committed(plan)
 
     _step(plan, apply, Step("add", target, "project id"), write)
+
+
+def _commit_conf(plan: InitPlan, apply: bool) -> None:
+    """Uncommitted changes of ``chassis.toml`` go into a commit of the meta repo.
+
+    Covers a new file on an existing repo, the conventions added by ``_conf_existing`` and one
+    left untracked by 0.1.1: a second ``chassis init`` repairs it. Nothing is listed in a dry run.
+    """
+    if not apply:
+        return
+    if projectconf.commit_conf(plan.meta, "chassis: project settings"):
+        _committed(plan)
 
 
 def _gitignore_entries(plan: InitPlan) -> list[str]:

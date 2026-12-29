@@ -11,6 +11,7 @@ from ..core.discovery import project_id
 from ..core.gitutil import GitFailed, git_init
 from .agents import _claude_settings, _markdown_block, _mcp_json, _opencode_json
 from .meta import (
+    _commit_conf,
     _conf_existing,
     _generated_instructions,
     _git_exclude,
@@ -112,6 +113,7 @@ def _run(
         _index_rows(plan, apply)
         _conf_existing(plan, apply)
         _internal_id(plan, apply)
+        _commit_conf(plan, apply)
         _meta_gitignore(plan, apply)
     except GitFailed as exc:
         raise InitRefused(str(exc)) from None

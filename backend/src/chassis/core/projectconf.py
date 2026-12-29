@@ -15,6 +15,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, cast
 
 from . import logs
+from .gitutil import git_checked, git_commit, run_git
 from .tomlfile import quote, read_repo, replace_tables, write_checked
 
 METADATA_FILE = "chassis.toml"
@@ -176,6 +177,24 @@ def write(
         ]
     if headers:
         write_checked(base, path, replace_tables(text, headers, blocks))
+
+
+def commit_conf(meta: Path, subject: str) -> bool:
+    """Commit ``chassis.toml`` in the meta repo when it has uncommitted changes.
+
+    The commit is limited to that file: other staged files stay staged. Returns whether it made a
+    commit.
+    """
+    if not (meta / ".git").exists():
+        return False
+    status = run_git(meta, "status", "--porcelain", "--", METADATA_FILE)
+    if not status or not status.strip():
+        return False
+    git_checked(meta, "add", "--", METADATA_FILE)
+    before = (run_git(meta, "rev-parse", "HEAD") or "").strip()
+    git_commit(meta, subject, (METADATA_FILE,))
+    after = (run_git(meta, "rev-parse", "HEAD") or "").strip()
+    return bool(after) and after != before
 
 
 TEXT = {

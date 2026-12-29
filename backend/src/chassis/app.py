@@ -41,6 +41,7 @@ from .gather.service import GatherService
 from .mcp_http import McpTokenStore, mount_mcp
 from .memory.autosync import install as install_auto_push
 from .memory.autosync import start_check
+from .memory.repository import commit_settings
 from .memory.router import router as memory_router
 from .memory.service import MemoryStack
 from .memory.usermem import UserMemory
@@ -278,7 +279,9 @@ def mount_project(
     target.include_router(channels_router)
     target.include_router(sessions_router)
     target.include_router(create_usage_router(usage))
-    target.include_router(create_settings_router(settings_store))
+    target.include_router(
+        create_settings_router(settings_store, lambda: commit_settings(target.state.memory.store))
+    )
     target.state.files = Files(settings.root)
     target.include_router(files_router)
     target.state.memory = MemoryStack.create(settings.meta_dir, staging_db, settings.root)

@@ -1,3 +1,4 @@
+import "./FolderPicker.scss";
 import "@/components/project/addProjectModal/AddProjectModal.scss";
 import { FolderOpen } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
@@ -32,14 +33,23 @@ function planSentence(
     return t("addProjectModal.newRepoWillBe", { root: plan.root });
   }
   const typed = path.trim().replace(/\/+$/, "");
+  const memory = Boolean(plan.has_memory);
   if (typed !== plan.root) {
     const repo = plan.root.split("/").filter(Boolean).pop() ?? plan.root;
     const sub = typed.startsWith(`${plan.root}/`)
       ? typed.slice(plan.root.length + 1)
       : typed;
-    return t("addProjectModal.insideRepo", { root: plan.root, repo, sub });
+    return t(
+      memory
+        ? "addProjectModal.insideRepoMemory"
+        : "addProjectModal.insideRepo",
+      { root: plan.root, repo, sub }
+    );
   }
-  return t("addProjectModal.repoFound", { root: plan.root });
+  return t(
+    memory ? "addProjectModal.repoFoundMemory" : "addProjectModal.repoFound",
+    { root: plan.root }
+  );
 }
 
 /**

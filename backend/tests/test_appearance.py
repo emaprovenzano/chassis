@@ -7,6 +7,7 @@ colours: defaults, the project's file as a one-time default, and the round trips
 
 from __future__ import annotations
 
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -16,8 +17,9 @@ from fastapi.testclient import TestClient
 from chassis.app import create_app
 from chassis.appearance import SettingsStore
 from chassis.connections.catalog import ConnectionCatalog
-from chassis.core import userdirs
+from chassis.core import tomlfile, userdirs
 from chassis.core.config import Settings
+from chassis.memory import autosync, backup
 from chassis.sessions.constants import CLOSE_IDLE_S
 
 TOKEN = "roles-test-token"
@@ -26,9 +28,31 @@ PORT = 8767
 BASE_URL = f"http://127.0.0.1:{PORT}"
 
 
+class Scheduled:
+    """Stands in for ``AutoPush``: keeps what was scheduled, starts no timer."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[Path, str, str | None]] = []
+
+    def schedule(
+        self,
+        directory: Path,
+        lock_path: Path | None = None,
+        remote: str = "",
+        branch: str | None = None,
+    ) -> None:
+        self.calls.append((directory, remote, branch))
+
+
+def git(path: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(path), *args], capture_output=True, text=True, check=True
+    ).stdout
+
+
 @pytest.fixture()
 def meta_dir(tmp_path: Path) -> Path:
-    path = tmp_path / "p" / "p-notes"
+    path = tmp_path / "p" / ".chassis"
     path.mkdir(parents=True)
     (path / "chassis.toml").write_text(
         '# project\nname = "demo"\n\n[project]\nid = "test-appearance-1"\n'
@@ -36,7 +60,17 @@ def meta_dir(tmp_path: Path) -> Path:
         encoding="utf-8",
         newline="\n",
     )
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    subprocess.run(["git", "-C", str(path), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(path), "commit", "-qm", "init"], check=True)
     return path
+
+
+@pytest.fixture()
+def scheduled(monkeypatch: pytest.MonkeyPatch) -> Scheduled:
+    scheduled = Scheduled()
+    monkeypatch.setattr(autosync, "AUTO", scheduled)
+    return scheduled
 
 
 @pytest.fixture()
@@ -45,7 +79,7 @@ def catalog(tmp_path: Path) -> ConnectionCatalog:
 
 
 @pytest.fixture()
-def client(meta_dir: Path, catalog: ConnectionCatalog) -> TestClient:
+def client(meta_dir: Path, catalog: ConnectionCatalog, scheduled: Scheduled) -> TestClient:
     settings = Settings(
         root=meta_dir.parent,
         port=PORT,
@@ -117,6 +151,44 @@ def test_appearance_rejects_bad_hex(client: TestClient, meta_dir: Path, color: s
     body = {"appearance": {"connection_colors": {"deepseek": color}}}
     assert client.put("/api/settings", json=body).status_code == 422
     assert (meta_dir / "chassis.toml").read_text(encoding="utf-8") == before
+
+
+def test_changing_the_project_color_commits_and_asks_the_backup(
+    client: TestClient,
+    meta_dir: Path,
+    scheduled: Scheduled,
+    tmp_path: Path,
+) -> None:
+    remote = tmp_path / "backup.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(remote)], check=True)
+    config_dir = userdirs.config_dir()
+    config_dir.mkdir(parents=True, exist_ok=True)
+    tomlfile.update(config_dir, config_dir / "config.toml", {"memory": {"backup": str(remote)}})
+    scheduled.calls.clear()
+    head = git(meta_dir, "rev-parse", "HEAD").strip()
+    body = {"appearance": {"project_color": "#AA00FF"}}
+
+    response = client.put("/api/settings", json=body)
+
+    assert response.status_code == 200
+    after = git(meta_dir, "rev-parse", "HEAD").strip()
+    assert after != head
+    assert git(meta_dir, "log", "-1", "--format=%s").strip() == "chassis: project settings"
+    assert 'project_color = "#aa00ff"' in git(meta_dir, "show", "HEAD:chassis.toml")
+    assert scheduled.calls == [
+        (
+            meta_dir.resolve(),
+            backup.BACKUP_REMOTE,
+            backup.project_branch("test-appearance-1"),
+        )
+    ]
+
+    scheduled.calls.clear()
+    again = client.put("/api/settings", json=body)
+
+    assert again.status_code == 200
+    assert git(meta_dir, "rev-parse", "HEAD").strip() == after
+    assert scheduled.calls == []
 
 
 def test_project_color_lives_in_chassis_toml_and_keeps_the_rest(

@@ -105,6 +105,28 @@ describe("ImportMemory", () => {
     expect(here.textContent).toContain("already on this machine");
   });
 
+  it("with keeps, the first option keeps this folder's memory and the hint offers a replacement", async () => {
+    render(<ImportMemory value="" onChange={vi.fn()} keeps />);
+    const trigger = await screen.findByRole("button", {
+      name: "Import memory",
+    });
+    await waitFor(() => expect(trigger.hasAttribute("disabled")).toBe(false));
+    fireEvent.click(trigger);
+    const items = await screen.findAllByRole("option");
+
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Keep this folder's memory",
+      expect.stringContaining("shop ·"),
+      expect.stringContaining("other ·"),
+    ]);
+    expect(
+      screen.queryByRole("option", { name: /None — start from scratch/ })
+    ).toBeNull();
+    expect(
+      screen.getByText("Or replace it with one from the backup repository.")
+    ).toBeTruthy();
+  });
+
   it("lists a waiting memory restored from a bundle with no backup repository", async () => {
     vi.mocked(fetchBackup).mockResolvedValue({
       backup: "",

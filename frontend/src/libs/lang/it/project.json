@@ -33,8 +33,10 @@
     "checkTheFolderAgain": "Controlla la cartella: è un repository git?",
     "checkGit": "Controlla git",
     "repoFound": "Repo git trovato: chassis aggiunge .chassis/ (memoria e contesto) in {{root}}",
+    "repoFoundMemory": "Repo git trovato, con la sua memoria in .chassis/: {{root}}",
     "newRepoWillBe": "Nuovo repo git: chassis lo crea e aggiunge .chassis/ (memoria e contesto) in {{root}}",
     "insideRepo": "{{repo}}/{{sub}} è dentro il repository {{repo}}: il progetto sarà {{repo}}, e chassis aggiunge .chassis/ (memoria e contesto) in {{root}}",
+    "insideRepoMemory": "{{repo}}/{{sub}} è dentro il repository {{repo}}: il progetto sarà {{repo}}, con la sua memoria in .chassis/: {{root}}",
     "alreadyConfigured": "Già configurato con chassis: viene aggiunto all'elenco; se manca qualcosa viene ripristinato",
     "alreadyAdded": "Già aggiunto: {{name}}",
     "otherProjects": "Altri progetti",
@@ -82,7 +84,8 @@
     "inExistingFile": "(aggiunto al file esistente)",
     "memoryTitle": "Memoria",
     "memoryStepHint": "Parti da una memoria vuota, oppure importa una delle memorie di questo progetto dal repository di backup.",
-    "memoryStepExisting": "Questa cartella ha già una memoria. Quella scelta qui la sostituisce; «Nessuna» la lascia com'è.",
+    "memoryStepExisting": "Questa cartella ha già una memoria: resta com'è, a meno che tu non ne scelga un'altra qui.",
+    "memoryKept": "Questa cartella ha già una memoria: resta com'è.",
     "memoryStepTemplates": "La memoria di questa cartella è ancora sui template vuoti: quella scelta la sostituisce.",
     "memoryReplaceWarning": "La memoria di questa cartella ha contenuto. Sostituendola, quella attuale resta in git come branch before-import-<data>.",
     "memoryReplaceConfirm": "Sostituisci la memoria di questa cartella",
@@ -95,7 +98,9 @@
       "workers": "In un progetto fidato i worker lavorano da soli: modificano file ed eseguono comandi senza chiedere, con i tuoi stessi permessi. Fidati solo di cartelle di cui conosci l'origine.",
       "empty": "In questa cartella non ci sono impostazioni né istruzioni per gli agenti.",
       "trust": "Fidati",
-      "restricted": "Lascia limitato"
+      "restricted": "Lascia limitato",
+      "chosenTrusted": "Il progetto sarà fidato.",
+      "chosenRestricted": "Il progetto resterà limitato; potrai fidarti più tardi."
     }
   },
   "projectSwitcher": {

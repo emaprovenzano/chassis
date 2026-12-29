@@ -20,6 +20,7 @@ export default function ImportMemory({
   onChange,
   disabled = false,
   status: known,
+  keeps = false,
 }: {
   /** The chosen branch, or {@link NO_MEMORY}. */
   value: string;
@@ -27,6 +28,8 @@ export default function ImportMemory({
   disabled?: boolean;
   /** The status a parent already read: then the component does not ask for it again. */
   status?: BackupStatus;
+  /** The folder already has a memory: the first option keeps it instead of starting over. */
+  keeps?: boolean;
 }) {
   const { t } = useTranslation("memory");
   const [own, setOwn] = useState<BackupStatus | null>(null);
@@ -115,7 +118,10 @@ export default function ImportMemory({
       a.name.localeCompare(b.name)
   );
   const options = [
-    { value: NO_MEMORY, label: t("importMemory.none") },
+    {
+      value: NO_MEMORY,
+      label: t(keeps ? "importMemory.keep" : "importMemory.none"),
+    },
     ...ordered.map((row) => ({
       value: row.branch,
       disabled: registered.has(row.id),
@@ -129,7 +135,7 @@ export default function ImportMemory({
   return (
     <Field
       label={t("importMemory.title")}
-      hint={t("importMemory.hint")}
+      hint={t(keeps ? "importMemory.keepHint" : "importMemory.hint")}
       error={error}
       stack
     >
