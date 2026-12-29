@@ -81,6 +81,11 @@ def open_registry(path: Path) -> ProjectRegistry:
     return ProjectRegistry(path)
 
 
+def has_memory(meta: Path) -> bool:
+    """The folder has a memory: ``.chassis`` is a directory with at least one entry."""
+    return meta.is_dir() and any(meta.iterdir())
+
+
 def has_content(meta: Path) -> bool:
     """The memory holds more than its empty templates: replacing it needs the person's yes.
 
@@ -175,9 +180,10 @@ def plan_json(plan: InitPlan) -> dict[str, Any]:
         ],
         "changes": len(plan.changes),
         "has_material": root.is_dir() and root_has_material(root),
+        "has_memory": has_memory(plan.meta),
         # The folder already has a memory: "None" in the import menu keeps it, a chosen branch
         # replaces it, and only one with content asks for the explicit confirmation.
-        "memory_has_content": plan.repair and has_content(plan.meta),
+        "memory_has_content": has_memory(plan.meta) and has_content(plan.meta),
     }
 
 
@@ -382,6 +388,8 @@ async def add(hub: Hub, body: PathRequest) -> dict[str, Any]:
     if not already and body.trusted is None:
         raise TrustChoiceNeeded("choose whether you trust this folder")
     meta = path / discovery.STATE_DIR_NAME if here is None else existing_meta(here)
+    # Read before init_project writes: a folder with a `.chassis/` already has its memory.
+    had_memory = await asyncio.to_thread(has_memory, meta)
     label = await asyncio.to_thread(copy_name, hub, here or path, body.name, body.copy_confirmed)
     chosen = None
     if body.restore:
@@ -390,7 +398,7 @@ async def add(hub: Hub, body: PathRequest) -> dict[str, Any]:
         chosen = await asyncio.to_thread(import_source, hub, meta, body.restore, body.confirm)
 
     def work() -> ProjectEntry:
-        if body.restore and chosen is not None and here is None:
+        if body.restore and chosen is not None and not had_memory:
             # The chosen memory takes the place of the new skeleton.
             source, _ = chosen
             backup.restore_branch(source, body.restore, meta, backup.state_of(hub.app_settings))
@@ -412,7 +420,7 @@ async def add(hub: Hub, body: PathRequest) -> dict[str, Any]:
             projectconf.checks_hash(projectconf.read(meta_now).checks) if body.trusted else None
         )
         entry = hub.registry.set_trust(entry.id, bool(body.trusted), accepted)
-    if body.restore and chosen is not None and here is not None:
+    if body.restore and chosen is not None and had_memory:
         # The memory is already there: the one import of Settings, never restore_branch.
         source, keep_current = chosen
         result = await asyncio.to_thread(
