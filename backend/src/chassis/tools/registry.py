@@ -19,11 +19,12 @@ from typing import Any
 
 from ..core.discovery import state_dir_for
 from ..memory import review, specs
-from ..memory.history import LOCK_FILE, exclusive
+from ..memory.history import LOCK_FILE
 from ..memory.service import SEARCH_LIMIT, MemoryFiles, StoreError, open_store
 from ..memory.staging import StagingQueue
 from ..memory.todo import DEFAULT_LIMIT, TodoBoard, item_id
 from ..memory.usermem import UserMemory
+from ..runs import spec_cleanup
 
 #: The stdio server of sessions opened outside chassis (`chassis init` writes it into .mcp.json /
 #: opencode.json) and the HTTP server of sessions chassis launches: never both in one session.
@@ -361,9 +362,9 @@ class Tools:
         """Archive a finished spec of the project's meta (reasoning sessions only)."""
         if self.ctx.meta_dir is None:
             raise StoreError("io_error")
+        root = self.ctx.root or Path(self.ctx.meta_dir).resolve().parent
         try:
-            with exclusive(state_dir_for(None, self.ctx.meta_dir) / LOCK_FILE):
-                return dict(specs.archive(self.ctx.meta_dir, id))
+            return dict(spec_cleanup.finish_spec(root, self.ctx.meta_dir, id))
         except specs.SpecError as exc:
             raise StoreError("spec_archive", detail=str(exc)) from exc
 

@@ -18,6 +18,10 @@ def test_the_instructions_hold_the_role_map_and_the_update_rules() -> None:
         assert rule in text
     assert "`context/architecture.md` and `context/data-schema.md`" in text
     assert "`context/design-system.md`" in text and "spec_archive" in text
+    assert (
+        "chassis then removes the spec's worktrees and keeps its branch; a worktree with "
+        "uncommitted files is kept and named in the answer: tell the user."
+    ) in text
 
 
 def test_memory_is_written_in_english_whatever_the_user_language() -> None:

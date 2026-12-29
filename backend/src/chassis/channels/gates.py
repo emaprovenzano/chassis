@@ -27,8 +27,8 @@ from urllib.parse import quote
 from .. import instructions
 from ..core import logs, projectconf
 from ..core.discovery import DiscoveryError
-from ..core.gitutil import run_git
 from ..core.procs import group_kwargs, terminate_tree
+from ..core.worktrees import repo_dir, worktree_on
 from ..memory import specs
 from .errors import ChannelError
 from .repository import now
@@ -59,29 +59,6 @@ def spec_path(meta_dir: Path, spec: str) -> Path:
     if not candidate.is_relative_to(specs_dir) or not candidate.is_file():
         raise GateError(f"spec not found in specs/: {name}")
     return candidate
-
-
-def repo_dir(root: Path, repo: str) -> Path:
-    """The checkout folder of *repo* under *root*: the root itself for "." or its own name."""
-    base = Path(root)
-    name = str(repo).strip()
-    if name in ("", ".") or name == base.name:
-        return base
-    return base / repo
-
-
-def worktree_on(repo: Path, branch: str) -> Path | None:
-    """The checkout of *repo* (main folder or a worktree) that is on *branch*, if any."""
-    listed = run_git(repo, "worktree", "list", "--porcelain")
-    if listed is None:
-        return None
-    path: Path | None = None
-    for line in listed.splitlines():
-        if line.startswith("worktree "):
-            path = Path(line.removeprefix("worktree "))
-        elif line == f"branch refs/heads/{branch}" and path is not None:
-            return path
-    return None
 
 
 def _own_checkout(root: Path, meta: Path, checkout: Path) -> bool:

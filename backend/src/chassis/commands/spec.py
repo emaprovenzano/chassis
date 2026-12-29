@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import argparse
 
-from ..core.discovery import NOT_A_PROJECT, DiscoveryError, state_dir_for
+from ..core.discovery import NOT_A_PROJECT, DiscoveryError
 from ..memory import specs
-from ..memory.history import LOCK_FILE, exclusive
+from ..runs.spec_cleanup import finish_spec
 from . import common, output
 
 
@@ -14,11 +14,17 @@ def spec_archive(args: argparse.Namespace) -> int:
     meta = common.project_meta(args.root)
     if meta is None:
         raise DiscoveryError(NOT_A_PROJECT)
+    root = meta.resolve().parent
     try:
-        with exclusive(state_dir_for(None, meta) / LOCK_FILE):
-            result = specs.archive(meta, args.id)
+        result = finish_spec(root, meta, args.id)
     except specs.SpecError as exc:
         output.emit([("error", "spec", str(exc))])
         return common.EXIT_ERROR
-    output.emit([("ok", "spec", f"{args.id} archived to {result['archived_to']}")])
+    rows = [("ok", "spec", f"{args.id} archived to {result['archived_to']}")]
+    for item in result["worktrees"]:
+        if item["status"] == "removed":
+            rows.append(("ok", "spec", f"worktree removed: {item['path']}"))
+        else:
+            rows.append(("warn", "spec", f"worktree kept: {item['path']} ({item['reason']})"))
+    output.emit(rows)
     return common.EXIT_OK

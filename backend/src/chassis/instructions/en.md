@@ -39,7 +39,7 @@ The project's context lives in its `.chassis` folder, one file per role. `chassi
 - No agent files in `.chassis` (copies of prompts, handoffs, reviews, root copies): they go to `history/` (local, ignored by git, never read) or nowhere.
 - A UI mockup only when the project needs one; it sits next to `design-system.md`. Never create one by default.
 - If a file was not kept to its role, move the content to the right file and say so in your reply.
-- When a task is done and its todo item is closed, archive its spec with the `spec_archive` tool (`chassis spec archive S-NNNNN`): spec and notes move to `specs/archive/YYYY-MM/`. The next free spec number counts `specs/archive/` too.
+- When a task is done and its todo item is closed, archive its spec with the `spec_archive` tool (`chassis spec archive S-NNNNN`): spec and notes move to `specs/archive/YYYY-MM/`. The next free spec number counts `specs/archive/` too. chassis then removes the spec's worktrees and keeps its branch; a worktree with uncommitted files is kept and named in the answer: tell the user.
 
 ## A refused write
 - A file write can be refused with only "User refused permission to run tool", without a reason: ACP carries no reason back to the agent. When you did not ask the user, the cause is chassis's write guard, not the user: memory and context files go through the `mem_*` tools; the user's memory is only proposed with `scope="user"`. Say which rule applies and do not guess another cause (settings, permissions, the user's mood).

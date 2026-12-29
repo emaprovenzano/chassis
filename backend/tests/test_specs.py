@@ -137,7 +137,9 @@ def test_the_tool_is_for_reasoning_sessions_only(tmp_path: Path) -> None:
 
     from chassis.tools.registry import Tools
 
-    assert Tools(reasoning).spec_archive("A-050")["files"] == ["A-050-notes.md", "A-050-thing.md"]
+    answer = Tools(reasoning).spec_archive("A-050")
+    assert answer["files"] == ["A-050-notes.md", "A-050-thing.md"]
+    assert answer["worktrees"] == []
     with pytest.raises(StoreError) as missing:
         Tools(reasoning).spec_archive("A-050")
     assert missing.value.code == "spec_archive"

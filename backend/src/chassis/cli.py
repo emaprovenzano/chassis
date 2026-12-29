@@ -21,6 +21,7 @@ from .commands import (
     server,
     sessions,
     spec,
+    worktrees,
 )
 from .commands.common import EXIT_ERROR, EXIT_NOT_RUNNING, EXIT_OK, EXIT_USAGE
 from .commands.parser import (
@@ -206,6 +207,7 @@ _HANDLERS: dict[str, Handler] = {
     "mem": _mem,
     "todo": _todo,
     "spec": _spec,
+    "worktrees": lambda args: worktrees.run(args),
     "context": lambda args: context.run(args),
     "purge": lambda args: purge.run(args),
     "deinit": lambda args: project.deinit(discover_root(args.root), args.yes),
