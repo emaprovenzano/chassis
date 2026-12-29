@@ -1,9 +1,10 @@
 import "./TopBar.scss";
 import type { ReactNode } from "react";
-import { Brain, Gear, MagnifyingGlass, Stack } from "@phosphor-icons/react";
+import { Brain, Gear, MagnifyingGlass } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { STATUS_LABELS, type BackendStatus } from "@/utils/enums/BackendStatus";
 import Badge from "@/components/ui/badge/Badge";
+import BrandMark from "@/components/ui/brandMark/BrandMark";
 import IconButton from "@/components/ui/iconButton/IconButton";
 
 export type { BackendStatus };
@@ -34,7 +35,7 @@ export default function TopBar({
   const { t } = useTranslation("globals");
   const brand = (
     <>
-      <Stack className="ic logo" weight="fill" aria-hidden="true" />
+      <BrandMark />
       <span className="brand">chassis</span>
     </>
   );
