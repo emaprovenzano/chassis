@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -11,9 +12,14 @@ from pydantic import BaseModel
 from . import instructions
 from .core import projectconf, tomlfile, userdirs
 from .core.config import Settings
+from .core.gitutil import GitFailed
 from .core.project import project_info
 from .core.reqlog import client_log_router
 from .core.userdirs import CONFIG_FILE
+from .memory.history import LOCK_FILE
+from .memory.repository import MemoryStore, notify_commit
+
+log = logging.getLogger(__name__)
 
 
 class CheckBody(BaseModel):
@@ -214,6 +220,13 @@ def create_project_router(settings: Settings) -> APIRouter:
             projectconf.write(settings.root, settings.meta_dir, body.git, checks)
         except projectconf.InvalidConf as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from None
+        try:
+            if projectconf.commit_conf(settings.meta_dir, "chassis: project settings"):
+                notify_commit(
+                    MemoryStore(settings.meta_dir, lock_path=settings.state_dir / LOCK_FILE)
+                )
+        except GitFailed as exc:
+            log.warning("%s: chassis.toml not committed: %s", settings.meta_dir, exc)
         if checks is not None:
             # The person typed the checks in Settings: what was saved is what they accepted
             # A restricted project accepts nothing.

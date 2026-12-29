@@ -1096,6 +1096,115 @@ def test_add_of_a_folder_whose_branch_is_in_the_backup_schedules_nothing(
     assert no_auto_push.calls == []
 
 
+def test_saving_project_settings_commits_chassis_toml_and_schedules_the_backup(
+    stack,  # noqa: ANN001
+    client: TestClient,
+    tmp_path: Path,
+    no_auto_push: Scheduled,
+) -> None:
+    _, settings, registry, _ = stack
+    repo = git_repo(tmp_path / "work" / "app")
+    init_project(repo, new_repo=True)
+    card = client.post("/api/projects", json={"trusted": True, "path": str(repo)}).json()
+    remote = bare_backup(tmp_path)
+    tomlfile.update(
+        settings.config_dir,
+        settings.config_dir / "config.toml",
+        {"memory": {"backup": str(remote)}},
+    )
+    meta = repo / ".chassis"
+    base = f"/api/p/{card['id']}/project-settings"
+    no_auto_push.calls.clear()
+    head = subprocess.run(
+        ["git", "-C", str(meta), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+    saved = client.put(base, json={"git": {"merge": "no-ff"}})
+
+    assert saved.status_code == 200
+    after = subprocess.run(
+        ["git", "-C", str(meta), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    assert after != head
+    assert (
+        subprocess.run(
+            ["git", "-C", str(meta), "log", "-1", "--format=%s"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        == "chassis: project settings"
+    )
+    shown = subprocess.run(
+        ["git", "-C", str(meta), "show", "HEAD:chassis.toml"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert 'merge = "no-ff"' in shown
+    ident = registry.get(card["id"]).memory_id or discovery.project_id(repo)
+    assert ident is not None
+    assert no_auto_push.calls == [
+        (meta.resolve(), backup.BACKUP_REMOTE, backup.project_branch(ident))
+    ]
+
+    no_auto_push.calls.clear()
+    again = client.put(base, json={"git": {"merge": "no-ff"}})
+
+    assert again.status_code == 200
+    assert (
+        subprocess.run(
+            ["git", "-C", str(meta), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        == after
+    )
+    assert no_auto_push.calls == []
+
+
+def test_a_hand_made_memory_reaches_the_backup_with_its_name_and_is_importable(
+    stack,  # noqa: ANN001
+    client: TestClient,
+    tmp_path: Path,
+) -> None:
+    _, settings, _, _ = stack
+    remote = bare_backup(tmp_path)
+    tomlfile.update(
+        settings.config_dir,
+        settings.config_dir / "config.toml",
+        {"memory": {"backup": str(remote)}},
+    )
+    folder = git_repo(tmp_path / "work" / "demo")
+    meta = folder / ".chassis"
+    (meta / "memory").mkdir(parents=True)
+    (meta / "memory" / "project.md").write_text("Hand-made vision.\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(meta), "init", "-q"], check=True)
+    subprocess.run(["git", "-C", str(meta), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(meta), "commit", "-qm", "hand-made"], check=True)
+
+    response = client.post("/api/projects", json={"trusted": True, "path": str(folder)})
+
+    assert response.status_code == 201
+    ident = discovery.project_id(folder)
+    assert ident is not None
+    branch = backup.project_branch(ident)
+    subprocess.run(
+        ["git", "-C", str(meta), "push", "-q", str(remote), f"HEAD:refs/heads/{branch}"],
+        check=True,
+    )
+    rows = backup.list_backups(str(remote))
+    assert next(row for row in rows if row["branch"] == branch)["name"] == "demo"
+
+    other = git_repo(tmp_path / "work" / "other")
+    init_project(other, new_repo=True)
+    assert backup.import_branch(str(remote), branch, other / ".chassis", False) == ident
+    assert (other / ".chassis" / "memory" / "project.md").read_text(
+        encoding="utf-8"
+    ) == "Hand-made vision.\n"
+
+
 def test_relocate_refuses_a_folder_that_is_another_project(
     stack,
     client: TestClient,
