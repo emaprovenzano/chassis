@@ -360,6 +360,9 @@ export default function AddProjectModal({ onAdded, onClose }: Props) {
                 </Field>
               </>
             )}
+            {plan.has_memory && !memory && (
+              <Hint>{t("addProjectModal.memoryKept")}</Hint>
+            )}
             <PlanTree
               nodes={buildTree(
                 memory

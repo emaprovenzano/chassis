@@ -541,6 +541,43 @@ describe("AddProjectModal", () => {
     ).toBeTruthy();
   });
 
+  it("says in the confirmation that a hand-made memory stays when there is no backup menu", async () => {
+    vi.mocked(planInit).mockResolvedValue({
+      root: "/work/hand",
+      meta: "/work/hand/.chassis",
+      repair: false,
+      has_memory: true,
+      broad: false,
+      warnings: [],
+      steps: [{ action: "create", path: ".chassis/chassis.toml", note: "" }],
+      changes: 1,
+      has_material: true,
+      needs_conventions: false,
+    });
+    render(<AddProjectModal onAdded={vi.fn()} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Project folder"), {
+      target: { value: "/work/hand" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check git" }));
+    await screen.findByText(
+      "Git repo found, with its memory in .chassis/: /work/hand"
+    );
+    expect(screen.queryByRole("button", { name: "Import memory" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Next/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Trust" }));
+    await screen.findByRole("heading", { name: "Confirm" });
+
+    const hint = screen.getByText(
+      "This folder already has a memory: it stays as it is."
+    );
+    const tree = document.querySelector(".add-tree");
+    expect(tree).toBeTruthy();
+    expect(
+      hint.compareDocumentPosition(tree as Node) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
   it("follows its content instead of a fixed wizard height", async () => {
     // The shell reports the height of the step it shows, once its height is released.
     const height = vi
