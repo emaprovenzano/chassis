@@ -41,8 +41,14 @@ export default function ProjectStep({
   onAdded: (added: AddedProject) => void;
 }) {
   const { t } = useTranslation("onboarding");
+  // Every new project is asked; the onboarding has no separate step, so the choice is here.
+  const [trusted, setTrusted] = useState<boolean | null>(null);
   const folder = useProjectFolder({
-    onPlan: (planned) => setCopyName(folderName(planned.root)),
+    onPlan: (planned) => {
+      setCopyName(folderName(planned.root));
+      setTrusted(null);
+    },
+    onReset: () => setTrusted(null),
   });
   const { plan, path, newRepo } = folder;
   const [adding, setAdding] = useState(false);
@@ -52,8 +58,6 @@ export default function ProjectStep({
   const [copyName, setCopyName] = useState("");
   // The root whose memory the person said yes to replacing (never another folder's).
   const [replaceRoot, setReplaceRoot] = useState<string | null>(null);
-  // Every new project is asked; the onboarding has no separate step, so the choice is here.
-  const [trusted, setTrusted] = useState<boolean | null>(null);
   const blocked = plan ? blockedBy(plan) : null;
   // The folder's memory has content: the chosen one replaces it only with an explicit yes for
   // this folder.
@@ -201,7 +205,11 @@ export default function ProjectStep({
         </Banner>
       )}
       {plan && !plan.already_registered && (
-        <TrustStep items={plan.trust_items ?? []} onChoose={setTrusted} />
+        <TrustStep
+          items={plan.trust_items ?? []}
+          onChoose={setTrusted}
+          value={trusted}
+        />
       )}
       <p className="onb-note">{t("project.defaultsNote")}</p>
       {plan?.repair && (

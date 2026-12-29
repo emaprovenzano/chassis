@@ -88,7 +88,9 @@ test("from zero: the memory is created, the steps go on, and the first project o
   const folder = newFolder("first-project");
   await wizard.getByLabel("Project folder").fill(folder);
   await wizard.getByRole("button", { name: "Check git" }).click();
-  await expect(wizard.getByRole("status")).toContainText("Git repo found");
+  await expect(
+    wizard.getByRole("status").filter({ hasText: "Git repo found" })
+  ).toContainText("Git repo found");
   await wizard.getByRole("button", { name: "Trust" }).click();
   await wizard.getByRole("button", { name: "Add project" }).click();
 

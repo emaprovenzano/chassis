@@ -95,7 +95,9 @@
       "workers": "In un progetto fidato i worker lavorano da soli: modificano file ed eseguono comandi senza chiedere, con i tuoi stessi permessi. Fidati solo di cartelle di cui conosci l'origine.",
       "empty": "In questa cartella non ci sono impostazioni né istruzioni per gli agenti.",
       "trust": "Fidati",
-      "restricted": "Lascia limitato"
+      "restricted": "Lascia limitato",
+      "chosenTrusted": "Il progetto sarà fidato.",
+      "chosenRestricted": "Il progetto resterà limitato; potrai fidarti più tardi."
     }
   },
   "projectSwitcher": {

@@ -95,7 +95,9 @@
       "workers": "In a trusted project workers act on their own: they edit files and run commands without asking, with your own permissions. Trust only folders whose origin you know.",
       "empty": "No settings or instructions for agents were found in this folder.",
       "trust": "Trust",
-      "restricted": "Keep restricted"
+      "restricted": "Keep restricted",
+      "chosenTrusted": "This project will be trusted.",
+      "chosenRestricted": "This project will stay restricted; you can trust it later."
     }
   },
   "projectSwitcher": {

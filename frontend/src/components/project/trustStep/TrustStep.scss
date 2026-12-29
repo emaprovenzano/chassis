@@ -3,3 +3,8 @@
   gap: var(--sp-3);
   margin-top: var(--sp-4);
 }
+
+.trust-step .trust-step__status {
+  min-height: calc(var(--fs-sm) * var(--lh-base));
+  margin: var(--sp-3) 0 0;
+}
