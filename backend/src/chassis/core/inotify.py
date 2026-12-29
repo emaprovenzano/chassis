@@ -60,10 +60,14 @@ def row() -> tuple[str, str, str] | None:
         return None
     free = limit_value - used()
     if free >= LOW_FREE:
-        return ("ok", "inotify", f"{free} of {limit_value} instances free")
+        return (
+            "ok",
+            "system",
+            f"enough file watchers for the agents ({free} of {limit_value} free)",
+        )
     return (
         "warn",
-        "inotify",
+        "system",
         f"only {free} of {limit_value} instances free: agents can hang at start. "
         f"Raise the limit: {FIX}",
     )

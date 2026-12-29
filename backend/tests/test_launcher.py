@@ -594,7 +594,7 @@ def test_stop_shows_the_steps_until_the_server_is_gone(capsys: pytest.CaptureFix
 def test_start_prints_the_inotify_warning_when_instances_are_few(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    row = ("warn", "inotify", "only 3 of 128 instances free: agents can hang at start")
+    row = ("warn", "system", "only 3 of 128 instances free: agents can hang at start")
     monkeypatch.setattr(launcher, "running_port", lambda _state: None)
     monkeypatch.setattr(launcher, "ensure_server", lambda *_a, **_k: 8765)
     monkeypatch.setattr(launcher, "open_ui", lambda *args, **kwargs: "http://x/")
@@ -608,7 +608,7 @@ def test_start_prints_the_inotify_warning_when_instances_are_few(
 def test_start_says_nothing_when_enough_inotify_instances_are_free(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    row = ("ok", "inotify", "125 of 128 instances free")
+    row = ("ok", "system", "enough file watchers for the agents (125 of 128 free)")
     monkeypatch.setattr(launcher, "running_port", lambda _state: None)
     monkeypatch.setattr(launcher, "ensure_server", lambda *_a, **_k: 8765)
     monkeypatch.setattr(launcher, "open_ui", lambda *args, **kwargs: "http://x/")
@@ -616,7 +616,7 @@ def test_start_says_nothing_when_enough_inotify_instances_are_free(
 
     assert launcher.launch(None, None, cwd=tmp_path, no_browser=True) == 0
     out = capsys.readouterr().out
-    assert "inotify" not in out and "instances free" not in out
+    assert "file watchers" not in out and "instances free" not in out
 
 
 def test_start_detached_runs_chassis_without_the_current_folder_on_sys_path(

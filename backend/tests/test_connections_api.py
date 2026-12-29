@@ -338,7 +338,7 @@ def test_doctor_lines_say_each_login_and_how_to_fix_it() -> None:
     assert login_row(harness, Login("ok", "2026-12-23T10:00:00Z"))[2].endswith(
         "valid until 2026-12-23"
     )
-    assert "no expiry known" in login_row(harness, Login("ok"))[2]
+    assert login_row(harness, Login("ok"))[2].endswith("credentials found")
     assert login_row(harness, Login())[0] == "warn"
 
 

@@ -120,9 +120,7 @@ def _doctor(_args: argparse.Namespace) -> int:
         checked(("ok", "app", "not installed: chassis opens in your browser"))
     else:
         row = appcheck.preflight()
-        checked(
-            row or ("ok", "app", "the system libraries and the folder picker of the app are there")
-        )
+        checked(row or ("ok", "app", "ready to open in its own window"))
         code = EXIT_OK if row is None else EXIT_ERROR
     progress.step("checking git…")
     checked(_git_identity_row())
