@@ -504,6 +504,43 @@ describe("AddProjectModal", () => {
     );
   });
 
+  it("says a repo with a hand-made memory keeps it, both at its root and from a subfolder", async () => {
+    const handPlan = {
+      root: "/work/hand",
+      meta: "/work/hand/.chassis",
+      repair: false,
+      has_memory: true,
+      broad: false,
+      warnings: [],
+      steps: [],
+      changes: 1,
+      has_material: true,
+      needs_conventions: false,
+    };
+    vi.mocked(planInit).mockResolvedValueOnce(handPlan as never);
+    render(<AddProjectModal onAdded={vi.fn()} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Project folder"), {
+      target: { value: "/work/hand" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check git" }));
+    expect(
+      await screen.findByText(
+        "Git repo found, with its memory in .chassis/: /work/hand"
+      )
+    ).toBeTruthy();
+
+    vi.mocked(planInit).mockResolvedValueOnce(handPlan as never);
+    fireEvent.change(screen.getByLabelText("Project folder"), {
+      target: { value: "/work/hand/src" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Check git" }));
+    expect(
+      await screen.findByText(
+        "hand/src is inside the git repo hand: the project will be hand, with its memory in .chassis/: /work/hand"
+      )
+    ).toBeTruthy();
+  });
+
   it("follows its content instead of a fixed wizard height", async () => {
     // The shell reports the height of the step it shows, once its height is released.
     const height = vi
