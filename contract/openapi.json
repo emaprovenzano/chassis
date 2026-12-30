@@ -2611,6 +2611,93 @@
         "title": "PushRequest",
         "type": "object"
       },
+      "Question": {
+        "description": "The question waiting for the user's answer in a session.",
+        "properties": {
+          "asked_at": {
+            "format": "date-time",
+            "title": "Asked At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionItem"
+            },
+            "title": "Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "asked_at",
+          "questions"
+        ],
+        "title": "Question",
+        "type": "object"
+      },
+      "QuestionItem": {
+        "description": "One question the agent asked the user.",
+        "properties": {
+          "header": {
+            "title": "Header",
+            "type": "string"
+          },
+          "multiple": {
+            "default": false,
+            "title": "Multiple",
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "header",
+          "options",
+          "multiple"
+        ],
+        "title": "QuestionItem",
+        "type": "object"
+      },
+      "QuestionOption": {
+        "description": "One option of a question the agent asked the user.",
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "description"
+        ],
+        "title": "QuestionOption",
+        "type": "object"
+      },
       "RelocateRequest": {
         "properties": {
           "path": {
@@ -3049,6 +3136,16 @@
             ],
             "title": "Pinned"
           },
+          "question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Question"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "repo": {
             "anyOf": [
               {
@@ -3280,6 +3377,7 @@
           "pinned",
           "archived",
           "available_commands",
+          "question",
           "effective_status",
           "elapsed_s",
           "now",

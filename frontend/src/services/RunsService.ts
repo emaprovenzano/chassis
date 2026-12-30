@@ -39,9 +39,13 @@ export function displayStatus(run: RunSummary): DisplayStatus {
   return run.effective_status;
 }
 
-/** The run waits for the user: an approval, or an external session whose turn ended. */
+/** The run waits for the user: an approval, a question, or an external session whose turn ended. */
 export function needsYou(run: RunSummary): boolean {
-  return displayStatus(run) === "waiting" || run.awaiting_reply === true;
+  const status = displayStatus(run);
+  if (status === "waiting" || run.awaiting_reply === true) {
+    return true;
+  }
+  return run.question != null && status !== "running";
 }
 
 /** Running and open (idle) runs stay in the Active section. */

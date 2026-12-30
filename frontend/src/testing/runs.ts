@@ -44,6 +44,7 @@ export function makeRun(overrides: Partial<RunSummary> = {}): RunSummary {
     permission_mode: null,
     pid: null,
     pinned: null,
+    question: null,
     repo: null,
     resume_command: null,
     resumed_as: null,

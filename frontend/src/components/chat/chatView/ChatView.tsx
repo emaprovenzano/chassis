@@ -48,6 +48,7 @@ import Skeleton from "@/components/ui/skeleton/Skeleton";
 import Button from "@/components/ui/button/Button";
 import ChatNode from "./ChatNode";
 import DraftDock from "@/components/chat/draftDock/DraftDock";
+import QuestionDock from "@/components/chat/questionDock/QuestionDock";
 import TurnWork from "@/components/chat/turnWork/TurnWork";
 import SessionMenu from "./SessionMenu";
 import RenameInput from "@/components/sessions/renameInput/RenameInput";
@@ -577,6 +578,15 @@ export default function ChatView({
                 onConfirmDraft={channelActions.confirmDraft}
                 onCancelDraft={channelActions.cancelDraft}
                 runs={runs}
+              />
+            )}
+            {!startingHere && summary.question && (
+              <QuestionDock
+                key={summary.question.id}
+                sessionId={summary.run_id}
+                question={summary.question}
+                busy={status === "running" || status === "waiting"}
+                hasDrafts={draftsWaiting.length > 0}
               />
             )}
             {!startingHere && firstPending && (

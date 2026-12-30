@@ -152,6 +152,7 @@ class SessionRestorer:
             done_pending_check=bool(summary.done_pending_check),
             title_by_user=bool(summary.title_by_user),
             available_commands=summary.available_commands,
+            question=summary.question,
             trusted=self._trusted,
             own_roots=self._launcher.session_roots(summary.run_id),
             attachments=self._attachments,

@@ -76,6 +76,9 @@ function callKind(call: ToolCallState): ToolKind {
 function toolLabel(call: ToolCallState): string {
   const keys = chassisToolKeys(toolCallName(call));
   if (keys) {
+    if (keys.verb === "runs:chassisTool.ask") {
+      return i18n.t(keys.verb);
+    }
     return `${i18n.t(keys.group)} · ${i18n.t(keys.verb)}`;
   }
   return readableToolName(viewLabel(call.view, call.name));

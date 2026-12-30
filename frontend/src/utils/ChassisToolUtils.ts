@@ -61,6 +61,10 @@ const CHASSIS_TOOL_KEYS: Record<string, { group: string; verb: string }> = {
     group: "runs:chassisTool.channel",
     verb: "runs:chassisTool.close",
   },
+  ask_user: {
+    group: "runs:chassisTool.question",
+    verb: "runs:chassisTool.ask",
+  },
   checkpoint: {
     group: "runs:chassisTool.checkpoint",
     verb: "runs:chassisTool.runChecks",

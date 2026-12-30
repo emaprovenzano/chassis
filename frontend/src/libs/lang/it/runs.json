@@ -25,6 +25,7 @@
     "spec": "Spec",
     "session": "Sessione",
     "channel": "Canale",
+    "question": "Domanda",
     "checkpoint": "Checkpoint",
     "worker": "Worker",
     "todoList": "elenca",
@@ -38,6 +39,7 @@
     "listLeads": "elenca i lead degli altri progetti",
     "send": "invia un messaggio",
     "close": "chiude",
+    "ask": "Ha fatto una domanda",
     "runChecks": "esegue i controlli",
     "report": "consegna il report",
     "closeWorker": "chiude un worker"

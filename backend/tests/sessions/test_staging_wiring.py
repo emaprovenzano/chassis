@@ -57,6 +57,7 @@ def test_each_kind_is_served_its_own_tool_list(client: TestClient) -> None:
         CHECKPOINT_TOOLS,
         CLOSE_TOOLS,
         MEM_TOOLS,
+        QUESTION_TOOLS,
         REPORT_TOOLS,
         TITLE_TOOLS,
         WORKER_TOOLS,
@@ -71,10 +72,18 @@ def test_each_kind_is_served_its_own_tool_list(client: TestClient) -> None:
         return {tool.name for tool in asyncio.run(server.list_tools())}
 
     assert names(reasoning) == (
-        set(MEM_TOOLS) | set(CHANNEL_TOOLS) | set(CLOSE_TOOLS) | set(TITLE_TOOLS)
+        set(MEM_TOOLS)
+        | set(CHANNEL_TOOLS)
+        | set(QUESTION_TOOLS)
+        | set(CLOSE_TOOLS)
+        | set(TITLE_TOOLS)
     )
     assert names(worker) == (
-        set(WORKER_TOOLS) | set(CHANNEL_TOOLS) | set(CHECKPOINT_TOOLS) | set(REPORT_TOOLS)
+        set(WORKER_TOOLS)
+        | set(CHANNEL_TOOLS)
+        | set(QUESTION_TOOLS)
+        | set(CHECKPOINT_TOOLS)
+        | set(REPORT_TOOLS)
     )
 
 

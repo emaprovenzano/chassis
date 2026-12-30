@@ -37,6 +37,7 @@ from .tools.registry import (
     HTTP_SERVER_NAME,
     MEM_TOOLS,
     PROJECT_TOOLS,
+    QUESTION_TOOLS,
     REASONING,
     REPORT_TOOLS,
     TITLE_TOOLS,
@@ -187,7 +188,11 @@ class McpHttpApp:
     def _server(self, kind: str) -> MCPServer:
         if kind not in self._servers:
             reasoning_tools = (
-                set(MEM_TOOLS) | set(CHANNEL_TOOLS) | set(CLOSE_TOOLS) | set(TITLE_TOOLS)
+                set(MEM_TOOLS)
+                | set(CHANNEL_TOOLS)
+                | set(QUESTION_TOOLS)
+                | set(CLOSE_TOOLS)
+                | set(TITLE_TOOLS)
             )
             if self._project_channels:
                 reasoning_tools |= set(PROJECT_TOOLS)
@@ -196,6 +201,7 @@ class McpHttpApp:
                 if kind == REASONING
                 else set(WORKER_TOOLS)
                 | set(CHANNEL_TOOLS)
+                | set(QUESTION_TOOLS)
                 | set(CHECKPOINT_TOOLS)
                 | set(REPORT_TOOLS)
             )

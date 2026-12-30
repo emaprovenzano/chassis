@@ -32,6 +32,36 @@ class WorktreeRef(BaseModel):
     branch: str
 
 
+class QuestionOption(BaseModel):
+    """One option of a question the agent asked the user."""
+
+    model_config = ConfigDict(extra="ignore", json_schema_serialization_defaults_required=True)
+
+    label: str
+    description: str | None = None
+
+
+class QuestionItem(BaseModel):
+    """One question the agent asked the user."""
+
+    model_config = ConfigDict(extra="ignore", json_schema_serialization_defaults_required=True)
+
+    question: str
+    header: str
+    options: list[QuestionOption]
+    multiple: bool = False
+
+
+class Question(BaseModel):
+    """The question waiting for the user's answer in a session."""
+
+    model_config = ConfigDict(extra="ignore", json_schema_serialization_defaults_required=True)
+
+    id: str
+    asked_at: datetime
+    questions: list[QuestionItem]
+
+
 class RunMeta(BaseModel):
     """Contents of ``<run_id>.meta.json``; unknown keys are ignored."""
 
@@ -92,6 +122,8 @@ class RunMeta(BaseModel):
     archived: bool | None = None
     #: The agent's own slash commands, as it last advertised them.
     available_commands: list[AgentCommand] | None = None
+    #: The question waiting for the user's answer, if any.
+    question: Question | None = None
 
     @field_validator("session_kind", mode="before")
     @classmethod

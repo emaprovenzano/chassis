@@ -80,6 +80,15 @@
   "draftDock": {
     "waiting": "{{n}} in attesa"
   },
+  "questionDock": {
+    "title_one": "L’agente ha una domanda",
+    "title_other": "L’agente ha {{count}} domande",
+    "other": "Altro",
+    "otherPlaceholder": "Rispondi a parole tue",
+    "send": "Invia risposta",
+    "close": "Chiudi",
+    "reopen": "Domanda in attesa"
+  },
   "chatView": {
     "nothingToExportYet": "Ancora nulla da esportare",
     "load20EarlierMessages": "Carica 20 messaggi precedenti",

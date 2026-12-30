@@ -63,6 +63,7 @@ const ROWS: [string, string, string][] = [
   ],
   ["send_message", "runs:chassisTool.channel", "runs:chassisTool.send"],
   ["close_channel", "runs:chassisTool.channel", "runs:chassisTool.close"],
+  ["ask_user", "runs:chassisTool.question", "runs:chassisTool.ask"],
   ["checkpoint", "runs:chassisTool.checkpoint", "runs:chassisTool.runChecks"],
   ["report_done", "runs:chassisTool.worker", "runs:chassisTool.report"],
   ["close_worker", "runs:chassisTool.worker", "runs:chassisTool.closeWorker"],
