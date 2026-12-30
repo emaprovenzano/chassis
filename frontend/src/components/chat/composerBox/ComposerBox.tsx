@@ -19,6 +19,7 @@ import AttachButton from "@/components/chat/attachButton/AttachButton";
 import AttachmentCard from "@/components/chat/attachmentCard/AttachmentCard";
 import FileMentions from "@/components/chat/fileMentions/FileMentions";
 import { mentionedFiles } from "@/utils/MentionSearchUtils";
+import { hasFileDrag } from "@/utils/DragDropUtils";
 import { showWarnToast } from "@/utils/feedback/ToastUtils";
 
 interface ComposerBoxProps {
@@ -37,18 +38,6 @@ interface ComposerBoxProps {
   /** When given, the send button is replaced by Stop (a turn is running). */
   stop?: { stopping: boolean; onStop: () => void };
   barClassName?: string;
-}
-
-function hasFiles(dataTransfer: DataTransfer | null): boolean {
-  if (!dataTransfer) {
-    return false;
-  }
-  const types = dataTransfer.types ? Array.from(dataTransfer.types) : [];
-  return (
-    types.includes("Files") ||
-    (dataTransfer.files?.length ?? 0) > 0 ||
-    (dataTransfer.items?.length ?? 0) > 0
-  );
 }
 
 async function filesFromDrop(
@@ -139,23 +128,6 @@ export default function ComposerBox({
       box.style.height = `${box.scrollHeight}px`;
     }
   }, [draft, textareaRef]);
-  // A file dropped anywhere else on the page does nothing: without this the window leaves
-  // chassis and opens the file.
-  useEffect(() => {
-    function block(event: globalThis.DragEvent) {
-      if (!hasFiles(event.dataTransfer)) {
-        return;
-      }
-      event.preventDefault();
-    }
-    window.addEventListener("dragover", block);
-    window.addEventListener("drop", block);
-    return () => {
-      window.removeEventListener("dragover", block);
-      window.removeEventListener("drop", block);
-    };
-  }, []);
-
   function pickFiles(event: ChangeEvent<HTMLInputElement>) {
     const picked = event.target.files;
     if (picked && picked.length > 0) {
@@ -179,7 +151,7 @@ export default function ComposerBox({
   }
 
   function dragOver(event: DragEvent<HTMLDivElement>) {
-    if (!hasFiles(event.dataTransfer)) {
+    if (!hasFileDrag(event.dataTransfer)) {
       return;
     }
     event.preventDefault();
@@ -196,7 +168,7 @@ export default function ComposerBox({
   }
 
   function dropFiles(event: DragEvent<HTMLDivElement>) {
-    if (!hasFiles(event.dataTransfer)) {
+    if (!hasFileDrag(event.dataTransfer)) {
       return;
     }
     event.preventDefault();

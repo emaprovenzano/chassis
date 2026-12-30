@@ -2,6 +2,7 @@
 import { createRef } from "react";
 import {
   cleanup,
+  createEvent,
   fireEvent,
   render,
   screen,
@@ -180,16 +181,25 @@ describe("ComposerBox attachments", () => {
     expect(box.classList.contains("is-dropping")).toBe(false);
   });
 
-  it("does nothing with a file dropped outside the box, and keeps the window here", () => {
+  it("lets dragged text drop into the box: no preventDefault and no drop notice", () => {
     const attachments = renderBox(controller());
-    const event = new Event("drop", { bubbles: true, cancelable: true });
-    Object.defineProperty(event, "dataTransfer", {
-      value: dataTransfer([new File(["a"], "a.txt")]),
-    });
+    const box = document.querySelector(".comp-in") as HTMLElement;
+    const transfer = {
+      types: ["text/plain"],
+      files: [],
+      items: [{ kind: "string", type: "text/plain" }],
+    } as unknown as DataTransfer;
 
-    document.body.dispatchEvent(event);
+    const over = createEvent.dragOver(box, { dataTransfer: transfer });
+    fireEvent(box, over);
 
-    expect(event.defaultPrevented).toBe(true);
+    expect(over.defaultPrevented).toBe(false);
+    expect(screen.queryByText("Drop files here")).toBeNull();
+    expect(box.classList.contains("is-dropping")).toBe(false);
+
+    const drop = createEvent.drop(box, { dataTransfer: transfer });
+    fireEvent(box, drop);
+    expect(drop.defaultPrevented).toBe(false);
     expect(attachments.add).not.toHaveBeenCalled();
   });
 
