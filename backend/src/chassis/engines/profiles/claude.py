@@ -64,6 +64,7 @@ NO_TOOLS = (
     "Task",
     "mcp__chassis",
     "mcp__chassis-mem",
+    "EnterPlanMode",
 )
 
 
@@ -283,7 +284,7 @@ def permission_rules(config: EngineConfig) -> dict[str, list[str]]:
     if config.no_tools:
         return {"deny": list(NO_TOOLS)}
     paths = [*config.protected_paths, *denied_roots(config)]
-    deny: list[str] = []
+    deny: list[str] = ["EnterPlanMode"]
     for path in paths:
         rule = f"Edit({claude_absolute(PurePath(os.path.realpath(path)))}/**)"
         if rule not in deny:
@@ -409,8 +410,8 @@ class ClaudeProfile(HarnessProfile):
         return bool(config.system_prompt_append) and capabilities.system_prompt
 
     def mode_id(self, mode: str, modes: tuple[str, ...]) -> str | None:
-        """Claude Code advertises its modes under the chassis names, except ``plan``."""
-        return mode if mode in modes and mode != "plan" else None
+        """Claude Code advertises its modes under the chassis names."""
+        return mode if mode in modes else None
 
     def rate_limits(self, update: dict[str, Any]) -> list[dict[str, Any]]:
         meta = update.get("_meta")

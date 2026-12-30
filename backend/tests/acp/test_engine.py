@@ -21,6 +21,14 @@ SECRET = "fake-secret-value-0123456789"
 HARNESSES = HarnessTable(
     [
         Harness(id="fake", label="Fake agent"),
+        Harness(
+            id="claude",
+            label="Claude Code",
+            command=sys.executable,
+            args=(str(FAKE_AGENT),),
+            profile="claude",
+        ),
+        Harness(id="antigravity", label="Antigravity", profile="antigravity"),
         Harness(id="opencode", label="OpenCode", profile="opencode"),
     ]
 )
@@ -138,8 +146,10 @@ def test_settings_are_applied_in_order_mode_model_then_extras(tmp_path: Path) ->
             make_config(
                 tmp_path,
                 log=log,
+                harness="antigravity",
+                env={"FAKE_ACP_MODES": "default,accept-edits", "FAKE_ACP_CURRENT_MODE": "default"},
                 model="fake-model-2",
-                permission_mode="plan",
+                permission_mode="acceptEdits",
                 config_options={"thought_level": "high"},
             )
         )
@@ -156,7 +166,7 @@ def test_settings_are_applied_in_order_mode_model_then_extras(tmp_path: Path) ->
         "session/set_config_option",
         "session/set_config_option",
     ]
-    assert params_for(log, "session/set_mode")[0]["modeId"] == "plan"
+    assert params_for(log, "session/set_mode")[0]["modeId"] == "accept-edits"
     config_calls = params_for(log, "session/set_config_option")
     assert config_calls[0]["configId"] == "model"
     assert config_calls[0]["value"] == "fake-model-2"
@@ -167,44 +177,22 @@ def test_settings_are_applied_in_order_mode_model_then_extras(tmp_path: Path) ->
 def test_the_mode_can_come_from_a_config_option(tmp_path: Path) -> None:
     log = tmp_path / "fake.log"
 
-    async def scenario(mode: str) -> None:
+    async def scenario(mode: str):
         session = await acp_engine().start(
             make_config(
                 tmp_path,
                 log=log,
-                env={"FAKE_ACP_MODE_OPTION": "1"},
+                env={"FAKE_ACP_MODE_OPTION": "1", "FAKE_ACP_CURRENT_MODE": "plan"},
                 permission_mode=mode,
             )
         )
         await session.close()
 
-    run(scenario("plan"))
+    run(scenario("default"))
     calls = params_for(log, "session/set_config_option")
     assert calls[0]["configId"] == "mode"
-    assert calls[0]["value"] == "plan"
+    assert calls[0]["value"] == "build"
     assert "session/set_mode" not in methods(log)
-
-    log.unlink()
-    run(scenario("default"))
-    assert params_for(log, "session/set_config_option") == []
-
-
-def test_changing_the_mode_after_start_uses_the_config_option(tmp_path: Path) -> None:
-    log = tmp_path / "fake.log"
-
-    async def scenario() -> None:
-        session = await acp_engine().start(
-            make_config(tmp_path, log=log, env={"FAKE_ACP_MODE_OPTION": "1"})
-        )
-        try:
-            await session.set_permission_mode("plan")
-        finally:
-            await session.close()
-
-    run(scenario())
-    calls = params_for(log, "session/set_config_option")
-    assert calls[-1]["configId"] == "mode"
-    assert calls[-1]["value"] == "plan"
 
 
 def test_initialize_advertises_no_fs_no_terminal_and_notices(tmp_path: Path) -> None:
@@ -222,24 +210,6 @@ def test_initialize_advertises_no_fs_no_terminal_and_notices(tmp_path: Path) -> 
     assert capabilities["terminal"] is False
     assert capabilities["session"]["notices"] == {}
     assert capabilities["elicitation"] is None
-
-
-def test_a_missing_plan_mode_fails_before_any_prompt(tmp_path: Path) -> None:
-    log = tmp_path / "fake.log"
-
-    async def scenario():
-        await acp_engine().start(
-            make_config(
-                tmp_path,
-                log=log,
-                permission_mode="plan",
-                env={"FAKE_ACP_NO_PLAN": "1"},
-            )
-        )
-
-    with pytest.raises(AcpStartError, match="no plan mode"):
-        run(scenario())
-    assert "session/prompt" not in methods(log)
 
 
 def test_a_model_the_agent_does_not_offer_fails(tmp_path: Path) -> None:

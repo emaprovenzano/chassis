@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-PERMISSION_MODES = ("default", "acceptEdits", "auto", "plan")
+PERMISSION_MODES = ("default", "acceptEdits", "auto")
 #: How long a server stop waits for the engines to close (``chassis stop`` waits 8 s in all).
 SHUTDOWN_TIMEOUT_S = 4.0
 #: A live worker session with nothing to do for this long stops its engine and stays restorable.

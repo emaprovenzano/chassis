@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import UTC, datetime
 
@@ -143,6 +144,28 @@ def test_a_session_restored_mid_turn_says_it_was_interrupted(
         reopened = third.post(f"/api/sessions/{midturn}/reopen")
         assert reopened.status_code == 200
         assert third.get(f"/api/runs/{midturn}").json()["interrupted"] is None
+
+
+def test_a_stored_plan_is_restored_as_default(
+    settings: Settings, catalog: ConnectionCatalog
+) -> None:
+    session_id = "S-restore-plan"
+    write_restorable(
+        settings,
+        session_id,
+        permission_mode="plan",
+        status="idle",
+        engine_session_id="sdk-1",
+    )
+    manager, restart_client = restart(settings, catalog, FakeEngine())
+
+    session = manager.get(session_id)
+
+    assert session.permission_mode == "default"
+    assert asyncio.run(session.summary()).permission_mode == "default"
+    assert meta(settings, session_id)["permission_mode"] == "default"
+    with restart_client as second:
+        assert second.get(f"/api/runs/{session_id}").json()["permission_mode"] == "default"
 
 
 def test_restore_without_engine_session_id_becomes_error(

@@ -2362,7 +2362,7 @@ export interface components {
              *       "default"
              *     ]
              */
-            permission_modes: ("default" | "acceptEdits" | "auto" | "plan")[];
+            permission_modes: ("default" | "acceptEdits" | "auto")[];
             /**
              * Resume
              * @default false
@@ -2560,7 +2560,7 @@ export interface components {
             /** Model */
             model?: string | null;
             /** Permission Mode */
-            permission_mode?: ("default" | "acceptEdits" | "auto" | "plan") | null;
+            permission_mode?: ("default" | "acceptEdits" | "auto") | null;
             /** Title */
             title?: string | null;
         };
@@ -2975,7 +2975,7 @@ export interface components {
              * Mode
              * @enum {string}
              */
-            mode: "default" | "acceptEdits" | "auto" | "plan";
+            mode: "default" | "acceptEdits" | "auto";
         };
         /** PermissionModeRequest */
         PermissionModeRequest: {
@@ -2983,7 +2983,7 @@ export interface components {
              * Mode
              * @enum {string}
              */
-            mode: "default" | "acceptEdits" | "auto" | "plan";
+            mode: "default" | "acceptEdits" | "auto";
         };
         /** PinRequest */
         PinRequest: {

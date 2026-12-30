@@ -14,17 +14,24 @@ from chassis.engines.profiles import pick_profile
 
 def test_capabilities_carry_the_permission_modes_the_agent_really_has() -> None:
     """The UI offers only the modes the agent's own ids map to."""
-    assert capabilities_of(
-        HarnessFacts(modes=("build", "plan")), pick_profile("opencode")
-    ).permission_modes == ["default", "auto", "plan"]
-    assert capabilities_of(
-        HarnessFacts(modes=("read-only", "workspace-write", "agent", "agent-full-access")),
-        pick_profile(None),
-    ).permission_modes == ["default", "auto"]
+    expected = ["default", "auto"]
+    assert (
+        capabilities_of(
+            HarnessFacts(modes=("build", "plan")), pick_profile("opencode")
+        ).permission_modes
+        == expected
+    )
+    assert (
+        capabilities_of(
+            HarnessFacts(modes=("read-only", "workspace-write", "agent", "agent-full-access")),
+            pick_profile(None),
+        ).permission_modes
+        == expected
+    )
     assert capabilities_of(
         HarnessFacts(modes=("default", "acceptEdits", "plan")),
         pick_profile("claude"),
-    ).permission_modes == ["default", "acceptEdits", "auto", "plan"]
+    ).permission_modes == ["default", "acceptEdits", "auto"]
 
 
 def test_builtin_profiles_are_available_without_secrets(tmp_path: Path) -> None:

@@ -8,7 +8,7 @@ from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 from ..runs.schemas import ChassisEvent
 
-PermissionModeName = Literal["default", "acceptEdits", "auto", "plan"]
+PermissionModeName = Literal["default", "acceptEdits", "auto"]
 ApprovalDecisionName = Literal["allow", "deny", "allow_always"]
 
 

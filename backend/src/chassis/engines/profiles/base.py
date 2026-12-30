@@ -122,17 +122,13 @@ class HarnessProfile:
         """The chassis permission modes this agent really has, in ``PERMISSION_MODES`` order.
 
         ``default`` and ``auto`` are always there (chassis answers the requests itself);
-        ``acceptEdits`` only where the profile maps it to a real mode; ``plan`` when the agent
-        advertises a mode whose id contains "plan".
+        ``acceptEdits`` only where the profile maps it to a real mode.
         """
         available: list[str] = []
         for mode in PERMISSION_MODES:
-            if mode in ("default", "auto"):
-                available.append(mode)
-            elif mode == "acceptEdits":
-                if self.mode_id(mode, modes) is not None:
-                    available.append(mode)
-            elif any("plan" in item.casefold() for item in modes):
+            if mode in ("default", "auto") or (
+                mode == "acceptEdits" and self.mode_id(mode, modes) is not None
+            ):
                 available.append(mode)
         return tuple(available)
 
