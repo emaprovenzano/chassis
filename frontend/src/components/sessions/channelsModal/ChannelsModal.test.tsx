@@ -467,17 +467,58 @@ describe("ChannelsModal", () => {
     expect(screen.getByText("from the second")).toBeTruthy();
   });
 
-  it("shows the empty state when there are no channels", async () => {
+  it("shows one header, no navigation and no Back when there are no channels", async () => {
     setup({});
     expect(
       screen.getByText("No conversations between sessions yet.")
     ).toBeTruthy();
     expect(screen.queryByText("This project")).toBeNull();
     expect(screen.queryByText("Other projects")).toBeNull();
-    expect(
-      document.querySelector(".channels-nav .modal-header__title")?.textContent
-    ).toBe("Channels");
+    const shell = screen.getByRole("dialog", { name: "Channels" });
+    expect(shell.classList.contains("channels-modal--empty")).toBe(true);
+    expect(shell.getAttribute("data-view")).toBe("detail");
+    const headers = shell.querySelectorAll(".modal-header");
+    expect(headers).toHaveLength(1);
+    expect(headers[0].querySelector(".modal-header__title")?.textContent).toBe(
+      "Channels"
+    );
+    expect(within(shell).queryByRole("navigation")).toBeNull();
+    expect(within(shell).queryByRole("button", { name: "Back" })).toBeNull();
+    expect(headers[0].querySelector(".modal-header__close")).toBeTruthy();
     expect(listChannelMessages).not.toHaveBeenCalled();
+  });
+
+  it("shows the navigation and two columns when there is a channel", async () => {
+    setup({ channels: [channel("ch-1")] });
+    const shell = screen.getByRole("dialog", { name: "Channels" });
+    expect(shell.classList.contains("channels-modal--empty")).toBe(false);
+    expect(shell.getAttribute("data-view")).toBe("list");
+    expect(within(shell).getByRole("navigation")).toBeTruthy();
+    expect(shell.querySelectorAll(".modal-header")).toHaveLength(2);
+    expect(within(shell).getByRole("button", { name: "Back" })).toBeTruthy();
+  });
+
+  it("goes from one column to two when a channel arrives while the window is open", async () => {
+    const { rerender, onRefreshChannels } = setup({});
+    expect(
+      within(screen.getByRole("dialog", { name: "Channels" })).queryByRole(
+        "navigation"
+      )
+    ).toBeNull();
+    rerender(
+      <ChannelsModal
+        channels={[channel("ch-1")]}
+        projectChannels={[]}
+        runs={RUNS}
+        onRefreshChannels={onRefreshChannels}
+        onOpenRun={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+    const shell = screen.getByRole("dialog", { name: "Channels" });
+    expect(shell.classList.contains("channels-modal--empty")).toBe(false);
+    expect(within(shell).getByRole("navigation")).toBeTruthy();
+    expect(shell.querySelectorAll(".modal-header")).toHaveLength(2);
   });
 
   it("boxes the messages and aligns the opener left and the other member right", async () => {

@@ -586,28 +586,31 @@ export default function ChannelsModal({
   }
 
   const pairTitle = selectedEntry ? pairLabel(selectedEntry, t) : "";
+  const empty = entries.length === 0;
 
   return (
     <>
       <Modal
         variant="action"
-        className="settings-modal"
+        className={`settings-modal${empty ? " channels-modal--empty" : ""}`}
         onClose={onClose}
-        data-view={detail ? "detail" : "list"}
+        data-view={empty || detail ? "detail" : "list"}
         aria-label={t("channelsModal.title")}
       >
-        <nav
-          className="settings-nav channels-nav"
-          aria-label={t("channelsModal.title")}
-        >
-          <ModalHeader title={t("channelsModal.title")} onClose={onClose} />
-          {renderGroup(t("channelsModal.thisProject"), thisProject)}
-          {renderGroup(t("channelsModal.otherProjects"), otherProjects)}
-        </nav>
+        {!empty && (
+          <nav
+            className="settings-nav channels-nav"
+            aria-label={t("channelsModal.title")}
+          >
+            <ModalHeader title={t("channelsModal.title")} onClose={onClose} />
+            {renderGroup(t("channelsModal.thisProject"), thisProject)}
+            {renderGroup(t("channelsModal.otherProjects"), otherProjects)}
+          </nav>
+        )}
         <div className="settings-main channels-main">
           <ModalHeader
             title={selectedEntry ? pairTitle : t("channelsModal.title")}
-            onBack={() => setDetail(false)}
+            onBack={empty ? undefined : () => setDetail(false)}
             onClose={onClose}
           />
           <div className="modal__body channels-body">
