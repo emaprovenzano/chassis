@@ -20,13 +20,22 @@ const MODE_LABELS: Record<PermissionMode, string> = {
   auto: "sessions:sessionsPrefs.auto",
 };
 
-const MODE_HINTS: Record<PermissionMode, string> = {
+const MODE_HINTS: Record<Exclude<PermissionMode, "auto">, string> = {
   default: "sessions:sessionsPrefs.askBeforeEditsAnd",
   acceptEdits: "sessions:sessionsPrefs.autoApproveFileEdits",
-  auto: "sessions:sessionsPrefs.autoNeverAsks",
 };
 
-export function permissionModeHint(mode: PermissionMode): string {
+export function permissionModeHint(
+  mode: PermissionMode,
+  autoReview = false
+): string {
+  if (mode === "auto") {
+    return i18n.t(
+      autoReview
+        ? "sessions:sessionsPrefs.autoReviewed"
+        : "sessions:sessionsPrefs.autoNeverAsks"
+    );
+  }
   return i18n.t(MODE_HINTS[mode]);
 }
 

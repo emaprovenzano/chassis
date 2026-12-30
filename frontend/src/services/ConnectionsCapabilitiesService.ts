@@ -16,6 +16,7 @@ const DEFAULT_CAPABILITIES: EngineCapabilities = {
   modes: [],
   permission_modes: ["default", "acceptEdits", "auto"],
   write_guard: "hook",
+  auto_review: false,
 };
 
 export function connectionCapabilities(

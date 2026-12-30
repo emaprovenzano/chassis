@@ -652,6 +652,11 @@
       "ConnectionCapabilities": {
         "description": "What the agent of a connection advertised on its last probe; the UI hides what it lacks.",
         "properties": {
+          "auto_review": {
+            "default": false,
+            "title": "Auto Review",
+            "type": "boolean"
+          },
           "fork": {
             "default": false,
             "title": "Fork",
@@ -2816,6 +2821,11 @@
             ],
             "title": "Archived"
           },
+          "auto_review": {
+            "default": false,
+            "title": "Auto Review",
+            "type": "boolean"
+          },
           "available_commands": {
             "anyOf": [
               {
@@ -3390,7 +3400,8 @@
           "last_result_seq",
           "last_active_at",
           "awaiting_reply",
-          "resume_command"
+          "resume_command",
+          "auto_review"
         ],
         "title": "RunSummary",
         "type": "object"

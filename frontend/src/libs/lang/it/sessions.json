@@ -150,6 +150,7 @@
     "ask": "Chiedi",
     "acceptEdits": "Accetta modifiche",
     "auto": "Automatico",
+    "autoReviewed": "L’agente controlla da solo le azioni rischiose e ti chiede solo quando viene fermato. I controlli possono consumare un po’ del tuo piano.",
     "autoNeverAsks": "Non chiede mai: ogni azione viene eseguita con i tuoi permessi, anche fuori dal progetto.",
     "askBeforeEditsAnd": "Chiedi prima di modifiche e comandi (alcuni agenti eseguono da soli i comandi di sola lettura)",
     "autoApproveFileEdits": "Approva in automatico le modifiche ai file; gli altri comandi chiedono"

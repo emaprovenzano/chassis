@@ -2420,6 +2420,11 @@ export interface components {
          */
         ConnectionCapabilities: {
             /**
+             * Auto Review
+             * @default false
+             */
+            auto_review: boolean;
+            /**
              * Fork
              * @default false
              */
@@ -3277,6 +3282,11 @@ export interface components {
         RunSummary: {
             /** Archived */
             archived: boolean | null;
+            /**
+             * Auto Review
+             * @default false
+             */
+            auto_review: boolean;
             /** Available Commands */
             available_commands: components["schemas"]["AgentCommand"][] | null;
             /**

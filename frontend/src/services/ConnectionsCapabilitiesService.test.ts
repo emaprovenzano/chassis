@@ -30,6 +30,7 @@ describe("connection capabilities", () => {
       system_prompt: false,
       modes: [],
       permission_modes: ["default", "acceptEdits", "auto"],
+      auto_review: false,
     });
     expect(canFork(connection())).toBe(true);
     expect(policyOnly(connection())).toBe(false);
@@ -47,6 +48,7 @@ describe("connection capabilities", () => {
         system_prompt: false,
         modes: [],
         permission_modes: ["default", "auto"],
+        auto_review: false,
       },
     });
     expect(canFork(acp)).toBe(false);
@@ -68,6 +70,7 @@ describe("connection capabilities", () => {
         system_prompt: false,
         modes: [],
         permission_modes: ["default"],
+        auto_review: false,
       },
     });
     expect(policyOnly(claude)).toBe(false);
@@ -89,6 +92,7 @@ describe("connection capabilities", () => {
         system_prompt: false,
         modes: ["build", "plan"],
         permission_modes: ["default", "auto"],
+        auto_review: false,
       },
     });
     expect(permissionModesOf([opencode], "opencode")).toEqual([

@@ -82,6 +82,8 @@ class FakeEngineSession:
         self.spawn_ms: int | None = None
         self.session_new_ms: int | None = None
         self.capabilities = SessionCapabilities(fork=True, resume=True)
+        #: The engine's reviewer mode is off unless a test turns it on.
+        self.reviewed = False
         #: The commands of the session/new answer (ACP v2); empty for this fake.
         self.available_commands: tuple[dict[str, Any], ...] = ()
         #: Like OpenCode when set: a new permission mode only applies to a new process.

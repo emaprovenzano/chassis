@@ -35,7 +35,7 @@ class Harness:
     via: str = "binary"
     #: ``via = "npm"``: the pinned ``name@version``; ``command`` is the bin it installs.
     package: str = ""
-    #: The quirks to apply: ``claude``, ``opencode`` or ``generic``.
+    #: The quirks to apply: ``claude``, ``opencode``, ``codex``, ``antigravity`` or ``generic``.
     profile: str = "generic"
     #: Commands that must be on PATH to start it.
     requires: tuple[str, ...] = ()

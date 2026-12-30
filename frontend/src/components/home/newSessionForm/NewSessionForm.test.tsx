@@ -114,9 +114,30 @@ const CONNECTIONS: ConnectionInfo[] = [
       modes: ["default"],
       permission_modes: ["default"],
       write_guard: "policy",
+      auto_review: false,
     },
   },
 ];
+
+const REVIEWER_CONNECTION: ConnectionInfo = {
+  id: "reviewer",
+  label: "Reviewer",
+  harness: "claude-code",
+  harness_label: "Claude Code",
+  models: ["opus"],
+  available: true,
+  reason: null,
+  capabilities: {
+    fork: true,
+    resume: true,
+    mcp_http: true,
+    system_prompt: false,
+    modes: ["default", "acceptEdits", "auto"],
+    permission_modes: ["default", "acceptEdits", "auto"],
+    write_guard: "hook",
+    auto_review: true,
+  },
+};
 
 const RUN = { run_id: "S-1", kind: "session" } as RunSummary;
 
@@ -368,6 +389,26 @@ describe("NewSessionForm", () => {
         screen.getByRole("listbox", { name: "Permission mode" })
       ).queryByRole("option", { name: "Auto" })
     ).toBeNull();
+  });
+
+  it("uses the connection's reviewed hint for Auto", () => {
+    render(
+      <NewSessionForm
+        projectName="chassis"
+        connections={[...CONNECTIONS, REVIEWER_CONNECTION]}
+        onCreated={vi.fn()}
+      />
+    );
+    pickOption("Connection", "Reviewer");
+    fireEvent.click(screen.getByRole("tab", { name: "Worker" }));
+    fireEvent.click(selectTrigger("Permission mode"));
+    expect(
+      within(screen.getByRole("listbox", { name: "Permission mode" }))
+        .getByRole("option", { name: "Auto" })
+        .getAttribute("title")
+    ).toBe(
+      "The agent reviews risky actions by itself and asks you only when it is stopped. Reviews may use some of your plan."
+    );
   });
 
   it("offers only the models of the chosen provider and resets the effort", () => {

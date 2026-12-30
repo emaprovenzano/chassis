@@ -762,7 +762,9 @@ class SessionManager:
         self, session_id: str, count: int = 200
     ) -> tuple[RunSummary, list[ChassisEvent], list[ApprovalInfo]]:
         session = self.get(session_id)
-        summary = await asyncio.to_thread(self._registry.summary, session_id)
+        summary = session.with_auto_review(
+            await asyncio.to_thread(self._registry.summary, session_id)
+        )
         events, _, _ = await asyncio.to_thread(self._registry.snapshot, session_id, count)
         return summary, events, session.pending_approvals()
 

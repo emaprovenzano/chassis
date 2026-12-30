@@ -415,6 +415,10 @@ class ClaudeProfile(HarnessProfile):
         """Claude Code advertises its modes under the chassis names."""
         return mode if mode in modes else None
 
+    def review_mode_id(self, modes: tuple[str, ...]) -> str | None:
+        """Claude Code's own reviewer mode, when the agent advertises it."""
+        return "auto" if "auto" in modes else None
+
     def rate_limits(self, update: dict[str, Any]) -> list[dict[str, Any]]:
         meta = update.get("_meta")
         info = meta.get(RATE_LIMIT_KEY) if isinstance(meta, dict) else None

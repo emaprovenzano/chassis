@@ -14,6 +14,7 @@ from chassis.engines.base import EngineConfig, SessionCapabilities
 from chassis.engines.profiles import pick_profile
 from chassis.engines.profiles.antigravity import AntigravityProfile
 from chassis.engines.profiles.claude import ClaudeProfile
+from chassis.engines.profiles.codex import CodexProfile
 from chassis.engines.profiles.generic import GenericProfile
 from chassis.engines.profiles.opencode import OpenCodeProfile
 from chassis.engines.profiles.opencode_policy import ENV_VAR
@@ -30,9 +31,31 @@ def test_the_profile_follows_the_name_in_the_harness_row() -> None:
     assert isinstance(pick_profile("claude"), ClaudeProfile)
     assert isinstance(pick_profile("opencode"), OpenCodeProfile)
     assert isinstance(pick_profile("antigravity"), AntigravityProfile)
+    assert isinstance(pick_profile("codex"), CodexProfile)
     assert isinstance(pick_profile("generic"), GenericProfile)
     assert isinstance(pick_profile("unheard-of"), GenericProfile)
     assert isinstance(pick_profile(None), GenericProfile)
+
+
+def test_codex_maps_its_modes_and_never_picks_full_access() -> None:
+    profile = CodexProfile()
+    modes = ("read-only", "workspace-write", "agent", "agent-full-access")
+
+    assert profile.mode_id("default", modes) == "read-only"
+    assert profile.mode_id("acceptEdits", modes) == "workspace-write"
+    assert profile.mode_id("auto", modes) == "agent"
+    assert profile.permission_modes(modes) == ("default", "acceptEdits", "auto")
+    for mode in ("default", "acceptEdits", "auto"):
+        assert profile.mode_id(mode, ("agent-full-access",)) is None
+
+
+def test_codex_extends_generic_and_keeps_its_repo_config_refusal() -> None:
+    assert issubclass(CodexProfile, GenericProfile)
+    assert GenericProfile.refuses_repo_config is True
+    assert CodexProfile.refuses_repo_config is True
+    assert ClaudeProfile.refuses_repo_config is False
+    assert OpenCodeProfile.refuses_repo_config is False
+    assert AntigravityProfile.refuses_repo_config is False
 
 
 def test_the_generic_profile_adds_nothing(tmp_path: Path) -> None:
@@ -485,6 +508,37 @@ def test_auto_runs_agents_in_accept_edits_only_when_they_have_it() -> None:
     assert agent_mode("auto", ("build", "plan"), OpenCodeProfile()) == "default"
     for mode in ("default", "acceptEdits"):
         assert agent_mode(mode, ("build", "plan"), OpenCodeProfile()) == mode
+
+
+def test_only_claude_and_codex_have_a_reviewer_mode() -> None:
+    claude_modes = ("default", "acceptEdits", "auto")
+    codex_modes = ("read-only", "workspace-write", "agent", "agent-full-access")
+
+    assert ClaudeProfile().review_mode_id(claude_modes) == "auto"
+    assert ClaudeProfile().review_mode_id(("default", "acceptEdits")) is None
+    assert CodexProfile().review_mode_id(codex_modes) == "agent"
+    assert CodexProfile().review_mode_id(("read-only", "workspace-write")) is None
+    for profile in (OpenCodeProfile(), AntigravityProfile(), GenericProfile()):
+        assert profile.review_mode_id(claude_modes) is None
+
+
+def test_auto_uses_the_reviewer_when_the_agent_has_one() -> None:
+    claude_modes = ("default", "acceptEdits", "auto")
+    codex_modes = ("read-only", "workspace-write", "agent", "agent-full-access")
+
+    assert agent_mode("auto", claude_modes, ClaudeProfile()) == "auto"
+    assert agent_mode("auto", codex_modes, CodexProfile()) == "agent"
+    assert agent_mode("auto", ("default", "accept-edits", "auto"), AntigravityProfile()) == (
+        "acceptEdits"
+    )
+    assert agent_mode("auto", ("build", "plan"), OpenCodeProfile()) == "default"
+
+
+def test_a_connection_with_its_own_endpoint_never_uses_the_reviewer() -> None:
+    modes = ("default", "acceptEdits", "auto")
+
+    assert agent_mode("auto", modes, ClaudeProfile(), isolated=True) == "acceptEdits"
+    assert agent_mode("auto", ("default", "auto"), ClaudeProfile(), isolated=True) == "default"
 
 
 def test_opencode_runs_its_model_commands_in_the_neutral_folder(

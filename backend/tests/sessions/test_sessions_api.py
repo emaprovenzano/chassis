@@ -95,6 +95,7 @@ def test_connections_endpoint_never_leaks_env(
             "modes": ["default", "plan"],
             "permission_modes": ["default", "auto"],
             "write_guard": "policy",
+            "auto_review": False,
         },
         "harness_verified": True,
         "harness_installed": connections["deepseek"]["harness_installed"],

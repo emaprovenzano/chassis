@@ -567,6 +567,8 @@ export interface EngineCapabilities {
   permission_modes: PermissionMode[];
   /** ``policy`` = the agent's own permission config, not a sandbox; ``hook`` = a real intercept. */
   write_guard: "hook" | "policy" | "none";
+  /** Automatic uses the agent's own reviewer mode on this connection. */
+  auto_review: boolean;
 }
 
 /** One row of ``GET /api/harnesses``: an agent CLI chassis can start, and what it lacks here. */

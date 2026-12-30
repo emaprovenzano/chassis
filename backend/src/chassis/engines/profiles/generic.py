@@ -6,4 +6,4 @@ from .base import HarnessProfile
 
 
 class GenericProfile(HarnessProfile):
-    pass
+    refuses_repo_config = True

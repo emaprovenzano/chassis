@@ -344,6 +344,24 @@ describe("Composer", () => {
     ]);
   });
 
+  it("uses the reviewed hint for Auto when the session runs under the reviewer", () => {
+    render(
+      <Composer
+        sessionId="S-1"
+        summary={summary({ auto_review: true })}
+        permissionModes={["default", "acceptEdits", "auto"]}
+      />
+    );
+
+    fireEvent.click(screen.getByLabelText("Permission mode"));
+    const panel = screen.getByRole("listbox", { name: "Permission mode" });
+    expect(
+      within(panel).getByRole("option", { name: "Auto" }).getAttribute("title")
+    ).toBe(
+      "The agent reviews risky actions by itself and asks you only when it is stopped. Reviews may use some of your plan."
+    );
+  });
+
   it("offers Auto in a Trusted project and drops it in a Restricted one", () => {
     const { unmount } = render(
       <Composer

@@ -13,8 +13,10 @@ import pytest
 
 from chassis.acp.jsonrpc import AcpProtocolError
 from chassis.engines.acp import AcpEngine, AcpStartError
+from chassis.engines.acp_settings import AcpSettings
 from chassis.engines.base import EngineConfig, EngineMessage, PermissionDecision, PermissionRequest
 from chassis.engines.harnesses import Harness, HarnessTable
+from chassis.engines.profiles.generic import GenericProfile
 
 FAKE_AGENT = Path(__file__).resolve().parents[1] / "fixtures" / "acp" / "fake_agent.py"
 SECRET = "fake-secret-value-0123456789"
@@ -30,8 +32,11 @@ HARNESSES = HarnessTable(
         ),
         Harness(id="antigravity", label="Antigravity", profile="antigravity"),
         Harness(id="opencode", label="OpenCode", profile="opencode"),
+        Harness(id="codex", label="Codex", profile="codex"),
     ]
 )
+
+CODEX_MODES = "read-only,workspace-write,agent,agent-full-access"
 
 
 def acp_engine() -> AcpEngine:
@@ -58,6 +63,7 @@ def make_config(
     fork: bool = False,
     disabled_mcp: tuple[str, ...] = (),
     no_tools: bool = False,
+    endpoint: str | None = None,
 ) -> EngineConfig:
     full_env = {"CHASSIS_FAKE_ACP_LOG": str(log or tmp_path / "fake.log")}
     full_env.update(env or {})
@@ -76,6 +82,7 @@ def make_config(
         fork_session=fork,
         disabled_mcp=disabled_mcp,
         no_tools=no_tools,
+        endpoint=endpoint,
     )
 
 
@@ -195,6 +202,456 @@ def test_the_mode_can_come_from_a_config_option(tmp_path: Path) -> None:
     assert calls[0]["configId"] == "mode"
     assert calls[0]["value"] == "build"
     assert "session/set_mode" not in methods(log)
+
+
+@pytest.mark.parametrize(
+    ("harness", "modes", "current", "endpoint", "expected"),
+    [
+        ("claude", "default,acceptEdits,auto", "default", None, "auto"),
+        (
+            "claude",
+            "default,acceptEdits,auto",
+            "default",
+            "https://api.example.test",
+            "acceptEdits",
+        ),
+        ("codex", CODEX_MODES, "read-only", None, "agent"),
+        ("antigravity", "default,accept-edits,auto", "default", None, "accept-edits"),
+    ],
+)
+def test_auto_chooses_the_reviewer_or_the_mode_it_had_before(
+    tmp_path: Path,
+    harness: str,
+    modes: str,
+    current: str,
+    endpoint: str | None,
+    expected: str,
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness=harness,
+                permission_mode="auto",
+                endpoint=endpoint,
+                env={"FAKE_ACP_MODES": modes, "FAKE_ACP_CURRENT_MODE": current},
+            )
+        )
+        await session.close()
+
+    run(scenario())
+    calls = [call["modeId"] for call in params_for(log, "session/set_mode")]
+    assert calls == [expected]
+
+
+def test_opencode_auto_keeps_its_own_mode_and_never_asks_for_a_reviewer(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness="opencode",
+                permission_mode="auto",
+                env={"FAKE_ACP_MODES": "build,plan", "FAKE_ACP_CURRENT_MODE": "build"},
+            )
+        )
+        await session.close()
+
+    run(scenario())
+    assert "session/set_mode" not in methods(log)
+
+
+def test_reviewed_follows_the_agents_mode_updates(tmp_path: Path) -> None:
+    async def scenario() -> list[bool]:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                harness="claude",
+                permission_mode="auto",
+                env={
+                    "FAKE_ACP_MODES": "default,acceptEdits,auto",
+                    "FAKE_ACP_CURRENT_MODE": "default",
+                },
+            )
+        )
+        try:
+            seen = [session.reviewed]
+            await session.send("mode-update:acceptEdits")
+            await collect(session)
+            seen.append(session.reviewed)
+            await session.send("mode-update:auto")
+            await collect(session)
+            seen.append(session.reviewed)
+            return seen
+        finally:
+            await session.close()
+
+    assert run(scenario()) == [True, False, True]
+
+
+def test_reviewed_follows_a_config_option_mode_update(tmp_path: Path) -> None:
+    async def scenario() -> list[bool]:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                harness="codex",
+                permission_mode="auto",
+                env={
+                    "FAKE_ACP_MODES": CODEX_MODES,
+                    "FAKE_ACP_CURRENT_MODE": "read-only",
+                },
+            )
+        )
+        try:
+            seen = [session.reviewed]
+            await session.send("config-mode:workspace-write")
+            await collect(session)
+            seen.append(session.reviewed)
+            await session.send("config-mode:agent")
+            await collect(session)
+            seen.append(session.reviewed)
+            return seen
+        finally:
+            await session.close()
+
+    assert run(scenario()) == [True, False, True]
+
+
+def test_codex_modes_can_come_only_from_its_mode_config_option(tmp_path: Path) -> None:
+    async def scenario() -> list[bool]:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                harness="codex",
+                permission_mode="auto",
+                env={
+                    "FAKE_ACP_MODE_OPTION": "1",
+                    "FAKE_ACP_MODE_VALUES": CODEX_MODES,
+                    "FAKE_ACP_CURRENT_MODE": "read-only",
+                },
+            )
+        )
+        try:
+            seen = [session.reviewed]
+            await session.send("config-mode:workspace-write")
+            await collect(session)
+            seen.append(session.reviewed)
+            return seen
+        finally:
+            await session.close()
+
+    assert run(scenario()) == [True, False]
+
+
+def test_an_unset_review_mode_falls_back_to_todays_mode_and_is_not_reviewed(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> bool:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness="claude",
+                permission_mode="auto",
+                env={
+                    "FAKE_ACP_MODES": "default,acceptEdits,auto",
+                    "FAKE_ACP_CURRENT_MODE": "default",
+                    "FAKE_ACP_REFUSE_MODE_IDS": "auto",
+                },
+            )
+        )
+        try:
+            return session.reviewed
+        finally:
+            await session.close()
+
+    assert run(scenario()) is False
+    assert [call["modeId"] for call in params_for(log, "session/set_mode")] == [
+        "auto",
+        "acceptEdits",
+    ]
+
+
+def test_a_refused_review_mode_on_change_leaves_the_session_unreviewed(tmp_path: Path) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> bool:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness="claude",
+                permission_mode="default",
+                env={
+                    "FAKE_ACP_MODES": "default,acceptEdits,auto",
+                    "FAKE_ACP_CURRENT_MODE": "default",
+                    "FAKE_ACP_REFUSE_MODE_IDS": "auto",
+                },
+            )
+        )
+        try:
+            await session.set_permission_mode("auto")
+            return session.reviewed
+        finally:
+            await session.close()
+
+    assert run(scenario()) is False
+    assert [call["modeId"] for call in params_for(log, "session/set_mode")] == [
+        "auto",
+        "acceptEdits",
+    ]
+
+
+CLAUDE_MODES = "default,acceptEdits,auto"
+
+
+def test_a_claude_auto_fallback_while_starting_is_not_reviewed(tmp_path: Path) -> None:
+    async def scenario() -> bool:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                harness="claude",
+                permission_mode="auto",
+                env={
+                    "FAKE_ACP_MODES": CLAUDE_MODES,
+                    "FAKE_ACP_CURRENT_MODE": "default",
+                    "FAKE_ACP_AUTO_FALLBACK": "acceptEdits",
+                },
+            )
+        )
+        try:
+            return session.reviewed
+        finally:
+            await session.close()
+
+    assert run(scenario()) is False
+
+
+def test_a_claude_auto_fallback_while_changing_to_auto_is_not_reviewed(tmp_path: Path) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> bool:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness="claude",
+                permission_mode="default",
+                env={
+                    "FAKE_ACP_MODES": CLAUDE_MODES,
+                    "FAKE_ACP_CURRENT_MODE": "default",
+                    "FAKE_ACP_AUTO_FALLBACK": "acceptEdits",
+                },
+            )
+        )
+        try:
+            await session.set_permission_mode("auto")
+            return session.reviewed
+        finally:
+            await session.close()
+
+    assert run(scenario()) is False
+
+
+def test_after_a_claude_auto_fallback_switching_to_default_really_sets_default(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness="claude",
+                permission_mode="default",
+                env={
+                    "FAKE_ACP_MODES": CLAUDE_MODES,
+                    "FAKE_ACP_CURRENT_MODE": "default",
+                    "FAKE_ACP_AUTO_FALLBACK": "acceptEdits",
+                },
+            )
+        )
+        try:
+            await session.set_permission_mode("auto")
+            await session.set_permission_mode("default")
+        finally:
+            await session.close()
+
+    run(scenario())
+    calls = [call["modeId"] for call in params_for(log, "session/set_mode")]
+    assert calls == ["auto", "default"]
+
+
+def test_a_mode_config_option_response_wins_over_the_requested_value(tmp_path: Path) -> None:
+    mode_option = {
+        "id": "mode",
+        "name": "Mode",
+        "category": "mode",
+        "type": "select",
+        "currentValue": "plan",
+        "options": [
+            {"value": "build", "name": "Build"},
+            {"value": "plan", "name": "Plan"},
+            {"value": "workspace-write", "name": "Workspace write"},
+        ],
+    }
+    calls: list[dict[str, Any]] = []
+
+    async def request(method: str, params: dict[str, Any]) -> dict[str, Any]:
+        calls.append(params)
+        return {
+            "configOptions": [
+                {
+                    **mode_option,
+                    "currentValue": "build",
+                }
+            ]
+        }
+
+    async def warn(_title: str, _description: str) -> None:
+        return None
+
+    async def scenario() -> str | None:
+        config = EngineConfig(cwd=tmp_path, model="", permission_mode="default")
+        settings = AcpSettings(
+            config,
+            GenericProfile(),
+            request=request,
+            warn=warn,
+            label="agent",
+        )
+        settings.bind("s1", {"configOptions": [mode_option]})
+        option = settings._find_mode_option()
+        assert option is not None
+        await settings._set_option(option, "workspace-write", name="mode")
+        return settings.modes.get("currentModeId") if settings.modes else None
+
+    assert run(scenario()) == "build"
+    assert calls == [
+        {
+            "sessionId": "s1",
+            "configId": "mode",
+            "value": "workspace-write",
+        }
+    ]
+
+
+def test_reviewed_falls_when_a_model_change_turns_the_reviewer_off(tmp_path: Path) -> None:
+    async def scenario() -> list[bool]:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                model="fake-model-2",
+                harness="claude",
+                permission_mode="auto",
+                env={
+                    "FAKE_ACP_MODES": "default,acceptEdits,auto",
+                    "FAKE_ACP_CURRENT_MODE": "default",
+                },
+            )
+        )
+        try:
+            seen = [session.reviewed]
+            await session.send("model-change:acceptEdits")
+            messages = await collect(session)
+            seen.append(session.reviewed)
+            assert any(update["sessionUpdate"] == "notice" for update in updates(messages))
+            return seen
+        finally:
+            await session.close()
+
+    assert run(scenario()) == [True, False]
+
+
+def test_reviewed_follows_a_resume(tmp_path: Path) -> None:
+    async def scenario() -> bool:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                harness="claude",
+                permission_mode="auto",
+                resume="fake-acp-session",
+                env={
+                    "FAKE_ACP_RESUME": "1",
+                    "FAKE_ACP_MODES": "default,acceptEdits,auto",
+                    "FAKE_ACP_CURRENT_MODE": "default",
+                },
+            )
+        )
+        try:
+            return session.reviewed
+        finally:
+            await session.close()
+
+    assert run(scenario()) is True
+
+
+@pytest.mark.parametrize(
+    ("mode", "expected"),
+    [
+        ("default", "read-only"),
+        ("acceptEdits", "workspace-write"),
+    ],
+)
+def test_codex_never_stays_in_its_reviewer_mode_for_ask_or_accept_edits(
+    tmp_path: Path, mode: str, expected: str
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness="codex",
+                permission_mode=mode,
+                env={"FAKE_ACP_MODES": CODEX_MODES, "FAKE_ACP_CURRENT_MODE": "agent"},
+            )
+        )
+        await session.set_permission_mode(mode)
+        await session.close()
+
+    run(scenario())
+    calls = [call["modeId"] for call in params_for(log, "session/set_mode")]
+    assert calls and set(calls) == {expected}
+    assert "agent-full-access" not in calls
+
+
+def test_codex_resume_and_a_mode_change_leave_its_reviewer_mode(tmp_path: Path) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness="codex",
+                permission_mode="default",
+                resume="fake-acp-session",
+                env={
+                    "FAKE_ACP_RESUME": "1",
+                    "FAKE_ACP_MODES": CODEX_MODES,
+                    "FAKE_ACP_CURRENT_MODE": "agent",
+                },
+            )
+        )
+        await session.set_permission_mode("acceptEdits")
+        await session.set_permission_mode("default")
+        await session.close()
+
+    run(scenario())
+    calls = [call["modeId"] for call in params_for(log, "session/set_mode")]
+    assert calls == ["read-only", "workspace-write", "read-only"]
 
 
 def test_a_session_without_tools_sets_read_only_before_the_first_message(

@@ -1,10 +1,14 @@
-"""Harness profiles: the quirks of Claude Code, OpenCode and Antigravity, one small object each."""
+"""Harness profiles: the quirks of Claude Code, OpenCode, Codex and Antigravity.
+
+One small object per harness.
+"""
 
 from __future__ import annotations
 
 from .antigravity import AntigravityProfile
 from .base import HarnessProfile
 from .claude import ClaudeProfile
+from .codex import CodexProfile
 from .generic import GenericProfile
 from .opencode import OpenCodeProfile
 
@@ -12,6 +16,7 @@ PROFILES: dict[str, type[HarnessProfile]] = {
     "claude": ClaudeProfile,
     "opencode": OpenCodeProfile,
     "antigravity": AntigravityProfile,
+    "codex": CodexProfile,
 }
 
 
