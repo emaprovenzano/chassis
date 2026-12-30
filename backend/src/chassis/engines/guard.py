@@ -134,50 +134,49 @@ def acp_is_write(tool_call: dict[str, Any] | None, tool_input: dict[str, Any] | 
     )
 
 
-def acp_write_path(
+def acp_path_strings(
+    tool_call: dict[str, Any] | None,
+    tool_input: dict[str, Any] | None,
+) -> list[str]:
+    """Every path string a request names: locations, input path fields and diff content."""
+    paths: list[str] = []
+    seen: set[str] = set()
+
+    def add(raw: object) -> None:
+        if isinstance(raw, str) and raw and raw not in seen:
+            seen.add(raw)
+            paths.append(raw)
+
+    locations = (tool_call or {}).get("locations")
+    if isinstance(locations, list):
+        for item in locations:
+            if isinstance(item, dict):
+                add(item.get("path"))
+    if isinstance(tool_input, dict):
+        for field in ACP_PATH_FIELDS:
+            add(tool_input.get(field))
+    content = (tool_call or {}).get("content")
+    if isinstance(content, list):
+        for item in content:
+            if isinstance(item, dict) and item.get("type") == "diff":
+                add(item.get("path"))
+    return paths
+
+
+def acp_write_paths(
     tool_call: dict[str, Any] | None,
     tool_input: dict[str, Any] | None,
     cwd: str | Path | None = None,
-) -> Path | None:
-    """The absolute path an ACP write targets, from the tool call's locations or its input."""
-    raw: str | None = None
-    locations = (tool_call or {}).get("locations")
-    if isinstance(locations, list):
-        raw = next(
-            (
-                item["path"]
-                for item in locations
-                if isinstance(item, dict) and isinstance(item.get("path"), str) and item["path"]
-            ),
-            None,
-        )
-    if raw is None and isinstance(tool_input, dict):
-        raw = next(
-            (
-                tool_input[field]
-                for field in ACP_PATH_FIELDS
-                if isinstance(tool_input.get(field), str) and tool_input[field]
-            ),
-            None,
-        )
-    if raw is None:
-        # An announced edit may carry its path only in the diff the card shows (Codex).
-        content = (tool_call or {}).get("content")
-        if isinstance(content, list):
-            raw = next(
-                (
-                    item["path"]
-                    for item in content
-                    if isinstance(item, dict)
-                    and item.get("type") == "diff"
-                    and isinstance(item.get("path"), str)
-                    and item["path"]
-                ),
-                None,
-            )
-    if raw is None:
-        return None
-    return acp_resolve_path(raw, cwd)
+) -> list[Path]:
+    """Every absolute path an ACP write targets, resolved and without duplicates."""
+    paths: list[Path] = []
+    seen: set[Path] = set()
+    for raw in acp_path_strings(tool_call, tool_input):
+        resolved = acp_resolve_path(raw, cwd)
+        if resolved not in seen:
+            seen.add(resolved)
+            paths.append(resolved)
+    return paths
 
 
 def acp_resolve_path(raw: str, cwd: str | Path | None = None) -> Path:
@@ -205,17 +204,18 @@ def acp_denial(
     """
     if not acp_is_write(tool_call, tool_input):
         return None
-    candidate = acp_write_path(tool_call, tool_input, cwd)
-    if candidate is None:
-        return None
-    if user_memory is not None and candidate.is_relative_to(Path(os.path.realpath(user_memory))):
-        return Denial(USER_MEMORY, USER_MEMORY_MESSAGE, _shown(candidate, cwd))
-    # The memory files are protected for every session kind.
-    if any(candidate.is_relative_to(Path(os.path.realpath(root))) for root in protected):
-        return Denial(MEMORY_FILES, MEMORY_MESSAGE, _shown(candidate, cwd))
+    protected_roots = tuple(Path(os.path.realpath(root)) for root in protected)
+    user_root = Path(os.path.realpath(user_memory)) if user_memory is not None else None
     own = [Path(os.path.realpath(path)) for path in (cwd, *own_roots) if path is not None]
-    for root in other_projects:
-        inside_other = candidate.is_relative_to(Path(os.path.realpath(root)))
-        if inside_other and not any(candidate.is_relative_to(path) for path in own):
-            return Denial(OTHER_PROJECT, OTHER_PROJECT_MESSAGE, _shown(candidate, cwd))
+    other_roots = tuple(Path(os.path.realpath(root)) for root in other_projects)
+    for candidate in acp_write_paths(tool_call, tool_input, cwd):
+        if user_root is not None and candidate.is_relative_to(user_root):
+            return Denial(USER_MEMORY, USER_MEMORY_MESSAGE, _shown(candidate, cwd))
+        # The memory files are protected for every session kind.
+        if any(candidate.is_relative_to(root) for root in protected_roots):
+            return Denial(MEMORY_FILES, MEMORY_MESSAGE, _shown(candidate, cwd))
+        for root in other_roots:
+            inside_other = candidate.is_relative_to(root)
+            if inside_other and not any(candidate.is_relative_to(path) for path in own):
+                return Denial(OTHER_PROJECT, OTHER_PROJECT_MESSAGE, _shown(candidate, cwd))
     return None

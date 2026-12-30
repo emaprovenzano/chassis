@@ -54,7 +54,7 @@ async def answer_permission(
             level=logs.AI_SUPP,
             session=session_id,
             tool=text_of(tool_call.get("name")) if tool_call else None,
-            path=guard_path(tool_call, raw_input, config.cwd),
+            path=guard_path(tool_call, raw_input, config.cwd, denial.path),
             code=denial.code,
             reason=denial.message,
         )

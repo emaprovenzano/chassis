@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .guard import acp_write_path
+from .guard import acp_write_paths
 
 #: The agent's own plan mode id: never offered by chassis. Kept to leave an agent's own plan
 #: mode at start and to pick a read-only mode for a session without tools (memory extraction).
@@ -26,9 +26,13 @@ def guard_path(
     tool_call: dict[str, Any] | None,
     tool_input: dict[str, Any] | None,
     cwd: Path,
+    refused: str | None = None,
 ) -> str | None:
-    path = acp_write_path(tool_call, tool_input, cwd)
-    return str(path) if path is not None else None
+    """The refused path when known, else the first path the request names."""
+    if refused is not None:
+        return refused
+    paths = acp_write_paths(tool_call, tool_input, cwd)
+    return str(paths[0]) if paths else None
 
 
 def text_of(value: Any) -> str | None:
