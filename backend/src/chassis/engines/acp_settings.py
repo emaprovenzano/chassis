@@ -54,7 +54,9 @@ def _mode_ids_of(modes: Any) -> tuple[str, ...]:
     return ()
 
 
-def agent_mode(mode: str, modes: Any, profile: HarnessProfile, *, isolated: bool = False) -> str:
+def agent_mode(
+    mode: str, modes: tuple[str, ...], profile: HarnessProfile, *, isolated: bool = False
+) -> str:
     """The mode id an agent runs in for a chassis permission mode."""
     if mode != "auto":
         return mode
@@ -65,12 +67,6 @@ def agent_mode(mode: str, modes: Any, profile: HarnessProfile, *, isolated: bool
             return review
     if profile.mode_id("acceptEdits", ids) is not None:
         return "acceptEdits"
-    if isinstance(modes, dict):
-        chosen, _switch = _choose_mode(modes)
-        if chosen is not None and (
-            chosen == "acceptEdits" or profile.mode_id("acceptEdits", (chosen,)) is not None
-        ):
-            return "acceptEdits"
     return "default"
 
 
@@ -175,6 +171,8 @@ class AcpSettings:
         self.modes: dict[str, Any] | None = None
         self.options: list[dict[str, Any]] = []
         self.applied: dict[str, str] = {}
+        #: Mode changes announced by the agent while a request of ours is in flight.
+        self._mode_announcements = 0
 
     def bind(self, session_id: str | None, answer: dict[str, Any]) -> None:
         """Take the modes and config options of the ``session/new|load|resume|fork`` answer."""
@@ -203,7 +201,7 @@ class AcpSettings:
         if kind == "current_mode_update":
             mode_id = update.get("currentModeId")
             if isinstance(mode_id, str) and mode_id:
-                self._set_current_mode(mode_id)
+                self._announce_mode(mode_id)
             return
         if kind != "config_option_update":
             return
@@ -214,7 +212,7 @@ class AcpSettings:
         option = self._find_mode_option()
         value = option.get("currentValue") if option is not None else None
         if isinstance(value, str) and value:
-            self._set_current_mode(value)
+            self._announce_mode(value)
 
     def _available_mode_ids(self) -> tuple[str, ...]:
         """The advertised mode ids, from ``modes`` or the ``mode`` config option."""
@@ -236,6 +234,11 @@ class AcpSettings:
             if isinstance(current, str) and current:
                 return current
         return None
+
+    def _announce_mode(self, mode_id: str) -> None:
+        """Record a mode change the agent announced on its own."""
+        self._mode_announcements += 1
+        self._set_current_mode(mode_id)
 
     def _set_current_mode(self, mode_id: str) -> None:
         """Record a mode id the agent confirmed, keeping its advertised modes."""
@@ -447,8 +450,10 @@ class AcpSettings:
         return True
 
     async def _switch_mode(self, mode_id: str) -> None:
+        before = self._mode_announcements
         await self._request("session/set_mode", {"sessionId": self.session_id, "modeId": mode_id})
-        self._set_current_mode(mode_id)
+        if self._mode_announcements == before:
+            self._set_current_mode(mode_id)
 
     def _find_mode_option(self) -> dict[str, Any] | None:
         for option in self.options:
@@ -509,13 +514,30 @@ class AcpSettings:
                 "value": value,
             }
             applied = value
+        before = self._mode_announcements
         try:
             answer = await self._request("session/set_config_option", params)
         except AcpError as exc:
             raise AcpStartError(f"cannot set {label}: {exc}") from exc
         self._remember(option_id, applied)
-        if option.get("category") == "mode" or option_id == "mode":
-            self._set_current_mode(applied)
         options = answer.get("configOptions")
         if isinstance(options, list):
             self.options = [item for item in options if isinstance(item, dict)]
+        if option.get("category") == "mode" or option_id == "mode":
+            response_mode = None
+            if isinstance(options, list):
+                response_option = next(
+                    (
+                        item
+                        for item in self.options
+                        if item.get("category") == "mode" or item.get("id") == "mode"
+                    ),
+                    None,
+                )
+                current = response_option.get("currentValue") if response_option else None
+                if isinstance(current, str) and current:
+                    response_mode = current
+            if response_mode is not None:
+                self._set_current_mode(response_mode)
+            elif self._mode_announcements == before:
+                self._set_current_mode(applied)

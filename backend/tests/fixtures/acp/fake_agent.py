@@ -19,6 +19,8 @@ Environment switches: ``FAKE_ACP_LOAD`` (advertise ``session/load``), ``FAKE_ACP
 (advertise ``session/resume``), ``FAKE_ACP_AUTH`` (fail ``session/new`` with -32000),
 ``FAKE_ACP_FORK``, ``FAKE_ACP_SYSPROMPT``, ``FAKE_ACP_NO_PLAN``, ``FAKE_ACP_NO_MODEL``,
 ``FAKE_ACP_NO_EFFORT``, ``FAKE_ACP_COMMANDS`` (send available_commands_update after session/new),
+``FAKE_ACP_AUTO_FALLBACK`` (on ``session/set_mode`` with ``auto``, announce ``current_mode_update``
+and a ``mode`` ``config_option_update`` with that value before answering),
 ``FAKE_ACP_IMAGE`` (advertise ``promptCapabilities.image``).
 Every received message and every agent→client answer is appended as one JSON line to
 ``CHASSIS_FAKE_ACP_LOG``.
@@ -115,6 +117,25 @@ def modes() -> dict[str, Any]:
 def response_modes() -> dict[str, Any] | None:
     """OpenCode advertises the mode as a config option, not as ``modes``."""
     return None if os.environ.get("FAKE_ACP_MODE_OPTION") else modes()
+
+
+def mode_config_option(value: str) -> dict[str, Any]:
+    """The ``mode`` config option announcing *value*."""
+    available = [
+        {"value": item["id"], "name": item.get("name") or item["id"]}
+        for item in modes().get("availableModes") or ()
+        if isinstance(item, dict) and isinstance(item.get("id"), str) and item["id"]
+    ]
+    if not any(item["value"] == value for item in available):
+        available.append({"value": value, "name": value})
+    return {
+        "id": "mode",
+        "name": "Mode",
+        "category": "mode",
+        "type": "select",
+        "currentValue": value,
+        "options": available,
+    }
 
 
 def config_options() -> list[dict[str, Any]]:
@@ -706,12 +727,20 @@ def handle(message: dict[str, Any]) -> None:
         )
     elif method == "session/set_mode":
         refused = os.environ.get("FAKE_ACP_REFUSE_MODE_IDS", "").split(",")
-        if (
-            os.environ.get("FAKE_ACP_REFUSE_MODE")
-            or (message.get("params") or {}).get("modeId") in refused
-        ):
+        params = message.get("params") or {}
+        if os.environ.get("FAKE_ACP_REFUSE_MODE") or params.get("modeId") in refused:
             error(message["id"], -32603, "mode change refused")
         else:
+            fallback = os.environ.get("FAKE_ACP_AUTO_FALLBACK")
+            if fallback and params.get("modeId") == "auto":
+                update({"sessionUpdate": "current_mode_update", "currentModeId": fallback})
+                options = [
+                    item
+                    for item in config_options()
+                    if item.get("id") != "mode" and item.get("category") != "mode"
+                ]
+                options.append(mode_config_option(fallback))
+                update({"sessionUpdate": "config_option_update", "configOptions": options})
             respond(message["id"])
     elif method == "session/set_config_option":
         handle_set_config(message)
