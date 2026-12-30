@@ -8,7 +8,11 @@ from typing import Any
 
 from .guard import acp_write_path
 
+#: The agent's own plan mode id: never offered by chassis. Kept to leave an agent's own plan
+#: mode at start and to pick a read-only mode for a session without tools (memory extraction).
 MODE_PLAN = "plan"
+#: The read-only mode id some agents advertise for a session that must not write.
+READ_ONLY_MODE = "read-only"
 
 
 MODE_FALLBACKS = ("build", "default", "agent", "code")

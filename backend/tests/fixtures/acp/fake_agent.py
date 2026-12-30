@@ -92,12 +92,21 @@ def call_client(method: str, params: dict[str, Any]) -> dict[str, Any]:
 
 
 def modes() -> dict[str, Any]:
+    custom = os.environ.get("FAKE_ACP_MODES")
+    if custom is not None:
+        ids = [part.strip() for part in custom.split(",") if part.strip()]
+        current = os.environ.get("FAKE_ACP_CURRENT_MODE", ids[0] if ids else "build")
+        return {
+            "currentModeId": current,
+            "availableModes": [{"id": item, "name": item} for item in ids],
+        }
     available = [{"id": "build", "name": "Build"}]
     if os.environ.get("FAKE_ACP_CLAUDE_MODES"):
         available.append({"id": "acceptEdits", "name": "Accept Edits"})
     if not os.environ.get("FAKE_ACP_NO_PLAN"):
         available.append({"id": "plan", "name": "Plan"})
-    return {"currentModeId": "build", "availableModes": available}
+    current = os.environ.get("FAKE_ACP_CURRENT_MODE", "build")
+    return {"currentModeId": current, "availableModes": available}
 
 
 def response_modes() -> dict[str, Any] | None:
@@ -119,16 +128,30 @@ def config_options() -> list[dict[str, Any]]:
             }
         )
     if os.environ.get("FAKE_ACP_MODE_OPTION"):
+        values = os.environ.get("FAKE_ACP_MODE_VALUES")
+        mode_ids = (
+            [part.strip() for part in values.split(",") if part.strip()]
+            if values is not None
+            else ["build", "plan"]
+        )
+        current = os.environ.get("FAKE_ACP_CURRENT_MODE", mode_ids[0] if mode_ids else "build")
         options.append(
             {
                 "id": "mode",
                 "name": "Session Mode",
                 "category": "mode",
                 "type": "select",
-                "currentValue": "build",
+                "currentValue": current,
                 "options": [
-                    {"value": "build", "name": "Build"},
-                    {"value": "plan", "name": "Plan"},
+                    {
+                        "value": value,
+                        "name": {
+                            "build": "Build",
+                            "plan": "Plan",
+                            "read-only": "Read-only",
+                        }.get(value, value),
+                    }
+                    for value in mode_ids
                 ],
             }
         )
@@ -239,6 +262,9 @@ def handle_load(message: dict[str, Any]) -> None:
 def handle_set_config(message: dict[str, Any]) -> None:
     global EFFORT_ADDED
     params = message.get("params") or {}
+    if os.environ.get("FAKE_ACP_REFUSE_MODE") and params.get("configId") == "mode":
+        error(message["id"], -32603, "mode change refused")
+        return
     options = config_options()
     for option in options:
         if option["id"] == params.get("configId"):
@@ -617,7 +643,10 @@ def handle(message: dict[str, Any]) -> None:
             },
         )
     elif method == "session/set_mode":
-        respond(message["id"])
+        if os.environ.get("FAKE_ACP_REFUSE_MODE"):
+            error(message["id"], -32603, "mode change refused")
+        else:
+            respond(message["id"])
     elif method == "session/set_config_option":
         handle_set_config(message)
     elif method == "session/prompt":

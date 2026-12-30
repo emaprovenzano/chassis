@@ -125,7 +125,10 @@ def test_options_and_deny_rules_travel_in_meta_on_new_and_resume(
     assert new["env"]["ANTHROPIC_BASE_URL"] == "https://example.invalid"
     settings = new["settings"]
     assert settings["disabledMcpjsonServers"] == ["chassis-mem"]
-    assert settings["permissions"]["deny"] == [f"Edit({claude_absolute(memory.resolve())}/**)"]
+    assert settings["permissions"]["deny"] == [
+        "EnterPlanMode",
+        f"Edit({claude_absolute(memory.resolve())}/**)",
+    ]
 
 
 def test_the_orchestrator_prompt_is_a_system_prompt_when_advertised(
@@ -234,7 +237,7 @@ def test_the_rules_deny_memory_and_ask_for_every_edit_of_a_guarded_session(
         folder.mkdir()
     user_memory = tmp_path / "user-memory"
     base = EngineConfig(cwd=cwd, model="", permission_mode="default")
-    assert permission_rules(base) == {}
+    assert permission_rules(base) == {"deny": ["EnterPlanMode"]}
     guarded = EngineConfig(
         cwd=cwd,
         model="",
@@ -245,6 +248,7 @@ def test_the_rules_deny_memory_and_ask_for_every_edit_of_a_guarded_session(
     )
     rules = permission_rules(guarded)
     assert rules["deny"] == [
+        "EnterPlanMode",
         f"Edit({claude_absolute((meta / 'memory').resolve())}/**)",
         f"Edit({claude_absolute(user_memory.resolve())}/**)",
     ]
@@ -285,7 +289,18 @@ def test_other_projects_are_denied_except_one_around_or_inside_this_project(
 
     rules = permission_rules(config)
 
-    assert rules["deny"] == [f"Edit({claude_absolute(other.resolve())}/**)"]
+    assert rules["deny"] == [
+        "EnterPlanMode",
+        f"Edit({claude_absolute(other.resolve())}/**)",
+    ]
+
+
+def test_enter_plan_mode_is_denied_in_every_session(tmp_path: Path) -> None:
+    plain = permission_rules(config(tmp_path))
+    assert "EnterPlanMode" in plain["deny"]
+
+    without_tools = permission_rules(config(tmp_path, no_tools=True))
+    assert "EnterPlanMode" in without_tools["deny"]
 
 
 def test_a_chassis_permission_mode_the_agent_names_is_set_as_that_mode(

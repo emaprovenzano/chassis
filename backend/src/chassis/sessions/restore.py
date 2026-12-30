@@ -23,6 +23,7 @@ from .constants import (
     FINISHED_STATUSES,
     INTERRUPTED_STATUSES,
     NO_ENGINE_SESSION_ID,
+    PERMISSION_MODES,
 )
 from .errors import (
     EngineStartError,
@@ -115,7 +116,9 @@ class SessionRestorer:
                 catalog = self._launcher.catalog
                 secrets = catalog.runtime(catalog.get(summary.connection)).secrets
         permission_mode = summary.permission_mode or "default"
-        if permission_mode == "auto" and not self._trusted():
+        if permission_mode not in PERMISSION_MODES or (
+            permission_mode == "auto" and not self._trusted()
+        ):
             permission_mode = "default"
             with contextlib.suppress(FileNotFoundError):
                 self._registry.update_meta(summary.run_id, permission_mode=permission_mode)

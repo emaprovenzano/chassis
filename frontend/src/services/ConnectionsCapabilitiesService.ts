@@ -14,7 +14,7 @@ const DEFAULT_CAPABILITIES: EngineCapabilities = {
   mcp_http: true,
   system_prompt: false,
   modes: [],
-  permission_modes: ["default", "acceptEdits", "auto", "plan"],
+  permission_modes: ["default", "acceptEdits", "auto"],
   write_guard: "hook",
 };
 

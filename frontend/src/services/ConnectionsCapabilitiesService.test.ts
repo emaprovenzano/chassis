@@ -29,7 +29,7 @@ describe("connection capabilities", () => {
       mcp_http: true,
       system_prompt: false,
       modes: [],
-      permission_modes: ["default", "acceptEdits", "auto", "plan"],
+      permission_modes: ["default", "acceptEdits", "auto"],
     });
     expect(canFork(connection())).toBe(true);
     expect(policyOnly(connection())).toBe(false);
@@ -46,7 +46,7 @@ describe("connection capabilities", () => {
         mcp_http: true,
         system_prompt: false,
         modes: [],
-        permission_modes: ["default", "plan"],
+        permission_modes: ["default", "auto"],
       },
     });
     expect(canFork(acp)).toBe(false);
@@ -78,7 +78,6 @@ describe("connection capabilities", () => {
       "default",
       "acceptEdits",
       "auto",
-      "plan",
     ]);
     const opencode = connection({
       id: "opencode",
@@ -89,12 +88,12 @@ describe("connection capabilities", () => {
         mcp_http: true,
         system_prompt: false,
         modes: ["build", "plan"],
-        permission_modes: ["default", "plan"],
+        permission_modes: ["default", "auto"],
       },
     });
     expect(permissionModesOf([opencode], "opencode")).toEqual([
       "default",
-      "plan",
+      "auto",
     ]);
   });
 });

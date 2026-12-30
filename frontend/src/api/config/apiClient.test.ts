@@ -84,7 +84,7 @@ describe("error messages", () => {
                   detail: [
                     {
                       loc: ["body", "permission_mode"],
-                      msg: "Input should be 'default' or 'plan'",
+                      msg: "Input should be 'default', 'acceptEdits' or 'auto'",
                     },
                   ],
                 }),
@@ -95,7 +95,7 @@ describe("error messages", () => {
     );
     const { apiPost } = await import("./apiClient");
     await expect(apiPost("/api/sessions", {})).rejects.toThrow(
-      "permission_mode: Input should be 'default' or 'plan'"
+      "permission_mode: Input should be 'default', 'acceptEdits' or 'auto'"
     );
   });
 });

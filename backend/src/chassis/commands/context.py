@@ -41,7 +41,7 @@ def build_service(root: Path, meta: Path) -> GatherService:
 
     async def open_engine(connection: str, model: str, cwd: Path) -> EngineSession:
         _, _, engine = await launcher.open(
-            connection, model=model, permission_mode="plan", cwd=cwd, kind=EXTRACTION
+            connection, model=model, permission_mode="default", cwd=cwd, kind=EXTRACTION
         )
         return engine
 

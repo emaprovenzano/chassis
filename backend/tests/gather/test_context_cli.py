@@ -88,6 +88,30 @@ def test_the_real_wiring_builds_and_scans_without_a_model_call(tmp_path: Path) -
     assert service.scan()  # the lists on disk are enough: no agent starts
 
 
+def test_the_context_model_runs_as_extraction_in_default_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import asyncio
+    from types import SimpleNamespace
+
+    from chassis.sessions.launch import EngineLauncher
+
+    root = acme(tmp_path / "ws-mode")
+    meta = init_meta(root)
+    called: dict[str, object] = {}
+
+    async def fake_open(self, connection, *, model, permission_mode, cwd, kind, **kw):  # noqa: ANN001, ANN202
+        called.update(permission_mode=permission_mode, kind=kind)
+        return (SimpleNamespace(id=connection), None, SimpleNamespace())
+
+    monkeypatch.setattr(EngineLauncher, "open", fake_open)
+    service = context_cmd.build_service(root, meta)
+
+    asyncio.run(service._open_engine("claude", "m", root))  # noqa: SLF001 - wiring check
+
+    assert called == {"permission_mode": "default", "kind": "extraction"}
+
+
 def test_a_connection_with_no_models_is_the_only_one_probed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

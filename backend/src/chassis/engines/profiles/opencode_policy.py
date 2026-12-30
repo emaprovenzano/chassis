@@ -25,7 +25,6 @@ ENV_VAR = "OPENCODE_CONFIG_CONTENT"
 #: It must be a whole entry: OpenCode 2.1.4 drops an enabled-only one ("omitted enabled-only
 #: legacy MCP entry") and the project's copy keeps loading.
 OFF: dict[str, Any] = {"type": "local", "command": ["chassis", "mem", "mcp"], "enabled": False}
-PLAN_MODE = "plan"
 REASONING = "reasoning"
 WORKER = "worker"
 #: Actions that touch the machine or the network: each one asks the user.
@@ -61,9 +60,6 @@ def permission_rules(
     """The ``permission`` object for one chassis permission mode and session kind."""
     if no_tools:
         return {"*": "deny"}
-    if permission_mode == PLAN_MODE:
-        # Plan-like: deny everything that is not a read or a search.
-        return {"*": "deny", "read": "allow", "grep": "allow", "glob": "allow"}
     if permission_mode == "auto":
         rules: dict[str, Any] = {**dict.fromkeys(ASK_ACTIONS, "allow"), **CODE_MODE}
         if kind == WORKER:

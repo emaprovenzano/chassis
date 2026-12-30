@@ -649,8 +649,7 @@
               "enum": [
                 "default",
                 "acceptEdits",
-                "auto",
-                "plan"
+                "auto"
               ],
               "type": "string"
             },
@@ -1222,8 +1221,7 @@
                 "enum": [
                   "default",
                   "acceptEdits",
-                  "auto",
-                  "plan"
+                  "auto"
                 ],
                 "type": "string"
               },
@@ -2219,8 +2217,7 @@
             "enum": [
               "default",
               "acceptEdits",
-              "auto",
-              "plan"
+              "auto"
             ],
             "title": "Mode",
             "type": "string"
@@ -2238,8 +2235,7 @@
             "enum": [
               "default",
               "acceptEdits",
-              "auto",
-              "plan"
+              "auto"
             ],
             "title": "Mode",
             "type": "string"

@@ -93,7 +93,7 @@ def test_connections_endpoint_never_leaks_env(
             "mcp_http": True,
             "system_prompt": False,
             "modes": ["default", "plan"],
-            "permission_modes": ["default", "auto", "plan"],
+            "permission_modes": ["default", "auto"],
             "write_guard": "policy",
         },
         "harness_verified": True,
@@ -310,7 +310,7 @@ def _with_accept_edits(
     def info(connection):  # noqa: ANN001, ANN202
         row = original(connection)
         if connection.id == connection_id:
-            row.capabilities.permission_modes = ["default", "acceptEdits", "plan"]
+            row.capabilities.permission_modes = ["default", "acceptEdits", "auto"]
         return row
 
     monkeypatch.setattr(catalog, "info", info)
@@ -671,6 +671,17 @@ def test_permission_mode_change(client: TestClient, fake_engine: FakeEngine) -> 
     assert fake_engine.sessions[0].permission_modes == ["acceptEdits"]
     invalid = client.post(f"/api/sessions/{session_id}/permission-mode", json={"mode": "yolo"})
     assert invalid.status_code == 422
+    plan = client.post(f"/api/sessions/{session_id}/permission-mode", json={"mode": "plan"})
+    assert plan.status_code == 422
+
+
+def test_a_new_session_refuses_plan_as_a_permission_mode(client: TestClient) -> None:
+    response = client.post(
+        "/api/sessions",
+        json={"connection": "deepseek", "permission_mode": "plan"},
+    )
+
+    assert response.status_code == 422
 
 
 def test_unknown_session_is_404(client: TestClient) -> None:

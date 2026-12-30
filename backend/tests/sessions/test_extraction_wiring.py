@@ -78,7 +78,7 @@ def test_the_headless_session_has_no_tools_no_run_and_is_no_worker(
     config: EngineConfig = fake_engine.start_calls[-1]
     assert session is fake_engine.sessions[-1]
     assert (config.no_tools, config.write_roots, config.mcp_servers) == (True, (), {})
-    assert config.context_block is None and config.permission_mode == "plan"
+    assert config.context_block is None and config.permission_mode == "default"
     assert "chassis-mem" in config.disabled_mcp and config.kind == "extraction"
     after = (
         sorted(p.name for p in settings.runs_dir.glob("*")) if settings.runs_dir.exists() else []
@@ -89,15 +89,15 @@ def test_the_headless_session_has_no_tools_no_run_and_is_no_worker(
 
 
 def test_the_harness_policies_deny_every_tool_of_a_session_without_tools() -> None:
-    config = EngineConfig(cwd=Path("."), model="m", permission_mode="plan", no_tools=True)
+    config = EngineConfig(cwd=Path("."), model="m", permission_mode="default", no_tools=True)
 
     rules = claude.permission_rules(config)
     assert rules == {"deny": list(claude.NO_TOOLS)}
     assert {"Bash", "Edit", "Write", "Read", "mcp__chassis", "mcp__chassis-mem"} <= set(
         rules["deny"]
     )
-    assert opencode_policy.permission_rules("plan", None, no_tools=True) == {"*": "deny"}
-    document = json.loads(opencode_policy.config_content("plan", None, no_tools=True))
+    assert opencode_policy.permission_rules("default", None, no_tools=True) == {"*": "deny"}
+    document = json.loads(opencode_policy.config_content("default", None, no_tools=True))
     assert document["permission"] == {"*": "deny"}
 
 

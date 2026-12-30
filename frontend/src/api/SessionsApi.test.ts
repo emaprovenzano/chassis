@@ -62,7 +62,7 @@ function respond(url: string, method: string): unknown {
     return { status: "accepted" };
   }
   if (url.endsWith("/permission-mode")) {
-    return { mode: "plan" };
+    return { mode: "auto" };
   }
   if (/\/approvals\/[^/]+$/.test(url)) {
     return { approval_id: "ap-1", decision: "allow" };
@@ -146,12 +146,12 @@ describe("sessions client", () => {
       JSON.parse(requestCall("POST", "/api/sessions/S-1/interrupt").body ?? "")
     ).toEqual({});
 
-    await api.setPermissionMode("S-1", "plan");
+    await api.setPermissionMode("S-1", "auto");
     expect(
       JSON.parse(
         requestCall("POST", "/api/sessions/S-1/permission-mode").body ?? ""
       )
-    ).toEqual({ mode: "plan" });
+    ).toEqual({ mode: "auto" });
 
     await api.resolveApproval("S-1", "ap-1", "allow_always", "trusted");
     expect(

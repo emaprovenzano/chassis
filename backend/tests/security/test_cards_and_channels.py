@@ -208,15 +208,15 @@ def test_a_new_mode_stops_an_agent_that_reads_it_at_the_start(tmp_path: Path) ->
         await live.send("interrupt me")
         await until(live.is_busy)
         with pytest.raises(TurnInProgress):
-            await env.manager.set_permission_mode(session, "plan")
+            await env.manager.set_permission_mode(session, "acceptEdits")
         assert live.permission_mode == "default"
         await env.manager.interrupt(session)
         await until(lambda: not live.is_busy())
 
-        await env.manager.set_permission_mode(session, "plan")
+        await env.manager.set_permission_mode(session, "acceptEdits")
         assert engine.closed and engine.permission_modes == []
         again = env.fake.sessions[1]
-        assert again.config.permission_mode == "plan"
+        assert again.config.permission_mode == "acceptEdits"
         assert again.config.resume_session_id == live.engine_session_id
         assert live.is_live()
         await env.manager.send(session, "go on")
@@ -235,7 +235,7 @@ def test_a_mode_change_never_shows_the_session_closed(tmp_path: Path) -> None:
         sent: list[dict] = []
         live._broadcast = sent.append
 
-        change = asyncio.create_task(env.manager.set_permission_mode(session, "plan"))
+        change = asyncio.create_task(env.manager.set_permission_mode(session, "acceptEdits"))
         message = asyncio.create_task(env.manager.send(session, "hello"))
         await asyncio.gather(change, message)
 
@@ -258,12 +258,12 @@ def test_a_mode_change_that_cannot_restart_the_agent_leaves_the_session_to_resum
         env.fake.sessions[0].mode_at_start = True
         env.fake.start_error = RuntimeError("no agent")
 
-        await env.manager.set_permission_mode(session, "plan")
+        await env.manager.set_permission_mode(session, "acceptEdits")
         assert not live.is_live() and live.status == "idle" and live.error is None
 
         env.fake.start_error = None
         await env.manager.send(session, "hello")
-        assert env.fake.sessions[1].config.permission_mode == "plan"
+        assert env.fake.sessions[1].config.permission_mode == "acceptEdits"
 
     asyncio.run(scenario())
 

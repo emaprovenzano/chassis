@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from ..acp.jsonrpc import AcpError, AcpProtocolError
-from .acp_common import MODE_FALLBACKS, MODE_PLAN, AcpStartError
+from .acp_common import MODE_FALLBACKS, MODE_PLAN, READ_ONLY_MODE, AcpStartError
 from .base import EngineConfig, SessionCapabilities
 from .profiles.base import HarnessProfile
 
@@ -17,7 +17,7 @@ EFFORT_ID = "effort"
 EFFORT_CATEGORY = "thought_level"
 
 
-def _choose_mode(modes: dict[str, Any] | None, permission_mode: str) -> tuple[str | None, bool]:
+def _choose_mode(modes: dict[str, Any] | None) -> tuple[str | None, bool]:
     """Mode id to use and whether it differs from the agent's current mode."""
     if not isinstance(modes, dict):
         return None, False
@@ -30,11 +30,6 @@ def _choose_mode(modes: dict[str, Any] | None, permission_mode: str) -> tuple[st
         return None, False
     current = modes.get("currentModeId")
     current = current if isinstance(current, str) else None
-    if permission_mode == MODE_PLAN:
-        for mode in available:
-            if _is_plan(mode):
-                return mode["id"], mode["id"] != current
-        return None, False
     if current is not None and not _is_plan({"id": current}):
         return current, False
     for wanted in MODE_FALLBACKS:
@@ -67,7 +62,7 @@ def agent_mode(mode: str, modes: Any, profile: HarnessProfile) -> str:
     if profile.mode_id("acceptEdits", ids) is not None:
         return "acceptEdits"
     if isinstance(modes, dict):
-        chosen, _switch = _choose_mode(modes, "acceptEdits")
+        chosen, _switch = _choose_mode(modes)
         if chosen is not None and (
             chosen == "acceptEdits" or profile.mode_id("acceptEdits", (chosen,)) is not None
         ):
@@ -76,36 +71,22 @@ def agent_mode(mode: str, modes: Any, profile: HarnessProfile) -> str:
 
 
 def _is_plan(mode: dict[str, Any]) -> bool:
+    """Plan-like id or name: kept to leave an agent's own plan mode and to pick a read-only mode
+    for a session without tools; ``plan`` is no longer a chassis permission mode."""
     name = mode.get("name")
     return mode.get("id") == MODE_PLAN or (isinstance(name, str) and MODE_PLAN in name.lower())
 
 
-def _config_mode_value(option: dict[str, Any] | None, permission_mode: str) -> str | None:
+def _config_mode_value(option: dict[str, Any] | None) -> str | None:
     """Mode value to set on a ``mode`` config option, or ``None`` when it offers none."""
     if not isinstance(option, dict):
         return None
     values = _select_values(option)
-    if permission_mode == MODE_PLAN:
-        for value, name in values.items():
-            if value == MODE_PLAN or MODE_PLAN in name.lower():
-                return value
-        return None
     for wanted in MODE_FALLBACKS:
         if wanted in values:
             return wanted
     current = option.get("currentValue")
     return current if isinstance(current, str) and current else None
-
-
-def _mode_ids(modes: dict[str, Any] | None) -> str:
-    if not isinstance(modes, dict):
-        return "none"
-    ids = [
-        str(mode.get("id"))
-        for mode in modes.get("availableModes") or ()
-        if isinstance(mode, dict) and mode.get("id")
-    ]
-    return ", ".join(ids) if ids else "none"
 
 
 def _select_values(option: dict[str, Any]) -> dict[str, str]:
@@ -130,6 +111,19 @@ def _select_values(option: dict[str, Any]) -> dict[str, str]:
         else:
             add(entry)
     return values
+
+
+def _read_only_option_value(option: dict[str, Any] | None) -> str | None:
+    """A read-only or plan value of a ``mode`` config option, preferring ``read-only``."""
+    if not isinstance(option, dict):
+        return None
+    values = _select_values(option)
+    if READ_ONLY_MODE in values:
+        return READ_ONLY_MODE
+    for value, name in values.items():
+        if _is_plan({"id": value, "name": name}):
+            return value
+    return None
 
 
 def find_option(options: list[dict[str, Any]], key: str) -> dict[str, Any] | None:
@@ -254,49 +248,89 @@ class AcpSettings:
         await self._warn(f"{name} not applied on resume", reason)
 
     async def _apply_mode(self, resumed: bool) -> None:
-        """Set the mode through ``session/set_mode`` or the agent's mode config option."""
+        """Set the mode through ``session/set_mode`` or the agent's mode config option.
+
+        A session without tools whose profile does not enforce that policy itself (Claude and
+        OpenCode do) starts only in a read-only or plan mode; anything else would let the agent
+        write the memory notes directly.
+        """
+        if self._config.no_tools and not self._profile.enforces_no_tools:
+            await self._apply_read_only_mode()
+            return
         mode = agent_mode(self.permission_mode, self.modes, self._profile)
         if await self._profile_mode(mode):
             return
-        mode_id, switch = _choose_mode(self.modes, mode)
+        mode_id, switch = _choose_mode(self.modes)
         if mode_id is not None:
             if switch:
                 await self._switch_mode(mode_id)
             return
         option = self._find_mode_option()
-        value = _config_mode_value(option, mode)
+        value = _config_mode_value(option)
         if option is None or value is None:
-            if mode == MODE_PLAN:
-                await self._setting_skipped(resumed, "plan mode", self._no_plan_message())
             return
         if option.get("currentValue") == value:
             return
         try:
             await self._set_option(option, value, name="mode")
         except AcpStartError as exc:
-            if mode == MODE_PLAN:
-                await self._setting_skipped(resumed, "plan mode", str(exc))
-            elif not resumed:
+            if not resumed:
                 raise
-            else:
-                await self._warn("mode not applied on resume", str(exc))
+            await self._warn("mode not applied on resume", str(exc))
+
+    async def _apply_read_only_mode(self) -> None:
+        """Put a session without tools in a read-only or plan mode, or refuse to start."""
+        mode_id = self._read_only_mode_id()
+        if mode_id is not None:
+            current = self.modes.get("currentModeId") if self.modes is not None else None
+            if current != mode_id:
+                try:
+                    await self._switch_mode(mode_id)
+                except AcpError as exc:
+                    raise AcpStartError(f"cannot set {mode_id}: {exc}") from exc
+            return
+        option = self._find_mode_option()
+        value = _read_only_option_value(option)
+        if option is not None and value is not None:
+            if option.get("currentValue") != value:
+                await self._set_option(option, value, name="mode")
+            return
+        raise AcpStartError(
+            f"{self._label} has no read-only mode, so it cannot write the memory notes: "
+            "choose another agent in Settings > Memory"
+        )
+
+    def _read_only_mode_id(self) -> str | None:
+        if not isinstance(self.modes, dict):
+            return None
+        available = [
+            mode
+            for mode in self.modes.get("availableModes") or ()
+            if isinstance(mode, dict) and isinstance(mode.get("id"), str) and mode["id"]
+        ]
+        for mode in available:
+            if mode.get("id") == READ_ONLY_MODE:
+                return READ_ONLY_MODE
+        for mode in available:
+            if _is_plan(mode):
+                mode_id = mode.get("id")
+                return mode_id if isinstance(mode_id, str) else None
+        return None
 
     async def set_permission_mode(self, mode: str) -> None:
         self.permission_mode = mode
         effective = agent_mode(mode, self.modes, self._profile)
         if await self._profile_mode(effective):
             return
-        mode_id, switch = _choose_mode(self.modes, effective)
+        mode_id, switch = _choose_mode(self.modes)
         if mode_id is not None:
             if switch:
                 await self._switch_mode(mode_id)
             return
         # Some agents (OpenCode) advertise the mode as a session config option, not as modes.
         option = self._find_mode_option()
-        value = _config_mode_value(option, effective)
+        value = _config_mode_value(option)
         if option is None or value is None:
-            if effective == MODE_PLAN:
-                raise AcpProtocolError(self._no_plan_message())
             return
         await self._set_option(option, value, name="mode")
 
@@ -323,12 +357,6 @@ class AcpSettings:
         await self._request("session/set_mode", {"sessionId": self.session_id, "modeId": mode_id})
         if self.modes is not None:
             self.modes = {**self.modes, "currentModeId": mode_id}
-
-    def _no_plan_message(self) -> str:
-        return (
-            f"{self._label} advertises no plan mode (modes: {_mode_ids(self.modes)}; "
-            f"config options: {self._option_ids()}); choose another permission mode"
-        )
 
     def _find_mode_option(self) -> dict[str, Any] | None:
         for option in self.options:

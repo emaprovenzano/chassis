@@ -33,10 +33,8 @@ def test_accept_edits_does_not_widen_permissions() -> None:
     assert permission_rules("acceptEdits") == permission_rules("default")
 
 
-def test_plan_denies_everything_but_reads_and_searches() -> None:
-    rules = permission_rules("plan")
-
-    assert rules == {"*": "deny", "read": "allow", "grep": "allow", "glob": "allow"}
+def test_plan_is_not_a_special_policy_mode() -> None:
+    assert permission_rules("plan") == permission_rules("default")
 
 
 def test_the_policy_is_merged_over_an_inherited_config_content() -> None:
@@ -60,13 +58,6 @@ def test_an_inherited_catch_all_string_is_kept_for_actions_we_do_not_name() -> N
 
     assert document["permission"]["*"] == "allow"
     assert document["permission"]["edit"] == "ask"
-
-
-def test_plan_mode_overrides_an_inherited_catch_all() -> None:
-    document = json.loads(config_content("plan", json.dumps({"permission": "allow"})))
-
-    assert document["permission"]["*"] == "deny"
-    assert document["permission"]["read"] == "allow"
 
 
 def test_unreadable_or_non_object_values_are_ignored() -> None:
@@ -156,17 +147,6 @@ def test_a_worker_session_does_not_get_the_worktrees(tmp_path) -> None:
     assert document["permission"]["external_directory"] == "ask"
 
 
-def test_plan_mode_ignores_the_read_roots(tmp_path) -> None:
-    root = tmp_path / "worktrees"
-    document = json.loads(config_content("plan", kind="reasoning", read_roots=(root,)))
-    assert document["permission"] == {
-        "*": "deny",
-        "read": "allow",
-        "grep": "allow",
-        "glob": "allow",
-    }
-
-
 def test_a_worker_session_edits_without_a_card_but_memory_and_context_stay_denied(
     tmp_path,
 ) -> None:
@@ -202,14 +182,6 @@ def test_a_worker_session_reads_without_a_card_inside_the_projects_own_roots(tmp
         f"{worktrees}/**": "allow",
         f"{meta}/**": "allow",
     }
-
-
-def test_plan_mode_is_the_same_for_both_kinds(tmp_path) -> None:
-    reasoning = json.loads(config_content("plan", kind="reasoning", meta_dir=tmp_path / "m"))
-    worker = json.loads(config_content("plan", kind="worker", meta_dir=tmp_path / "m"))
-    assert reasoning["permission"] == worker["permission"]
-    assert reasoning["permission"]["*"] == "deny"
-    assert reasoning["permission"]["read"] == "allow"
 
 
 def test_an_inherited_edit_map_is_merged_with_ours_winning(tmp_path) -> None:

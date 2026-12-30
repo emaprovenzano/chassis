@@ -89,33 +89,42 @@ def test_claude_params_say_what_they_carry_without_side_effects(tmp_path: Path) 
     assert params["_meta"]["claudeCode"]["options"] == {
         "env": {"A": "1"},
         "model": "opus",
-        "settings": {"autoMemoryEnabled": False},
+        "settings": {
+            "autoMemoryEnabled": False,
+            "permissions": {"deny": ["EnterPlanMode"]},
+        },
     }
     assert params["systemPrompt"]["content"] == [{"type": "text", "text": "be brief"}]
     assert "systemPrompt" not in profile.session_params(cfg, SessionCapabilities())
 
 
-def test_claude_modes_use_the_agents_own_names_except_plan() -> None:
+def test_claude_and_opencode_enforce_no_tools_in_their_profiles() -> None:
+    assert ClaudeProfile().enforces_no_tools is True
+    assert OpenCodeProfile().enforces_no_tools is True
+    assert GenericProfile().enforces_no_tools is False
+    assert AntigravityProfile().enforces_no_tools is False
+
+
+def test_claude_modes_use_the_agents_own_names() -> None:
     profile = ClaudeProfile()
     modes = ("default", "acceptEdits", "plan")
 
     assert profile.mode_id("acceptEdits", modes) == "acceptEdits"
-    assert profile.mode_id("plan", modes) is None
+    assert profile.mode_id("plan", modes) == "plan"
     assert profile.mode_id("bypassPermissions", modes) is None
 
 
 def test_permission_modes_are_only_the_ones_the_agent_really_has() -> None:
-    assert ClaudeProfile().permission_modes(
+    claude = ClaudeProfile().permission_modes(
         ("default", "acceptEdits", "plan", "auto", "bypassPermissions")
-    ) == ("default", "acceptEdits", "auto", "plan")
-    assert OpenCodeProfile().permission_modes(("build", "plan")) == (
-        "default",
-        "auto",
-        "plan",
     )
+    assert claude == ("default", "acceptEdits", "auto")
+    opencode = OpenCodeProfile().permission_modes(("build", "plan"))
+    assert opencode == ("default", "auto")
     assert GenericProfile().permission_modes(
         ("read-only", "workspace-write", "agent", "agent-full-access")
     ) == ("default", "auto")
+    assert all("plan" not in modes for modes in (claude, opencode))
 
 
 def test_antigravity_modes_use_its_own_ids_and_never_auto() -> None:
@@ -128,7 +137,7 @@ def test_antigravity_modes_use_its_own_ids_and_never_auto() -> None:
     # each id only when agy offers it; anything else keeps the generic rule
     assert profile.mode_id("default", ("auto",)) is None
     assert profile.mode_id("acceptEdits", ("default", "auto", "plan")) is None
-    assert profile.permission_modes(modes) == ("default", "acceptEdits", "auto", "plan")
+    assert profile.permission_modes(modes) == ("default", "acceptEdits", "auto")
     assert profile.permission_modes(("default", "accept-edits", "auto")) == (
         "default",
         "acceptEdits",
@@ -465,7 +474,8 @@ def test_opencode_restricted_disables_the_project_config(tmp_path: Path) -> None
 
 def test_auto_is_offered_for_every_profile() -> None:
     for profile in (ClaudeProfile(), OpenCodeProfile(), AntigravityProfile()):
-        assert "auto" in profile.permission_modes(("default", "acceptEdits", "plan"))
+        modes = profile.permission_modes(("default", "acceptEdits", "plan"))
+        assert "auto" in modes and "plan" not in modes
 
 
 def test_auto_runs_agents_in_accept_edits_only_when_they_have_it() -> None:
@@ -473,7 +483,7 @@ def test_auto_runs_agents_in_accept_edits_only_when_they_have_it() -> None:
     assert agent_mode("auto", ("default", "accept-edits"), AntigravityProfile()) == "acceptEdits"
     assert agent_mode("auto", ("default", "plan"), ClaudeProfile()) == "default"
     assert agent_mode("auto", ("build", "plan"), OpenCodeProfile()) == "default"
-    for mode in ("default", "acceptEdits", "plan"):
+    for mode in ("default", "acceptEdits"):
         assert agent_mode(mode, ("build", "plan"), OpenCodeProfile()) == mode
 
 

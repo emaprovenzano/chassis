@@ -284,7 +284,7 @@ describe("NewSessionForm", () => {
     renderForm();
 
     fireEvent.click(screen.getByRole("tab", { name: "Worker" }));
-    pickOption("Permission mode", "Plan");
+    pickOption("Permission mode", "Accept edits");
 
     fireEvent.change(screen.getByLabelText("Message"), {
       target: { value: "go" },
@@ -292,7 +292,7 @@ describe("NewSessionForm", () => {
     fireEvent.keyDown(screen.getByLabelText("Message"), { key: "Enter" });
     await waitFor(() => expect(createSession).toHaveBeenCalled());
     expect(createSession).toHaveBeenCalledWith(
-      expect.objectContaining({ permission_mode: "plan" })
+      expect.objectContaining({ permission_mode: "acceptEdits" })
     );
   });
 
