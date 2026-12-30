@@ -69,7 +69,7 @@ async function filesFromDrop(
       hasFolder = true;
       continue;
     }
-    if (entry.isFile) {
+    if (entry.isFile && typeof (entry as FileSystemFileEntry).file === "function") {
       const file = await new Promise<File | null>((resolve) => {
         (entry as FileSystemFileEntry).file(
           (found) => resolve(found),
@@ -161,7 +161,7 @@ export default function ComposerBox({
     event.target.value = "";
   }
 
-  function pasteFiles(event: ClipboardEvent<HTMLTextAreaElement>) {
+  function pasteFiles(event: ClipboardEvent<HTMLDivElement>) {
     const clipboard = event.clipboardData;
     const files = clipboard?.files;
     if (!files || files.length === 0) {
@@ -219,6 +219,7 @@ export default function ComposerBox({
   return (
     <div
       className={boxClass}
+      onPaste={pasteFiles}
       onDragEnter={dragOver}
       onDragOver={dragOver}
       onDragLeave={dragLeave}
@@ -306,7 +307,6 @@ export default function ComposerBox({
           }}
           onSelect={(event) => sug.setCaret(event.currentTarget.selectionStart)}
           onKeyDown={onKeyDown}
-          onPaste={pasteFiles}
         />
       </div>
       <div className={barClass}>

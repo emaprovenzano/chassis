@@ -24,6 +24,8 @@ EXEMPT = frozenset({"core.safefs", "core.atomic"})
 ALLOWED: dict[str, str] = {
     "__main__": "the missing standard streams when started without a console",
     "appwindow": "the desktop window's storage folder",
+    "attachments.repository": "attachment drafts and session copies in the state folder",
+    "attachments.service": "the upload temp file and session copies in the state folder",
     "launchers": "the desktop launcher entry, shortcuts, the app bundle and their icons",
     "window": "the window's server file",
     "commands.launcher": "the launcher's log file",

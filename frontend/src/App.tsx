@@ -22,6 +22,21 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+  // A file dropped outside a composer does nothing: the page must never leave chassis for it.
+  useEffect(() => {
+    function block(event: DragEvent) {
+      const types = event.dataTransfer ? Array.from(event.dataTransfer.types) : [];
+      if (types.includes("Files") || (event.dataTransfer?.files?.length ?? 0) > 0) {
+        event.preventDefault();
+      }
+    }
+    window.addEventListener("dragover", block);
+    window.addEventListener("drop", block);
+    return () => {
+      window.removeEventListener("dragover", block);
+      window.removeEventListener("drop", block);
+    };
+  }, []);
   return (
     <>
       <RouterBridge />
