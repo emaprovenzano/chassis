@@ -52,3 +52,38 @@ def test_an_explicit_request_to_save_is_written_not_queued() -> None:
     )
     assert rule in instructions.builtin()
     assert rule in prompts.load("orchestrator")
+
+
+REPORT_FIELDS = [
+    "STATUS",
+    "BRANCH",
+    "FILES",
+    "TESTS",
+    "DEVIATIONS",
+    "NOT VERIFIED",
+    "MEMORY",
+    "QUESTIONS",
+]
+
+
+def _report_fields(text: str) -> list[str]:
+    import re
+
+    pattern = re.compile(r"^\s*(" + "|".join(REPORT_FIELDS) + r"):", re.MULTILINE)
+    return pattern.findall(text)
+
+
+def test_the_report_template_matches_between_the_instructions_and_the_tool() -> None:
+    import asyncio
+
+    from chassis.tools.registry import ToolContext
+    from chassis.tools.server import build_server
+
+    ctx = ToolContext(session_id="W-1", kind="worker", channels=object())
+    server = build_server(lambda: ctx, name="test")
+    tools = asyncio.run(server.list_tools())
+    description = next(tool.description for tool in tools if tool.name == "report_done") or ""
+
+    assert _report_fields(instructions.builtin()) == REPORT_FIELDS
+    assert _report_fields(description) == _report_fields(instructions.builtin())
+    assert "do nothing else after it" in instructions.builtin()

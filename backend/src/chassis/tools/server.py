@@ -393,9 +393,18 @@ def register_channel_tools(
     async def report_done(text: str) -> CallToolResult:
         """Your final report: the job is finished. Send it to the session that opened you.
 
-        Use the template STATUS / FILES / TESTS / MEMORY / QUESTIONS, short, and do nothing else
-        after this call: the lead checks the result, then closes you or tells you what is missing.
-        MEMORY: the facts worth remembering, one per line, or none; the lead records them.
+        One line per item (short lists allowed), `none` when there is nothing:
+        STATUS: done | partial | blocked
+        BRANCH: branch and commits (short hash and subject)
+        FILES: created or changed paths
+        TESTS: every command run with its numbers; for a fix, the test seen failing before it
+        DEVIATIONS: what differs from the spec and why
+        NOT VERIFIED: what was not checked, and why
+        MEMORY: facts worth remembering, one per line
+        QUESTIONS: open doubts
+
+        Do nothing else after this call: the lead checks the result, then closes you or tells
+        you what is missing. The lead records the MEMORY lines.
         """
         outcome = await Tools(resolve()).report_done(text)
         return reply(outcome.payload, error=outcome.is_error)
