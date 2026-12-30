@@ -16,8 +16,11 @@ memory that lives in your repo.
 - **Memory that stays with the project.** Decisions, open work and context are plain Markdown in the
   project's `.chassis/` folder, under git. What one agent learns, the next one reads.
 - **You decide how much to trust.** In a restricted project agents ask before they act. In a trusted
-  one, workers run on their own and the lead still asks. chassis does not sandbox agents: they run
-  as you. The server listens on your machine only.
+  one, workers run on their own and you choose how each session works: Ask, Accept edits (where the
+  agent has it) or Auto. chassis does not sandbox agents: they run as you. The server listens on
+  your machine only.
+- **Files and questions in the chat.** Attach images, PDFs and any other file, and answer an agent's
+  questions with a click.
 
 ## Install
 
