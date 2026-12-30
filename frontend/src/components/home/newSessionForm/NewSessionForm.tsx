@@ -194,6 +194,7 @@ export default function NewSessionForm({
   const connectionDefault = connections.find(
     (item) => item.id === connectionId
   );
+  const autoReview = connectionDefault?.capabilities?.auto_review === true;
   const sug = useComposerSuggestions(draft, setDraft, textareaRef, {
     commands: connectionDefault?.commands ?? [],
     source: connectionDefault?.harness_label,
@@ -504,13 +505,13 @@ export default function NewSessionForm({
               )}
               <Select
                 label={t("chat:composer.permissionMode")}
-                title={permissionModeHint(permissionMode)}
+                title={permissionModeHint(permissionMode, autoReview)}
                 icon={<ShieldCheck className="ic" aria-hidden="true" />}
                 value={permissionMode}
                 options={permissionModes.map((item) => ({
                   value: item,
                   label: permissionModeLabel(item),
-                  title: permissionModeHint(item),
+                  title: permissionModeHint(item, autoReview),
                 }))}
                 onChange={(next) =>
                   setPermissionOverride(next as PermissionMode)

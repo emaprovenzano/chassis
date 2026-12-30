@@ -233,11 +233,11 @@ export default function Composer({
               value={mode}
               disabled={savingMode}
               icon={<ShieldCheck className="ic" aria-hidden="true" />}
-              title={permissionModeHint(mode)}
+              title={permissionModeHint(mode, summary.auto_review)}
               options={modes.map((item) => ({
                 value: item,
                 label: permissionModeLabel(item),
-                title: permissionModeHint(item),
+                title: permissionModeHint(item, summary.auto_review),
               }))}
               onChange={(next) => void changeMode(next as PermissionMode)}
             />

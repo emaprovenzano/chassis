@@ -205,6 +205,8 @@ class RunSummary(RunMeta):
     awaiting_reply: bool = False
     #: The shell command that continues this session in the harness's own CLI, when it has one.
     resume_command: str | None = None
+    #: Automatic in this session runs under the agent's own reviewer right now.
+    auto_review: bool = False
 
 
 class ChassisEvent(BaseModel):

@@ -104,14 +104,19 @@ async def resume_run(
         raise HTTPException(status_code=400, detail=str(exc)) from None
 
 
+def _live_summary(manager: SessionManager | None, summary: RunSummary) -> RunSummary:
+    session = manager.maybe_get(summary.run_id) if manager is not None else None
+    return session.with_auto_review(summary) if session is not None else summary
+
+
 @router.get("/api/runs", response_model=list[RunSummary])
-def list_runs(registry: Registry) -> list[RunSummary]:
-    return registry.list()
+def list_runs(registry: Registry, manager: Manager) -> list[RunSummary]:
+    return [_live_summary(manager, summary) for summary in registry.list()]
 
 
 @router.get("/api/runs/{run_id}", response_model=RunSummary)
-def get_run(run_id: str, registry: Registry) -> RunSummary:
-    return or_404(registry.summary, run_id)
+def get_run(run_id: str, registry: Registry, manager: Manager) -> RunSummary:
+    return _live_summary(manager, or_404(registry.summary, run_id))
 
 
 @router.get("/api/runs/{run_id}/events", response_model=list[ChassisEvent])

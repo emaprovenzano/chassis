@@ -150,6 +150,7 @@
     "ask": "Ask",
     "acceptEdits": "Accept edits",
     "auto": "Auto",
+    "autoReviewed": "The agent reviews risky actions by itself and asks you only when it is stopped. Reviews may use some of your plan.",
     "autoNeverAsks": "Never asks: every action runs with your own permissions, even outside the project.",
     "askBeforeEditsAnd": "Ask before edits and commands (some agents run read-only commands without asking)",
     "autoApproveFileEdits": "Auto-approve file edits; other commands still ask"

@@ -343,7 +343,11 @@ class Session:
             await self._broadcast_summary()
 
     async def summary(self) -> RunSummary:
-        return await asyncio.to_thread(self._registry.summary, self.id)
+        return self.with_auto_review(await asyncio.to_thread(self._registry.summary, self.id))
+
+    def with_auto_review(self, summary: RunSummary) -> RunSummary:
+        """The summary with the live engine's reviewer state for the UI."""
+        return summary.model_copy(update={"auto_review": self._reviewed()})
 
     def is_live(self) -> bool:
         """Whether an engine is currently attached to this session."""
@@ -491,6 +495,7 @@ class Session:
         self._write_meta()
         if engine is not None:
             await engine.set_permission_mode(mode)
+        await self._broadcast_summary()
 
     async def _restart_engine(self) -> None:
         """Resume the conversation in a new process, which reads the new policy at its start.
@@ -647,6 +652,11 @@ class Session:
             self._timing.log()
             log_turn_end(self.id, payload, self._turn_started)
             self._turn_started = None
+        if isinstance(update, dict) and update.get("sessionUpdate") in (
+            "current_mode_update",
+            "config_option_update",
+        ):
+            await self._broadcast_summary()
         await self._refresh_status()
         await self._refresh_subagents(payload)
         if payload.get("type") in ("result", "turn_end"):
@@ -818,7 +828,8 @@ class Session:
             summary = await asyncio.to_thread(self._registry.summary, self.id)
         except (ValueError, FileNotFoundError):
             return
-        self._broadcast({"type": "summary", "summary": summary.model_dump(mode="json")})
+        safe = self.with_auto_review(summary)
+        self._broadcast({"type": "summary", "summary": safe.model_dump(mode="json")})
 
     def _write_meta(self) -> None:
         self._runlog.write_meta(session_meta(self))

@@ -114,3 +114,36 @@ def test_a_stored_auto_stays_auto_when_the_project_is_trusted(
 
     assert session.permission_mode == "auto"
     assert asyncio.run(session.summary()).permission_mode == "auto"
+
+
+def test_the_summary_reports_the_live_reviewer_state(
+    settings: Settings, catalog: ConnectionCatalog, fake_engine: FakeEngine
+) -> None:
+    manager = _manager(settings, catalog, fake_engine, trusted=True)
+    created = asyncio.run(
+        manager.create(kind="worker", connection="deepseek", model="deepseek-v4-flash")
+    )
+    session = manager.get(created.run_id)
+
+    assert created.auto_review is False
+    fake_engine.sessions[-1].reviewed = True
+    assert asyncio.run(session.summary()).auto_review is True
+    summary, _, _ = asyncio.run(manager.snapshot(created.run_id))
+    assert summary.auto_review is True
+    fake_engine.sessions[-1].reviewed = False
+    assert asyncio.run(session.summary()).auto_review is False
+
+
+def test_the_runs_api_reports_the_live_reviewer_state(client, fake_engine) -> None:
+    response = client.post(
+        "/api/sessions", json={"connection": "deepseek", "model": "deepseek-v4-flash"}
+    )
+    assert response.status_code == 200, response.text
+    session_id = response.json()["run_id"]
+    assert response.json()["auto_review"] is False
+    fake_engine.sessions[-1].reviewed = True
+    assert client.get(f"/api/runs/{session_id}").json()["auto_review"] is True
+    listed = next(r for r in client.get("/api/runs").json() if r["run_id"] == session_id)
+    assert listed["auto_review"] is True
+    fake_engine.sessions[-1].reviewed = False
+    assert client.get(f"/api/runs/{session_id}").json()["auto_review"] is False

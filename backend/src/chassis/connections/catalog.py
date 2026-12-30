@@ -44,6 +44,7 @@ from .connection import (
     default_context_window,
     file_stamp,
     info_efforts,
+    is_isolated,
     key_helper_command,
     load_connections,
     secret_command,
@@ -96,9 +97,13 @@ class ConnectionCapabilities(BaseModel):
     #: ``policy`` = the agent's own permission rules plus the chassis check on every edit it
     #: asks about: policy, not a sandbox. ``none`` = the agent has no permission modes to ask by.
     write_guard: Literal["policy", "none"] = "policy"
+    #: Automatic uses the agent's own reviewer mode (never for a connection with its own endpoint).
+    auto_review: bool = False
 
 
-def capabilities_of(facts: HarnessFacts | None, profile: HarnessProfile) -> ConnectionCapabilities:
+def capabilities_of(
+    facts: HarnessFacts | None, profile: HarnessProfile, *, isolated: bool = False
+) -> ConnectionCapabilities:
     """The capabilities of a probe; before the first one the conservative default (no fork)."""
     if facts is None:
         return ConnectionCapabilities()
@@ -111,6 +116,7 @@ def capabilities_of(facts: HarnessFacts | None, profile: HarnessProfile) -> Conn
         modes=list(facts.modes),
         permission_modes=list(profile.permission_modes(facts.modes)),
         write_guard="policy" if facts.modes else "none",
+        auto_review=not isolated and profile.review_mode_id(facts.modes) is not None,
     )
 
 
@@ -559,7 +565,9 @@ class ConnectionCatalog:
             available=available,
             reason=reason,
             capabilities=capabilities_of(
-                self._known(connection.id), pick_profile(harness.profile if harness else None)
+                self._known(connection.id),
+                pick_profile(harness.profile if harness else None),
+                isolated=is_isolated(connection),
             ),
             harness_verified=harness.verified if harness is not None else False,
             harness_installed=not missing,

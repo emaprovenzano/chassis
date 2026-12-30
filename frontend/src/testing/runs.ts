@@ -55,6 +55,7 @@ export function makeRun(overrides: Partial<RunSummary> = {}): RunSummary {
     spec: null,
     stopped: null,
     subagents: null,
+    auto_review: false,
     title: null,
     title_by_user: null,
     worktree: null,

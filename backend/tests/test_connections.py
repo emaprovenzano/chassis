@@ -10,6 +10,11 @@ from chassis.connections.catalog import ConnectionCatalog, capabilities_of
 from chassis.connections.connection import UnknownConnection
 from chassis.engines.probe import HarnessFacts
 from chassis.engines.profiles import pick_profile
+from chassis.engines.profiles.antigravity import AntigravityProfile
+from chassis.engines.profiles.claude import ClaudeProfile
+from chassis.engines.profiles.codex import CodexProfile
+from chassis.engines.profiles.generic import GenericProfile
+from chassis.engines.profiles.opencode import OpenCodeProfile
 
 
 def test_capabilities_carry_the_permission_modes_the_agent_really_has() -> None:
@@ -32,6 +37,25 @@ def test_capabilities_carry_the_permission_modes_the_agent_really_has() -> None:
         HarnessFacts(modes=("default", "acceptEdits", "plan")),
         pick_profile("claude"),
     ).permission_modes == ["default", "acceptEdits", "auto"]
+
+
+def test_capabilities_say_whether_automatic_uses_the_agents_reviewer() -> None:
+    claude = ("default", "acceptEdits", "plan", "auto")
+    codex = ("read-only", "workspace-write", "agent", "agent-full-access")
+
+    assert capabilities_of(HarnessFacts(modes=claude), ClaudeProfile()).auto_review is True
+    assert (
+        capabilities_of(HarnessFacts(modes=claude), ClaudeProfile(), isolated=True).auto_review
+        is False
+    )
+    assert capabilities_of(HarnessFacts(modes=codex), CodexProfile()).auto_review is True
+    for profile, modes in (
+        (OpenCodeProfile(), ("build", "plan")),
+        (AntigravityProfile(), ("default", "accept-edits", "auto")),
+        (GenericProfile(), codex),
+    ):
+        assert capabilities_of(HarnessFacts(modes=modes), profile).auto_review is False
+    assert capabilities_of(None, ClaudeProfile()).auto_review is False
 
 
 def test_builtin_profiles_are_available_without_secrets(tmp_path: Path) -> None:
