@@ -353,15 +353,25 @@ class Session:
         self._require_open()
         if self._turn_running:
             raise TurnInProgress(self.id)
-        self.touch()  # before the engine starts: the idle task must not stop it half-resumed
-        async with self._engine_lock:
-            await self._ensure_engine()
-        engine = self._engine
-        if engine is None:  # pragma: no cover - guarded by _ensure_engine
-            raise SessionClosed(self.id)
-        infos = await asyncio.to_thread(self._attachments.resolve, list(attachments))
-        linked = await asyncio.to_thread(self._attachments.link, self.id, infos) if infos else []
+        # Reserved before any await: a second send racing this one is refused at once.
         self._turn_running = True
+        self.touch()  # before the engine starts: the idle task must not stop it half-resumed
+        try:
+            async with self._engine_lock:
+                await self._ensure_engine()
+            engine = self._engine
+            if engine is None:  # pragma: no cover - guarded by _ensure_engine
+                raise SessionClosed(self.id)
+            infos = await asyncio.to_thread(self._attachments.resolve, list(attachments))
+            linked = (
+                await asyncio.to_thread(self._attachments.link, self.id, infos) if infos else []
+            )
+        except BaseException:
+            # Nothing was sent: free the turn and put the status back as it was.
+            self._turn_running = False
+            with contextlib.suppress(BaseException):
+                await self._refresh_status()
+            raise
         self._turn_started = datetime.now(UTC)
         self._turns_sent += 1
         # Only a session with no history at all: a restored one that fails keeps its thread.

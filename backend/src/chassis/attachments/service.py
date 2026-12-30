@@ -128,7 +128,14 @@ class Attachments:
                 try:
                     os.link(source, target)
                 except OSError:
-                    shutil.copy2(source, target)
+                    part = folder / f".{name}.part"
+                    try:
+                        shutil.copy2(source, part)
+                        os.replace(part, target)
+                    except OSError:
+                        with contextlib.suppress(OSError):
+                            part.unlink()
+                        raise
             linked.append(LinkedAttachment(info=info, path=target.resolve()))
         return linked
 
