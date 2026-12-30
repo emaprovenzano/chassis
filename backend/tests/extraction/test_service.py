@@ -24,6 +24,7 @@ from extraction_helpers import (
     write_log,
 )
 
+from chassis.engines.base import PermissionRequest
 from chassis.extraction.service import ExtractionService, cheapest, choose_model
 from chassis.memory.repository import MemoryStore
 from chassis.memory.staging import StagingQueue
@@ -212,6 +213,21 @@ async def test_a_dropped_observation_is_logged_and_counted(
     assert dropped and "text is too long" in dropped[0].getMessage()
     done = [r for r in caplog.records if getattr(r, "event", "") == "run.done"]
     assert done and "dropped=1" in done[0].getMessage()
+
+
+async def test_a_permission_request_during_extraction_is_denied(world: World) -> None:
+    svc = service(world)
+    log(world, turn("a", "b", "ls"), turn("c", "d", "ls"))
+
+    await svc.extract(SESSION, "closed")
+
+    handler = world.sessions[0].handler
+    assert handler is not None
+    decision = await handler(
+        PermissionRequest(tool_name="bash", tool_input={"command": "rm -rf ."}, tool_use_id="t1")
+    )
+    assert decision.behavior == "deny"
+    assert "no tools" in decision.message
 
 
 async def test_the_extractor_file_list_leaves_the_index_out(world: World) -> None:

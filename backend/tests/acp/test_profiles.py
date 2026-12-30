@@ -98,6 +98,13 @@ def test_claude_params_say_what_they_carry_without_side_effects(tmp_path: Path) 
     assert "systemPrompt" not in profile.session_params(cfg, SessionCapabilities())
 
 
+def test_claude_and_opencode_enforce_no_tools_in_their_profiles() -> None:
+    assert ClaudeProfile().enforces_no_tools is True
+    assert OpenCodeProfile().enforces_no_tools is True
+    assert GenericProfile().enforces_no_tools is False
+    assert AntigravityProfile().enforces_no_tools is False
+
+
 def test_claude_modes_use_the_agents_own_names() -> None:
     profile = ClaudeProfile()
     modes = ("default", "acceptEdits", "plan")

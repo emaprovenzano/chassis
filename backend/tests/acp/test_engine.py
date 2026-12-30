@@ -57,6 +57,7 @@ def make_config(
     mcp_servers: dict[str, Any] | None = None,
     fork: bool = False,
     disabled_mcp: tuple[str, ...] = (),
+    no_tools: bool = False,
 ) -> EngineConfig:
     full_env = {"CHASSIS_FAKE_ACP_LOG": str(log or tmp_path / "fake.log")}
     full_env.update(env or {})
@@ -74,6 +75,7 @@ def make_config(
         mcp_servers=mcp_servers or {},
         fork_session=fork,
         disabled_mcp=disabled_mcp,
+        no_tools=no_tools,
     )
 
 
@@ -193,6 +195,186 @@ def test_the_mode_can_come_from_a_config_option(tmp_path: Path) -> None:
     assert calls[0]["configId"] == "mode"
     assert calls[0]["value"] == "build"
     assert "session/set_mode" not in methods(log)
+
+
+def test_a_session_without_tools_sets_read_only_before_the_first_message(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                env={"FAKE_ACP_MODES": "build,read-only", "FAKE_ACP_CURRENT_MODE": "build"},
+                no_tools=True,
+            )
+        )
+        try:
+            await session.send("hello")
+            await collect(session)
+        finally:
+            await session.close()
+
+    run(scenario())
+    order = methods(log)
+    assert order.index("session/set_mode") < order.index("session/prompt")
+    assert params_for(log, "session/set_mode")[0]["modeId"] == "read-only"
+
+
+@pytest.mark.parametrize(
+    ("modes", "expected"),
+    [
+        ("build,plan", "plan"),
+        ("build,read-only,plan", "read-only"),
+        ("build,read-only", "read-only"),
+    ],
+)
+def test_a_session_without_tools_uses_plan_when_read_only_is_missing(
+    tmp_path: Path, modes: str, expected: str
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                env={"FAKE_ACP_MODES": modes, "FAKE_ACP_CURRENT_MODE": "build"},
+                no_tools=True,
+            )
+        )
+        await session.close()
+
+    run(scenario())
+    assert params_for(log, "session/set_mode")[0]["modeId"] == expected
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        ("build,plan", "plan"),
+        ("build,read-only,plan", "read-only"),
+        ("build,read-only", "read-only"),
+    ],
+)
+def test_a_session_without_tools_finds_the_mode_in_the_config_option(
+    tmp_path: Path, values: str, expected: str
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                env={
+                    "FAKE_ACP_MODE_OPTION": "1",
+                    "FAKE_ACP_MODE_VALUES": values,
+                    "FAKE_ACP_CURRENT_MODE": "build",
+                },
+                no_tools=True,
+            )
+        )
+        await session.close()
+
+    run(scenario())
+    calls = params_for(log, "session/set_config_option")
+    assert calls[0]["configId"] == "mode"
+    assert calls[0]["value"] == expected
+    assert "session/set_mode" not in methods(log)
+
+
+@pytest.mark.parametrize(
+    "env",
+    [
+        {"FAKE_ACP_MODES": "build", "FAKE_ACP_CURRENT_MODE": "build"},
+        {
+            "FAKE_ACP_MODE_OPTION": "1",
+            "FAKE_ACP_MODE_VALUES": "build",
+            "FAKE_ACP_CURRENT_MODE": "build",
+        },
+    ],
+)
+def test_a_session_without_tools_and_no_read_only_mode_does_not_start(
+    tmp_path: Path, env: dict[str, str]
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        await acp_engine().start(make_config(tmp_path, log=log, env=env, no_tools=True))
+
+    with pytest.raises(AcpStartError) as caught:
+        run(scenario())
+    assert str(caught.value) == (
+        "fake has no read-only mode, so it cannot write the memory notes: "
+        "choose another agent in Settings > Memory"
+    )
+    assert "session/prompt" not in methods(log)
+
+
+@pytest.mark.parametrize(
+    "env",
+    [
+        {"FAKE_ACP_MODES": "build,read-only", "FAKE_ACP_CURRENT_MODE": "build"},
+        {
+            "FAKE_ACP_MODE_OPTION": "1",
+            "FAKE_ACP_MODE_VALUES": "build,read-only",
+            "FAKE_ACP_CURRENT_MODE": "build",
+        },
+    ],
+)
+def test_a_session_without_tools_does_not_start_when_the_mode_is_refused(
+    tmp_path: Path, env: dict[str, str]
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                env={**env, "FAKE_ACP_REFUSE_MODE": "1"},
+                no_tools=True,
+            )
+        )
+
+    with pytest.raises(AcpStartError):
+        run(scenario())
+    assert "session/prompt" not in methods(log)
+
+
+@pytest.mark.parametrize(
+    "env",
+    [
+        {"FAKE_ACP_MODES": "build,read-only,plan", "FAKE_ACP_CURRENT_MODE": "build"},
+        {
+            "FAKE_ACP_MODE_OPTION": "1",
+            "FAKE_ACP_MODE_VALUES": "build,read-only,plan",
+            "FAKE_ACP_CURRENT_MODE": "build",
+        },
+    ],
+)
+def test_a_normal_session_never_ends_in_read_only_or_plan(
+    tmp_path: Path, env: dict[str, str]
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(tmp_path, log=log, env=env, permission_mode="default")
+        )
+        await session.close()
+
+    run(scenario())
+    assert "session/set_mode" not in methods(log)
+    calls = [
+        call
+        for call in params_for(log, "session/set_config_option")
+        if call.get("configId") == "mode"
+    ]
+    assert calls == []
 
 
 def test_initialize_advertises_no_fs_no_terminal_and_notices(tmp_path: Path) -> None:

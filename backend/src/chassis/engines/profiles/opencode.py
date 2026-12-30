@@ -31,6 +31,7 @@ MODEL_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$")
 class OpenCodeProfile(HarnessProfile):
     #: The policy travels in the environment (``policy.ENV_VAR``).
     mode_at_start = True
+    enforces_no_tools = True
 
     def environment(self, config: EngineConfig, env: dict[str, str]) -> dict[str, str]:
         """The inline permission policy, process-local: no ``opencode.json`` is read or written.

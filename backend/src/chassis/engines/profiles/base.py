@@ -67,6 +67,8 @@ class HarnessProfile:
 
     #: The permission mode is read once, at the start: a new mode needs a new process.
     mode_at_start = False
+    #: The profile's own policy denies every tool of a session without tools (``config.no_tools``).
+    enforces_no_tools = False
 
     def command(self, config: EngineConfig, harness: Harness) -> tuple[str, tuple[str, ...]]:
         """The program to spawn and its arguments: the connection's executable replaces the

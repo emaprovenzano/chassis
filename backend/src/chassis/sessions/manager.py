@@ -208,7 +208,7 @@ class SessionManager:
         _, _, engine_session = await self._launcher.open(
             connection,
             model=model,
-            permission_mode="plan",
+            permission_mode="default",
             cwd=cwd,
             effort=effort,
             kind=EXTRACTION,

@@ -339,6 +339,8 @@ def rate_limit_lines(info: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 class ClaudeProfile(HarnessProfile):
+    enforces_no_tools = True
+
     def __init__(self) -> None:
         self._settings_file: Path | None = None
 

@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from ..acp.jsonrpc import AcpError, AcpProtocolError
-from .acp_common import MODE_FALLBACKS, MODE_PLAN, AcpStartError
+from .acp_common import MODE_FALLBACKS, MODE_PLAN, READ_ONLY_MODE, AcpStartError
 from .base import EngineConfig, SessionCapabilities
 from .profiles.base import HarnessProfile
 
@@ -111,6 +111,19 @@ def _select_values(option: dict[str, Any]) -> dict[str, str]:
         else:
             add(entry)
     return values
+
+
+def _read_only_option_value(option: dict[str, Any] | None) -> str | None:
+    """A read-only or plan value of a ``mode`` config option, preferring ``read-only``."""
+    if not isinstance(option, dict):
+        return None
+    values = _select_values(option)
+    if READ_ONLY_MODE in values:
+        return READ_ONLY_MODE
+    for value, name in values.items():
+        if _is_plan({"id": value, "name": name}):
+            return value
+    return None
 
 
 def find_option(options: list[dict[str, Any]], key: str) -> dict[str, Any] | None:
@@ -235,7 +248,15 @@ class AcpSettings:
         await self._warn(f"{name} not applied on resume", reason)
 
     async def _apply_mode(self, resumed: bool) -> None:
-        """Set the mode through ``session/set_mode`` or the agent's mode config option."""
+        """Set the mode through ``session/set_mode`` or the agent's mode config option.
+
+        A session without tools whose profile does not enforce that policy itself (Claude and
+        OpenCode do) starts only in a read-only or plan mode; anything else would let the agent
+        write the memory notes directly.
+        """
+        if self._config.no_tools and not self._profile.enforces_no_tools:
+            await self._apply_read_only_mode()
+            return
         mode = agent_mode(self.permission_mode, self.modes, self._profile)
         if await self._profile_mode(mode):
             return
@@ -256,6 +277,45 @@ class AcpSettings:
             if not resumed:
                 raise
             await self._warn("mode not applied on resume", str(exc))
+
+    async def _apply_read_only_mode(self) -> None:
+        """Put a session without tools in a read-only or plan mode, or refuse to start."""
+        mode_id = self._read_only_mode_id()
+        if mode_id is not None:
+            current = self.modes.get("currentModeId") if self.modes is not None else None
+            if current != mode_id:
+                try:
+                    await self._switch_mode(mode_id)
+                except AcpError as exc:
+                    raise AcpStartError(f"cannot set {mode_id}: {exc}") from exc
+            return
+        option = self._find_mode_option()
+        value = _read_only_option_value(option)
+        if option is not None and value is not None:
+            if option.get("currentValue") != value:
+                await self._set_option(option, value, name="mode")
+            return
+        raise AcpStartError(
+            f"{self._label} has no read-only mode, so it cannot write the memory notes: "
+            "choose another agent in Settings > Memory"
+        )
+
+    def _read_only_mode_id(self) -> str | None:
+        if not isinstance(self.modes, dict):
+            return None
+        available = [
+            mode
+            for mode in self.modes.get("availableModes") or ()
+            if isinstance(mode, dict) and isinstance(mode.get("id"), str) and mode["id"]
+        ]
+        for mode in available:
+            if mode.get("id") == READ_ONLY_MODE:
+                return READ_ONLY_MODE
+        for mode in available:
+            if _is_plan(mode):
+                mode_id = mode.get("id")
+                return mode_id if isinstance(mode_id, str) else None
+        return None
 
     async def set_permission_mode(self, mode: str) -> None:
         self.permission_mode = mode
