@@ -39,7 +39,12 @@ def test_project_memory_second_in_locations_is_refused(tmp_path: Path) -> None:
     assert denial.path == ".chassis/memory/x.md"
 
 
-def test_user_memory_second_in_locations_is_refused(tmp_path: Path) -> None:
+def test_user_memory_second_in_locations_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    elsewhere = tmp_path / "home"
+    monkeypatch.setenv("HOME", str(elsewhere))
+    monkeypatch.setenv("USERPROFILE", str(elsewhere))
     project = tmp_path / "project"
     project.mkdir()
     user_memory = tmp_path / "cfg" / "chassis" / "memory"
@@ -58,7 +63,12 @@ def test_user_memory_second_in_locations_is_refused(tmp_path: Path) -> None:
     assert denial.path == str(profile.resolve())
 
 
-def test_another_project_second_in_locations_is_refused(tmp_path: Path) -> None:
+def test_another_project_second_in_locations_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    elsewhere = tmp_path / "home"
+    monkeypatch.setenv("HOME", str(elsewhere))
+    monkeypatch.setenv("USERPROFILE", str(elsewhere))
     project = tmp_path / "project"
     other = tmp_path / "other"
     project.mkdir()
