@@ -61,6 +61,7 @@ def make_config(
     fork: bool = False,
     disabled_mcp: tuple[str, ...] = (),
     no_tools: bool = False,
+    endpoint: str | None = None,
 ) -> EngineConfig:
     full_env = {"CHASSIS_FAKE_ACP_LOG": str(log or tmp_path / "fake.log")}
     full_env.update(env or {})
@@ -79,6 +80,7 @@ def make_config(
         fork_session=fork,
         disabled_mcp=disabled_mcp,
         no_tools=no_tools,
+        endpoint=endpoint,
     )
 
 
@@ -201,6 +203,70 @@ def test_the_mode_can_come_from_a_config_option(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
+    ("harness", "modes", "current", "endpoint", "expected"),
+    [
+        ("claude", "default,acceptEdits,auto", "default", None, "auto"),
+        (
+            "claude",
+            "default,acceptEdits,auto",
+            "default",
+            "https://api.example.test",
+            "acceptEdits",
+        ),
+        ("codex", CODEX_MODES, "read-only", None, "agent"),
+        ("antigravity", "default,accept-edits,auto", "default", None, "accept-edits"),
+    ],
+)
+def test_auto_chooses_the_reviewer_or_the_mode_it_had_before(
+    tmp_path: Path,
+    harness: str,
+    modes: str,
+    current: str,
+    endpoint: str | None,
+    expected: str,
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness=harness,
+                permission_mode="auto",
+                endpoint=endpoint,
+                env={"FAKE_ACP_MODES": modes, "FAKE_ACP_CURRENT_MODE": current},
+            )
+        )
+        await session.close()
+
+    run(scenario())
+    calls = [call["modeId"] for call in params_for(log, "session/set_mode")]
+    assert calls == [expected]
+
+
+def test_opencode_auto_keeps_its_own_mode_and_never_asks_for_a_reviewer(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness="opencode",
+                permission_mode="auto",
+                env={"FAKE_ACP_MODES": "build,plan", "FAKE_ACP_CURRENT_MODE": "build"},
+            )
+        )
+        await session.close()
+
+    run(scenario())
+    assert "session/set_mode" not in methods(log)
+
+
+@pytest.mark.parametrize(
     ("mode", "expected"),
     [
         ("default", "read-only"),
@@ -229,6 +295,33 @@ def test_codex_never_stays_in_its_reviewer_mode_for_ask_or_accept_edits(
     calls = [call["modeId"] for call in params_for(log, "session/set_mode")]
     assert calls and set(calls) == {expected}
     assert "agent-full-access" not in calls
+
+
+def test_codex_resume_and_a_mode_change_leave_its_reviewer_mode(tmp_path: Path) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness="codex",
+                permission_mode="default",
+                resume="fake-acp-session",
+                env={
+                    "FAKE_ACP_RESUME": "1",
+                    "FAKE_ACP_MODES": CODEX_MODES,
+                    "FAKE_ACP_CURRENT_MODE": "agent",
+                },
+            )
+        )
+        await session.set_permission_mode("acceptEdits")
+        await session.set_permission_mode("default")
+        await session.close()
+
+    run(scenario())
+    calls = [call["modeId"] for call in params_for(log, "session/set_mode")]
+    assert calls == ["read-only", "workspace-write", "read-only"]
 
 
 def test_a_session_without_tools_sets_read_only_before_the_first_message(

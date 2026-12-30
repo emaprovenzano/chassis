@@ -118,6 +118,10 @@ class HarnessProfile:
         """The agent's own id for a chassis permission mode, or ``None`` to use the generic rule."""
         return None
 
+    def review_mode_id(self, modes: tuple[str, ...]) -> str | None:
+        """The agent's own mode that sends risky actions to a reviewer model, when it has one."""
+        return None
+
     def own_tool(self, tool_call: dict[str, Any] | None) -> str | None:
         """The chassis tool this call runs, when the agent wraps MCP calls in a tool of its own."""
         return None

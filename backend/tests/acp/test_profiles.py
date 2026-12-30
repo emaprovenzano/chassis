@@ -510,6 +510,37 @@ def test_auto_runs_agents_in_accept_edits_only_when_they_have_it() -> None:
         assert agent_mode(mode, ("build", "plan"), OpenCodeProfile()) == mode
 
 
+def test_only_claude_and_codex_have_a_reviewer_mode() -> None:
+    claude_modes = ("default", "acceptEdits", "auto")
+    codex_modes = ("read-only", "workspace-write", "agent", "agent-full-access")
+
+    assert ClaudeProfile().review_mode_id(claude_modes) == "auto"
+    assert ClaudeProfile().review_mode_id(("default", "acceptEdits")) is None
+    assert CodexProfile().review_mode_id(codex_modes) == "agent"
+    assert CodexProfile().review_mode_id(("read-only", "workspace-write")) is None
+    for profile in (OpenCodeProfile(), AntigravityProfile(), GenericProfile()):
+        assert profile.review_mode_id(claude_modes) is None
+
+
+def test_auto_uses_the_reviewer_when_the_agent_has_one() -> None:
+    claude_modes = ("default", "acceptEdits", "auto")
+    codex_modes = ("read-only", "workspace-write", "agent", "agent-full-access")
+
+    assert agent_mode("auto", claude_modes, ClaudeProfile()) == "auto"
+    assert agent_mode("auto", codex_modes, CodexProfile()) == "agent"
+    assert agent_mode("auto", ("default", "accept-edits", "auto"), AntigravityProfile()) == (
+        "acceptEdits"
+    )
+    assert agent_mode("auto", ("build", "plan"), OpenCodeProfile()) == "default"
+
+
+def test_a_connection_with_its_own_endpoint_never_uses_the_reviewer() -> None:
+    modes = ("default", "acceptEdits", "auto")
+
+    assert agent_mode("auto", modes, ClaudeProfile(), isolated=True) == "acceptEdits"
+    assert agent_mode("auto", ("default", "auto"), ClaudeProfile(), isolated=True) == "default"
+
+
 def test_opencode_runs_its_model_commands_in_the_neutral_folder(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

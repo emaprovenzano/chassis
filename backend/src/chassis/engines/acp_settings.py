@@ -54,11 +54,15 @@ def _mode_ids_of(modes: Any) -> tuple[str, ...]:
     return ()
 
 
-def agent_mode(mode: str, modes: Any, profile: HarnessProfile) -> str:
+def agent_mode(mode: str, modes: Any, profile: HarnessProfile, *, isolated: bool = False) -> str:
     """The mode id an agent runs in for a chassis permission mode."""
     if mode != "auto":
         return mode
     ids = _mode_ids_of(modes)
+    if not isolated:
+        review = profile.review_mode_id(ids)
+        if review is not None:
+            return review
     if profile.mode_id("acceptEdits", ids) is not None:
         return "acceptEdits"
     if isinstance(modes, dict):
@@ -257,7 +261,12 @@ class AcpSettings:
         if self._config.no_tools and not self._profile.enforces_no_tools:
             await self._apply_read_only_mode()
             return
-        mode = agent_mode(self.permission_mode, self.modes, self._profile)
+        mode = agent_mode(
+            self.permission_mode,
+            self.modes,
+            self._profile,
+            isolated=bool(self._config.endpoint),
+        )
         if await self._profile_mode(mode):
             return
         mode_id, switch = _choose_mode(self.modes)
@@ -319,7 +328,9 @@ class AcpSettings:
 
     async def set_permission_mode(self, mode: str) -> None:
         self.permission_mode = mode
-        effective = agent_mode(mode, self.modes, self._profile)
+        effective = agent_mode(
+            mode, self.modes, self._profile, isolated=bool(self._config.endpoint)
+        )
         if await self._profile_mode(effective):
             return
         mode_id, switch = _choose_mode(self.modes)
@@ -345,7 +356,10 @@ class AcpSettings:
 
     async def _profile_mode(self, mode: str) -> bool:
         """Switch to the id the harness profile names for *mode*; ``False`` when it names none."""
-        mode_id = self._profile.mode_id(mode, SessionCapabilities.parse(None, self.modes).modes)
+        ids = SessionCapabilities.parse(None, self.modes).modes
+        mode_id = self._profile.mode_id(mode, ids)
+        if mode_id is None and mode == self._profile.review_mode_id(ids):
+            mode_id = mode
         if mode_id is None:
             return False
         current = self.modes.get("currentModeId") if self.modes is not None else None
