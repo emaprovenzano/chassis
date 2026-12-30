@@ -44,12 +44,38 @@
 
 @media (min-width: 721px) {
   .channels-body {
+    --modal-pad: var(--sp-5);
+  }
+
+  /* The body has flex: 1, which ignores its own block-size: the column carries the measure. */
+  .channels-main {
     block-size: min(72vh, 44rem);
   }
 
-  /* Same header as the list side: one line, the two bottom borders aligned. */
-  .channels-main > .modal-header {
-    padding: var(--sp-6) var(--sp-4) var(--sp-5);
+  /* The two headers have the same height, so their bottom rules line up. Both selectors carry the
+     column class: SettingsView.scss comes later and wins on equal specificity. */
+  .settings-nav.channels-nav > .modal-header,
+  .settings-main.channels-main > .modal-header {
+    height: 3.75rem;
+    padding-block: 0;
+  }
+
+  .settings-nav.channels-nav > .modal-header {
+    margin-inline: calc(-1 * var(--sp-4));
+    padding-inline: calc(2 * var(--sp-4));
+  }
+
+  .settings-main.channels-main > .modal-header {
+    padding-inline: var(--sp-5);
+  }
+
+  .settings-modal.channels-modal--empty {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(30rem, calc(100vw - 2rem));
+  }
+
+  .channels-modal--empty .channels-main {
+    block-size: auto;
   }
 }
 
