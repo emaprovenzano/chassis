@@ -89,7 +89,7 @@ class Session:
         available_commands: list[AgentCommand] | None = None,
         trusted: Callable[[], bool] = lambda: False,
         own_roots: tuple[Path, ...] = (),
-        attachments: Attachments | None = None,
+        attachments: Attachments,
     ) -> None:
         self.id = session_id
         self.title = title
@@ -135,7 +135,7 @@ class Session:
         self._usage = usage
         self._registry = registry
         self._redactor = redactor
-        self._attachments = attachments or Attachments(registry.runs_dir.parent, registry.runs_dir)
+        self._attachments = attachments
         self._runlog = RunLog(registry.runs_dir, session_id, redactor)
 
         self._turn_running = False

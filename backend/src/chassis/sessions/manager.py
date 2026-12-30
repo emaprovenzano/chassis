@@ -120,6 +120,7 @@ class SessionManager:
             usage=usage,
             register=self._register_session,
             trusted=lambda: self._trusted(),
+            attachments=self._attachments,
         )
         self._external = ExternalResume(
             registry=registry,
@@ -128,6 +129,7 @@ class SessionManager:
             adopt=self._adopt,
             new_id=self._new_session_id,
             trusted=lambda: self._trusted(),
+            attachments=self._attachments,
         )
         for restored in self._restorer.restore_all():
             self._sessions[restored.id] = restored
@@ -490,6 +492,7 @@ class SessionManager:
             engine_session_id=engine_session.session_id,
             trusted=lambda: self._trusted(),
             own_roots=self._launcher.session_roots(session_id),
+            attachments=self._attachments,
         )
         session.set_timing(
             create_ms=ms_since(create_started),
@@ -563,6 +566,7 @@ class SessionManager:
             config_options=parent.config_options,
             trusted=lambda: self._trusted(),
             own_roots=self._launcher.session_roots(session_id),
+            attachments=self._attachments,
         )
         self._adopt(session, engine_session)
         session.start()

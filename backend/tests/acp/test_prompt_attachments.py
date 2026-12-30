@@ -55,8 +55,8 @@ def test_thin_prompt_blocks_put_the_text_then_the_copies_then_the_image(tmp_path
         "type": "text",
         "text": (
             "Attached files (local copies, open them with your tools):\n"
-            f"- {image.path} (image/png, {len(PNG)})\n"
-            f"- {pdf.path} (application/pdf, {len(PDF)})"
+            f"- {image.path} (image/png, {len(PNG)} bytes)\n"
+            f"- {pdf.path} (application/pdf, {len(PDF)} bytes)"
         ),
     }
     assert len(blocks) == 3

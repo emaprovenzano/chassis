@@ -359,7 +359,7 @@ class AcpEngineSession:
             blocks.append({"type": "text", "text": text})
         if attachments:
             lines = ["Attached files (local copies, open them with your tools):"]
-            lines.extend(f"- {item.path} ({item.mime}, {item.size})" for item in attachments)
+            lines.extend(f"- {item.path} ({item.mime}, {item.size} bytes)" for item in attachments)
             blocks.append({"type": "text", "text": "\n".join(lines)})
             if self.capabilities.prompt_image:
                 for item in attachments:

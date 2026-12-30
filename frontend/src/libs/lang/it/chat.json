@@ -126,7 +126,6 @@
     "turn_other": "{{count}} turni"
   },
   "fileMentions": {
-    "filesInThisMessage": "File in questo messaggio",
     "remove": "Rimuovi {{name}}"
   },
   "gateCard": {
