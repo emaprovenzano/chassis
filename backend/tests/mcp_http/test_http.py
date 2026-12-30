@@ -141,6 +141,31 @@ async def tool_meta(url: str, token: str) -> dict[str, dict | None]:
         return {tool.name: tool.meta for tool in (await session.list_tools()).tools}
 
 
+async def tool_schemas(url: str, token: str) -> dict[str, dict]:
+    headers = {"Authorization": f"Bearer {token}"}
+    client = httpx2.AsyncClient(headers=headers)
+    async with (
+        client,
+        streamable_http_client(url, http_client=client) as (read, write),
+        ClientSession(read, write) as session,
+    ):
+        await session.initialize()
+        return {tool.name: tool.input_schema for tool in (await session.list_tools()).tools}
+
+
+def resolve_schema(node: dict, defs: dict[str, dict]) -> dict:
+    seen: set[str] = set()
+    while "$ref" in node:
+        ref = str(node["$ref"])
+        assert ref.startswith("#/$defs/"), ref
+        name = ref.removeprefix("#/$defs/")
+        assert name in defs, f"unresolved $ref {ref}"
+        assert name not in seen, f"cyclic $ref {ref}"
+        seen.add(name)
+        node = defs[name]
+    return node
+
+
 def refused(url: str, token: str | None) -> bool:
     try:
         run(call(url, token))
@@ -220,6 +245,67 @@ def test_the_connections_are_callable_over_http(endpoint: Endpoint) -> None:
     payload = json.loads(text)
     assert set(payload) == {"connections", "yours"}
     assert payload["yours"] is None
+
+
+def test_the_ask_user_schema_names_every_field_and_optionality_over_http(
+    endpoint: Endpoint,
+) -> None:
+    token = endpoint.issue("S-1", "reasoning")
+    schemas = run(tool_schemas(endpoint.url, token))
+    schema = schemas["ask_user"]
+    defs = schema.get("$defs") or {}
+    for node in schema.get("properties", {}).values():
+        if isinstance(node, dict) and "$ref" in node:
+            assert str(node["$ref"]).removeprefix("#/$defs/") in defs
+    if "$defs" in schema:
+        assert isinstance(defs, dict) and defs
+
+    problems = resolve_schema(schema, defs)
+    questions = resolve_schema(problems["properties"]["questions"], defs)
+    items = resolve_schema(questions["items"], defs)
+    assert set(items["properties"]) >= {
+        "question",
+        "header",
+        "options",
+        "multiple",
+    }
+    required_question = set(items.get("required", []))
+    assert {"question", "header", "options"} <= required_question
+    assert "multiple" not in required_question
+
+    options = resolve_schema(items["properties"]["options"], defs)
+    option = resolve_schema(options["items"], defs)
+    assert set(option["properties"]) >= {"label", "description"}
+    required_option = set(option.get("required", []))
+    assert "label" in required_option
+    assert "description" not in required_option
+
+
+def test_the_ask_user_description_has_the_schema_hint_and_limits(endpoint: Endpoint) -> None:
+    token = endpoint.issue("S-1", "reasoning")
+
+    async def description() -> tuple[str, str]:
+        headers = {"Authorization": f"Bearer {token}"}
+        client = httpx2.AsyncClient(headers=headers)
+        async with (
+            client,
+            streamable_http_client(endpoint.url, http_client=client) as (read, write),
+            ClientSession(read, write) as session,
+        ):
+            await session.initialize()
+            tool = next(
+                tool for tool in (await session.list_tools()).tools if tool.name == "ask_user"
+            )
+            return str(tool.description or ""), str(tool.input_schema)
+
+    text, schema = run(description())
+    for field in ("question", "header", "options", "label", "description", "multiple"):
+        assert field in schema
+    assert (
+        "1 to 4 questions; header: a tab name of at most 24 characters; 2 to 6 options "
+        "with different labels of at most 80 characters; multiple: true when more than one "
+        "can be chosen."
+    ) in text
 
 
 def test_the_memory_and_todo_tools_are_always_loaded() -> None:

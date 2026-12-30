@@ -11,7 +11,7 @@ import json
 import sqlite3
 import time
 from collections.abc import Callable
-from typing import Any, cast
+from typing import Any, NotRequired, TypedDict, cast
 
 from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult, TextContent
@@ -27,6 +27,22 @@ def reply(payload: Any, *, error: bool = False) -> CallToolResult:
         content=[TextContent(type="text", text=json.dumps(payload, ensure_ascii=False))],
         is_error=error,
     )
+
+
+class AskedOption(TypedDict):
+    """One option of a question the agent asks the user."""
+
+    label: str
+    description: NotRequired[str]
+
+
+class AskedQuestion(TypedDict):
+    """One question the agent asks the user."""
+
+    question: str
+    header: str
+    options: list[AskedOption]
+    multiple: NotRequired[bool]
 
 
 MAX_LOG_KEYS = 24
@@ -386,8 +402,8 @@ def register_channel_tools(
         outcome = await Tools(resolve()).close_channel(channel, reason)
         return reply(outcome.payload, error=outcome.is_error)
 
-    async def ask_user(questions: list[dict[str, Any]]) -> CallToolResult:
-        """Ask the user to choose. Use it only for a decision that is theirs and that you cannot settle from the request or the code. Put the option you recommend first and say why in its description. Do not add an 'Other' option: the user can always answer in words. Then end your turn: the answer is the user's next message."""  # noqa: E501
+    async def ask_user(questions: list[AskedQuestion]) -> CallToolResult:
+        """Ask the user to choose. Use it only for a decision that is theirs and that you cannot settle from the request or the code. Put the option you recommend first and say why in its description. Do not add an 'Other' option: the user can always answer in words. Then end your turn: the answer is the user's next message. 1 to 4 questions; header: a tab name of at most 24 characters; 2 to 6 options with different labels of at most 80 characters; multiple: true when more than one can be chosen."""  # noqa: E501
         outcome = await Tools(resolve()).ask_user(questions)
         return reply(outcome.payload, error=outcome.is_error)
 
