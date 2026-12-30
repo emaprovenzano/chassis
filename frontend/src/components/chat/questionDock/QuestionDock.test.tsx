@@ -116,7 +116,7 @@ describe("QuestionDock", () => {
     await waitFor(() =>
       expect(mockedSend).toHaveBeenCalledWith(
         "S-1",
-        "**Which colour should I use?**\nBlue"
+        "Which colour should I use?\nBlue"
       )
     );
     await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
@@ -176,7 +176,7 @@ describe("QuestionDock", () => {
     await waitFor(() =>
       expect(mockedSend).toHaveBeenCalledWith(
         "S-1",
-        "**Pick colours**\nRed, Green, Custom\n\n**Which size?**\nXL"
+        "Pick colours\nRed, Green, Custom\n\nWhich size?\nXL"
       )
     );
   });
@@ -308,7 +308,7 @@ describe("QuestionDock", () => {
     await waitFor(() =>
       expect(mockedSend).toHaveBeenCalledWith(
         "S-1",
-        "**Which colour should I use?**\nteal"
+        "Which colour should I use?\nteal"
       )
     );
   });

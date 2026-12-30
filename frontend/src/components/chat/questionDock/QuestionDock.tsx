@@ -61,7 +61,7 @@ function answerLine(item: QuestionItem, answer: AnswerState): string {
   return parts.join(", ");
 }
 
-/** The user message the answers become: one Markdown block per question. */
+/** The user message the answers become: one plain-text block per question. */
 function questionAnswerMessage(
   questions: QuestionItem[],
   answers: AnswerState[]
@@ -73,7 +73,7 @@ function questionAnswerMessage(
         other: false,
         text: "",
       };
-      return `**${item.question}**\n${answerLine(item, answer)}`;
+      return `${item.question}\n${answerLine(item, answer)}`;
     })
     .join("\n\n");
 }
