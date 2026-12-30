@@ -101,3 +101,11 @@ def test_the_orchestrator_prompt_says_archiving_removes_worktrees() -> None:
         "When the user has merged the work, or dropped it, archive the spec: its worktrees "
         "take disk space until then."
     ) in text
+
+
+def test_the_orchestrator_prompt_reads_deviations_and_not_verified_before_accepting() -> None:
+    text = " ".join(prompts.load("orchestrator").split())
+    assert (
+        "Read DEVIATIONS and NOT VERIFIED first, and check what matters yourself or ask the "
+        "worker, before accepting."
+    ) in text

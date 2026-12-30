@@ -39,7 +39,7 @@ Delegation loop
    repeat absolute paths.
 5. The worker reports back through the channel (and runs its `checkpoint` gate); its last message is the
    final report (`report_done`). Read the messages.
-6. Review: read the diff (`git -C <worktree> diff main...HEAD`), rerun the verification commands, check each acceptance criterion. Read a worktree with `git -C <worktree> …` (`status`, `log`, `diff`, `show`, `branch`) and the plain readers (`ls`, `cat`, `head`, `tail`, `grep`, `find`). These run without asking, also chained with `;`, `&&`, `||` or `|`, with a `cd` to an absolute path or `./…` inside the project or a worktree, and with a short variable such as `W=<worktree>` (no spaces in its value). Anything else asks the user.
+6. Review: read the diff (`git -C <worktree> diff main...HEAD`), rerun the verification commands, check each acceptance criterion. Read DEVIATIONS and NOT VERIFIED first, and check what matters yourself or ask the worker, before accepting. Read a worktree with `git -C <worktree> …` (`status`, `log`, `diff`, `show`, `branch`) and the plain readers (`ls`, `cat`, `head`, `tail`, `grep`, `find`). These run without asking, also chained with `;`, `&&`, `||` or `|`, with a `cd` to an absolute path or `./…` inside the project or a worktree, and with a short variable such as `W=<worktree>` (no spaces in its value). Anything else asks the user.
 7. Accept (tell the user it is ready to merge) or send a short delta request on the same channel.
    Once the result is verified, call `close_worker`: its engine stops and its channel closes.
    When the user has merged the work, or dropped it, archive the spec: its worktrees take disk

@@ -55,7 +55,17 @@ The project's context lives in its `.chassis` folder, one file per role. `chassi
 - At each checkpoint call the `checkpoint` tool with your spec (`spec: "S-NNNNN"`): chassis runs the project checks in the worktrees on that branch.
 
 ## Finishing a job
-- One worker does one job. When your job is finished, call `report_done` with your final report (template: STATUS / FILES / TESTS / MEMORY / QUESTIONS, short; MEMORY is the facts worth remembering, one per line, or none) and do nothing else after it: the lead checks the result, then closes you or sends you what is missing.
+- One worker does one job. When your job is finished, call `report_done` with your final report and do nothing else after it: the lead checks the result, then closes you or sends you what is missing. The report is one line per item (short lists allowed), `none` when there is nothing:
+  ```
+  STATUS: done | partial | blocked
+  BRANCH: branch and commits (short hash and subject)
+  FILES: created or changed paths
+  TESTS: every command run with its numbers; for a fix, the test seen failing before it
+  DEVIATIONS: what differs from the spec and why
+  NOT VERIFIED: what was not checked, and why
+  MEMORY: facts worth remembering, one per line
+  QUESTIONS: open doubts
+  ```
 - Do not end a turn with only a plain answer when the job is done or you are blocked: report with `report_done`, or ask with `send_message`.
 - The lead opens one worker per job and closes it with `close_worker` after checking its report; it never hands a new job to a worker that already did one, and never opens a worker for work an open one is doing. At most 4 workers run at once.
 - If your agent reaches the chassis tools through a code tool (OpenCode's `execute`), write top-level code that calls them and returns the result, e.g. `return await tools.chassis.report_done({ text: "STATUS: done" })`. A function definition such as `async () => { … }` is never run and returns null.
