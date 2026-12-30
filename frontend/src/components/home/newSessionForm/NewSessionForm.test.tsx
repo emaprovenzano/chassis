@@ -16,6 +16,11 @@ import type {
 import { ApiError } from "@/api/config/apiClient";
 import { createSession, sendMessage } from "@/api/SessionsApi";
 import { addTodoSession } from "@/api/TodosApi";
+import {
+  deleteAttachment,
+  fetchDraftAttachment,
+  uploadAttachment,
+} from "@/services/AttachmentsService";
 import { pickOption, selectText, selectTrigger } from "@/testing/select";
 import NewSessionForm from "./NewSessionForm";
 
@@ -27,6 +32,13 @@ vi.mock("@/api/SessionsApi", () => ({
 vi.mock("@/api/TodosApi", () => ({
   addTodoSession: vi.fn(),
   fetchTodos: vi.fn(),
+}));
+
+vi.mock("@/services/AttachmentsService", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/AttachmentsService")>()),
+  uploadAttachment: vi.fn(),
+  deleteAttachment: vi.fn(),
+  fetchDraftAttachment: vi.fn(),
 }));
 
 const TODO: TodoItem = {
@@ -122,6 +134,16 @@ function renderForm(onCreated = vi.fn()) {
 
 beforeEach(() => {
   window.localStorage.clear();
+  vi.mocked(uploadAttachment).mockReset();
+  vi.mocked(fetchDraftAttachment).mockReset();
+  vi.mocked(deleteAttachment).mockReset().mockResolvedValue(undefined);
+  let count = 0;
+  const url = URL as unknown as {
+    createObjectURL: (blob: Blob) => string;
+    revokeObjectURL: (value: string) => void;
+  };
+  url.createObjectURL = vi.fn(() => `blob:preview-${++count}`);
+  url.revokeObjectURL = vi.fn();
 });
 
 afterEach(() => {
@@ -157,14 +179,14 @@ describe("NewSessionForm", () => {
       within(bar)
         .getAllByRole("button")
         .map((item) => item.getAttribute("aria-label"))
-    ).toEqual(["Attach files — coming soon", "Start session"]);
+    ).toEqual(["Attach files", "Start session"]);
     expect(
       (
         within(bar).getByRole("button", {
-          name: "Attach files — coming soon",
+          name: "Attach files",
         }) as HTMLButtonElement
       ).disabled
-    ).toBe(true);
+    ).toBe(false);
     expect(
       (
         within(bar).getByRole("button", {
@@ -949,5 +971,94 @@ describe("NewSessionForm", () => {
     expect(onCancelTodo).toHaveBeenCalled();
     expect(createSession).not.toHaveBeenCalled();
     expect(addTodoSession).not.toHaveBeenCalled();
+  });
+
+  it("attaches a file and starts the session with its id, even with no text", async () => {
+    const info = {
+      id: "att-0123456789abcdef",
+      name: "brief.pdf",
+      size: 10,
+      mime: "application/pdf",
+    };
+    vi.mocked(uploadAttachment).mockResolvedValue(info);
+    vi.mocked(createSession).mockResolvedValue(RUN);
+    vi.mocked(sendMessage).mockResolvedValue({ status: "accepted" } as never);
+    const onStarting = vi.fn();
+    const onCreated = vi.fn();
+    render(
+      <NewSessionForm
+        projectName="chassis"
+        userName="ada"
+        connections={CONNECTIONS}
+        onStarting={onStarting}
+        onCreated={onCreated}
+      />
+    );
+    const file = new File(["%PDF"], "brief.pdf", { type: "application/pdf" });
+
+    fireEvent.change(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      {
+        target: { files: [file] },
+      }
+    );
+    await waitFor(() => expect(screen.getByText("brief.pdf")).toBeTruthy());
+
+    const start = screen.getByRole("button", {
+      name: "Start session",
+    }) as HTMLButtonElement;
+    expect(start.disabled).toBe(false);
+    fireEvent.click(start);
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith(RUN));
+    expect(onStarting).toHaveBeenCalledWith({
+      text: "",
+      agent: "Claude Pro",
+      connection: "claude-pro",
+      attachments: [info],
+    });
+    expect(sendMessage).toHaveBeenCalledWith("S-1", "", [info.id]);
+    await waitFor(() => expect(screen.queryByText("brief.pdf")).toBeNull());
+  });
+
+  it("keeps the attached files when the first turn is refused", async () => {
+    const info = {
+      id: "att-0123456789abcdef",
+      name: "brief.pdf",
+      size: 10,
+      mime: "application/pdf",
+    };
+    vi.mocked(uploadAttachment).mockResolvedValue(info);
+    vi.mocked(createSession).mockResolvedValue(RUN);
+    vi.mocked(sendMessage).mockRejectedValueOnce(
+      new ApiError(502, "the agent refused")
+    );
+    const onStartFailed = vi.fn();
+    render(
+      <NewSessionForm
+        projectName="chassis"
+        userName="ada"
+        connections={CONNECTIONS}
+        onCreated={vi.fn()}
+        onStartFailed={onStartFailed}
+      />
+    );
+    const file = new File(["%PDF"], "brief.pdf", { type: "application/pdf" });
+
+    fireEvent.change(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      {
+        target: { files: [file] },
+      }
+    );
+    await waitFor(() => expect(screen.getByText("brief.pdf")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Start session" }));
+
+    await waitFor(() => expect(onStartFailed).toHaveBeenCalled());
+    expect(screen.getByText("brief.pdf")).toBeTruthy();
+    const keys = Object.keys(window.localStorage).filter((key) =>
+      key.startsWith("chassis.attachments.")
+    );
+    expect(keys).toHaveLength(1);
   });
 });

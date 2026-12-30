@@ -118,4 +118,32 @@ describe("markdown export", () => {
       { role: "assistant", text: "one\n\ntwo" },
     ]);
   });
+
+  it("lists the names of the files a message carried", () => {
+    const attached = makeEvent(1, {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "" },
+      attachments: [
+        { id: "att-1", name: "pixel.png", size: 4, mime: "image/png" },
+        { id: "att-2", name: "doc.pdf", size: 8, mime: "application/pdf" },
+      ],
+    });
+    const withText = makeEvent(2, {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "look" },
+      attachments: [
+        { id: "att-3", name: "notes.txt", size: 3, mime: "text/plain" },
+      ],
+    });
+    const answer = textEvent(3, "done");
+
+    expect(conversationTurns([attached, withText, answer])).toEqual([
+      { role: "user", text: "- pixel.png\n- doc.pdf" },
+      { role: "user", text: "look\n\n- notes.txt" },
+      { role: "assistant", text: "done" },
+    ]);
+    const exported = buildExport([attached, answer], "all", "Chat");
+    expect(exported).toContain("- pixel.png");
+    expect(exported).toContain("- doc.pdf");
+  });
 });

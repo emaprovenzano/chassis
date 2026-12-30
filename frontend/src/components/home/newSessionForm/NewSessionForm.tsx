@@ -8,8 +8,14 @@ import {
   type KeyboardEvent,
 } from "react";
 import { usePersistedDraft } from "@/hooks/usePersistedDraft";
+import {
+  readyAttachmentIds,
+  readyAttachmentInfos,
+  useAttachments,
+} from "@/hooks/useAttachments";
 import { ShieldCheck, Sparkle } from "@phosphor-icons/react";
 import type {
+  AttachmentInfo,
   PermissionMode,
   SessionKind,
   TodoItem,
@@ -81,6 +87,7 @@ interface NewSessionFormProps {
     text: string;
     agent: string;
     connection: string;
+    attachments?: AttachmentInfo[];
   }) => void;
   /** The session exists: open it now, the first message is on its way. */
   onCreated: (run: RunSummary) => void;
@@ -130,10 +137,12 @@ export default function NewSessionForm({
   );
   const [permissionOverride, setPermissionOverride] =
     useState<PermissionMode | null>(null);
+  const draftKey = todo ? `todo-${todo.id}` : "home";
   const [draft, setDraft] = usePersistedDraft(
-    todo ? `todo-${todo.id}` : "home",
+    draftKey,
     todo ? todoPrompt(todo, layout) : ""
   );
+  const attachments = useAttachments(draftKey);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // A start that came back here: the error the page kept when the form was unmounted.
@@ -242,7 +251,13 @@ export default function NewSessionForm({
       field.setSelectionRange(field.value.length, field.value.length);
     }
   }, [todo]);
-  const canSend = draft.trim().length > 0 && !sending && !gone;
+  const readyIds = readyAttachmentIds(attachments.items);
+  const canSend =
+    (draft.trim().length > 0 || readyIds.length > 0) &&
+    !sending &&
+    !gone &&
+    !attachments.uploading &&
+    !attachments.failed;
 
   function keepChoice(model: string, value: string) {
     const parts = splitModel(model);
@@ -305,11 +320,14 @@ export default function NewSessionForm({
     setSending(true);
     setError(null);
     const text = draft.trim();
+    const ids = readyAttachmentIds(attachments.items);
+    const files = readyAttachmentInfos(attachments.items);
     // The session page opens at once: the message and the stages, while the agent starts.
     onStarting?.({
       text,
       agent: connectionDefault?.label ?? chosen.connection,
       connection: chosen.connection,
+      ...(files.length > 0 ? { attachments: files } : {}),
     });
     let run: RunSummary;
     try {
@@ -334,7 +352,10 @@ export default function NewSessionForm({
     }
     keepChoice(selected, effort);
     onCreated(run);
-    const failure = await sendFirstMessage(run.run_id, text);
+    const failure =
+      ids.length > 0
+        ? await sendFirstMessage(run.run_id, text, ids)
+        : await sendFirstMessage(run.run_id, text);
     if (failure) {
       // A first turn the agent refused: no session was left, the form keeps its message.
       setError(failure);
@@ -343,6 +364,7 @@ export default function NewSessionForm({
       return;
     }
     setDraft("");
+    attachments.clear();
     if (todo) {
       await linkTodoSession(todo.id, run.run_id, () => onTodoRelinked?.());
     }
@@ -446,6 +468,7 @@ export default function NewSessionForm({
             onDraft={setDraft}
             sug={sug}
             textareaRef={textareaRef}
+            attachments={attachments}
             placeholder={
               todo
                 ? t("home:newSessionForm.addDetailsForThis")

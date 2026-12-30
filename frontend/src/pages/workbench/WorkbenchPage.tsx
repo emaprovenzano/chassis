@@ -373,7 +373,7 @@ function WorkbenchPage({ location }: { location: UiLocation }) {
       connectionsLoading={connectionsLoading}
       trusted={projectTrusted}
       startError={startError}
-      onStarting={({ text, agent, connection }) => {
+      onStarting={({ text, agent, connection, attachments }) => {
         const attempt = ++startAttempt.current;
         withViewTransition(() => {
           if (failedAttempt.current === attempt) {
@@ -383,6 +383,7 @@ function WorkbenchPage({ location }: { location: UiLocation }) {
           setStarting({
             runId: null,
             text,
+            attachments,
             agent,
             connection,
             stage: "agent",
@@ -597,6 +598,7 @@ function WorkbenchPage({ location }: { location: UiLocation }) {
                         startingPage ? (
                           <StartingSession
                             text={startingPage.text}
+                            attachments={startingPage.attachments}
                             agent={startingPage.agent}
                             stage={startingPage.stage}
                           />

@@ -49,8 +49,8 @@
     "couldNotSendThe": "Impossibile inviare la decisione"
   },
   "attachButton": {
-    "attachFilesComingSoon": "Allega file — in arrivo",
-    "attach": "Allega"
+    "attach": "Allega",
+    "attachFiles": "Allega file"
   },
   "channelCard": {
     "spec": "Spec",
@@ -199,5 +199,14 @@
       "title": "Chassis ha bloccato la modifica di {{path}}",
       "body": "Il file appartiene a un altro progetto. Una sessione non modifica mai un altro progetto."
     }
+  },
+  "attachments": {
+    "remove": "Rimuovi {{name}}",
+    "failed": "Caricamento non riuscito",
+    "retry": "Riprova",
+    "dropHere": "Rilascia qui i file",
+    "noFolders": "Le cartelle non si possono allegare: usa @ o scrivi il percorso",
+    "tooLarge": "{{name}} supera i 2 GB",
+    "tooMany": "Al massimo 20 file per messaggio"
   }
 }

@@ -3,7 +3,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import type { RunSummary } from "@/globals/ts/types/ResInterfaces";
 import i18n from "@/libs/lang/i18n";
-import type { NoticeUpdate } from "@/globals/ts/types/DataInterfaces";
+import type {
+  NoticeUpdate,
+  UserMessageChunk,
+} from "@/globals/ts/types/DataInterfaces";
 import { makeEvent, textEvent } from "@/testing/events";
 import { buildTimeline } from "@/utils/TimelineUtils";
 import EventNode from "./EventNode";
@@ -101,5 +104,39 @@ describe("EventNode", () => {
     expect(screen.getByText("effort not applied")).toBeTruthy();
     expect(screen.getByText("the model has no such level")).toBeTruthy();
     expect(screen.queryByText("Details")).toBeNull();
+  });
+
+  it("renders a user message that has only files", () => {
+    const update: UserMessageChunk = {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "" },
+      attachments: [
+        {
+          id: "att-0123456789abcdef",
+          name: "pixel.png",
+          size: 4,
+          mime: "image/png",
+        },
+      ],
+    };
+    const [node] = buildTimeline([makeEvent(1, update)]);
+    if (node.type !== "event") {
+      throw new Error("expected an event node");
+    }
+
+    const { container } = render(
+      <EventNode
+        node={node}
+        previous={undefined}
+        next={undefined}
+        summary={
+          { run_id: "S-1", connection: "opencode", model: "x" } as RunSummary
+        }
+        header={false}
+      />
+    );
+
+    expect(container.querySelector(".msg-u")).toBeTruthy();
+    expect(screen.getByText("pixel.png")).toBeTruthy();
   });
 });

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import AttachmentCard from "@/components/chat/attachmentCard/AttachmentCard";
 import {
   mentionName,
   mentionedFiles,
@@ -6,17 +7,16 @@ import {
 } from "@/utils/MentionSearchUtils";
 
 interface FileMentionsProps {
-  /** The draft text: the chips are the files it mentions. */
+  /** The draft text: the cards are the files it mentions. */
   text: string;
-  /** The project's file paths: only a real path becomes a chip. */
+  /** The project's file paths: only a real path becomes a card. */
   paths: string[];
   onChange: (text: string) => void;
 }
 
 /**
- * The files tagged with `@` in a composer: one chip per file above the input, with
- * the file name and a × that takes the mention out of the text. Shared by the home form and the
- * chat composer, so the two look and behave the same.
+ * The files tagged with `@` in a composer: the same cards as the attachments, in the same row
+ * above the input, with the path as the second line and a × that takes the mention out.
  */
 export default function FileMentions({
   text,
@@ -29,20 +29,19 @@ export default function FileMentions({
     return null;
   }
   return (
-    <ul className="mentions" aria-label={t("fileMentions.filesInThisMessage")}>
-      {files.map((path) => (
-        <li key={path} className="mentions__chip" title={path}>
-          <span className="mentions__name">{mentionName(path)}</span>
-          <button
-            type="button"
-            className="mentions__remove"
-            aria-label={t("fileMentions.remove", { name: mentionName(path) })}
-            onClick={() => onChange(removeMention(text, path))}
-          >
-            ×
-          </button>
-        </li>
-      ))}
-    </ul>
+    <>
+      {files.map((path) => {
+        const name = mentionName(path);
+        return (
+          <AttachmentCard
+            key={path}
+            name={name}
+            path={path}
+            removeLabel={t("fileMentions.remove", { name })}
+            onRemove={() => onChange(removeMention(text, path))}
+          />
+        );
+      })}
+    </>
   );
 }

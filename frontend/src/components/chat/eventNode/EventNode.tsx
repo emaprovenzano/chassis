@@ -73,11 +73,16 @@ export default function EventNode({
   }
 
   if (update.sessionUpdate === "user_message_chunk") {
-    const text = chunkText(update);
-    if (!text) {
+    const text = chunkText(update) ?? "";
+    const attachments = update.attachments ?? [];
+    if (!text && attachments.length === 0) {
       return null;
     }
-    return <UserBubble>{text}</UserBubble>;
+    return (
+      <UserBubble attachments={attachments} sessionId={summary.run_id}>
+        {text || null}
+      </UserBubble>
+    );
   }
 
   if (update.sessionUpdate === "agent_message_chunk") {

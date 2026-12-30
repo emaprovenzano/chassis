@@ -232,4 +232,14 @@ describe("sessions client", () => {
       message: "turn in progress",
     });
   });
+
+  it("sends the attachment ids with a message", async () => {
+    const api = await import("./SessionsApi");
+
+    await api.sendMessage("S-1", "look", ["att-0123456789abcdef"]);
+
+    expect(
+      JSON.parse(requestCall("POST", "/api/sessions/S-1/messages").body ?? "")
+    ).toEqual({ text: "look", attachments: ["att-0123456789abcdef"] });
+  });
 });

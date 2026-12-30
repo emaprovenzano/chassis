@@ -18,12 +18,28 @@ interface Turn {
 const INJECTED =
   /^\s*<(system-reminder|command-[a-z]+|local-command-[a-z]+|user-prompt-submit-hook)\b/i;
 
-function isUser(event: ChassisEvent): boolean {
+/** The text of one user event: the message and the names of its files, unless it is injected. */
+function userBlockText(event: ChassisEvent): string | null {
   if (event.update?.sessionUpdate !== "user_message_chunk") {
-    return false;
+    return null;
   }
   const text = chunkText(event.update) ?? "";
-  return text.trim().length > 0 && !INJECTED.test(text);
+  const attachments = event.update.attachments ?? [];
+  if (text.trim().length > 0 && INJECTED.test(text)) {
+    return null;
+  }
+  const parts: string[] = [];
+  if (text.trim().length > 0) {
+    parts.push(text.trim());
+  }
+  if (attachments.length > 0) {
+    parts.push(attachments.map((item) => `- ${item.name}`).join("\n"));
+  }
+  return parts.length > 0 ? parts.join("\n\n") : null;
+}
+
+function isUser(event: ChassisEvent): boolean {
+  return userBlockText(event) !== null;
 }
 
 function isAssistant(event: ChassisEvent): boolean {
@@ -86,7 +102,11 @@ export function conversationTurns(
   return drafts.map(({ role, blocks }) => ({
     role,
     text: blocks
-      .map((block) => (chunkText(block.update) ?? "").trim())
+      .map((block) =>
+        role === "user"
+          ? (userBlockText(block) ?? "")
+          : (chunkText(block.update) ?? "").trim()
+      )
       .join("\n\n"),
   }));
 }

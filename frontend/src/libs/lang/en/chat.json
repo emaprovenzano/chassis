@@ -49,8 +49,8 @@
     "couldNotSendThe": "Could not send the approval decision"
   },
   "attachButton": {
-    "attachFilesComingSoon": "Attach files — coming soon",
-    "attach": "Attach"
+    "attach": "Attach",
+    "attachFiles": "Attach files"
   },
   "channelCard": {
     "spec": "Spec",
@@ -199,5 +199,14 @@
       "title": "Chassis blocked the edit of {{path}}",
       "body": "The file belongs to another project. A session never changes another project."
     }
+  },
+  "attachments": {
+    "remove": "Remove {{name}}",
+    "failed": "Upload failed",
+    "retry": "Try again",
+    "dropHere": "Drop files here",
+    "noFolders": "Folders cannot be attached: tag them with @ or write the path",
+    "tooLarge": "{{name}} is over 2 GB",
+    "tooMany": "At most 20 files per message"
   }
 }
