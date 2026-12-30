@@ -69,7 +69,10 @@ async function filesFromDrop(
       hasFolder = true;
       continue;
     }
-    if (entry.isFile && typeof (entry as FileSystemFileEntry).file === "function") {
+    if (
+      entry.isFile &&
+      typeof (entry as FileSystemFileEntry).file === "function"
+    ) {
       const file = await new Promise<File | null>((resolve) => {
         (entry as FileSystemFileEntry).file(
           (found) => resolve(found),
