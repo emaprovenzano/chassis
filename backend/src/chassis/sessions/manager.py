@@ -489,7 +489,7 @@ class SessionManager:
             usage=self._usage,
             engine_session_id=engine_session.session_id,
             trusted=lambda: self._trusted(),
-            own_roots=self._launcher.session_roots(),
+            own_roots=self._launcher.session_roots(session_id),
         )
         session.set_timing(
             create_ms=ms_since(create_started),
@@ -562,6 +562,7 @@ class SessionManager:
             usage=self._usage,
             config_options=parent.config_options,
             trusted=lambda: self._trusted(),
+            own_roots=self._launcher.session_roots(session_id),
         )
         self._adopt(session, engine_session)
         session.start()

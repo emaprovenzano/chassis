@@ -85,3 +85,93 @@ def test_no_meta_dir_means_no_read_roots(
     )
 
     assert bare.read_roots(REASONING) == ()
+
+
+def test_the_sessions_own_files_folder_is_a_read_root_for_every_kind(
+    settings: Settings, catalog: ConnectionCatalog, fake_engine: FakeEngine
+) -> None:
+    engine_launcher = launcher(settings, catalog, fake_engine)
+    files = engine_launcher.session_files_dir("S-1")
+
+    assert engine_launcher.read_roots(REASONING, "S-1") == (
+        discovery.state_dir_for(meta=settings.meta_dir) / "worktrees",
+        files,
+    )
+    assert engine_launcher.read_roots(WORKER, "S-1") == (files,)
+    assert engine_launcher.read_roots(REASONING) == (
+        discovery.state_dir_for(meta=settings.meta_dir) / "worktrees",
+    )
+
+
+def test_the_session_roots_name_only_its_own_files_folder(
+    settings: Settings, catalog: ConnectionCatalog, fake_engine: FakeEngine
+) -> None:
+    engine_launcher = launcher(settings, catalog, fake_engine)
+
+    roots = engine_launcher.session_roots("S-1")
+
+    assert engine_launcher.session_files_dir("S-1") in roots
+    assert engine_launcher.session_files_dir("S-2") not in roots
+    assert engine_launcher.session_files_dir("S-1") not in engine_launcher.session_roots()
+
+
+def test_claude_and_opencode_read_only_the_own_sessions_files_for_lead_and_worker(
+    settings: Settings, catalog: ConnectionCatalog, fake_engine: FakeEngine
+) -> None:
+    import json
+    import os
+
+    from chassis.engines.profiles import opencode_policy as policy
+    from chassis.engines.profiles.claude import permission_rules
+    from chassis.engines.profiles.opencode import OpenCodeProfile
+
+    engine_launcher = launcher(settings, catalog, fake_engine)
+    own = engine_launcher.session_files_dir("S-1")
+    other = engine_launcher.session_files_dir("S-2")
+    for kind in (REASONING, WORKER):
+        asyncio.run(
+            engine_launcher.open(
+                "deepseek",
+                model="deepseek-v4-flash",
+                permission_mode="default",
+                cwd=settings.root,
+                kind=kind,
+                session_id="S-1",
+            )
+        )
+        config = fake_engine.start_calls[-1]
+        assert own in config.read_roots
+        assert own in config.own_roots
+        assert other not in config.read_roots and other not in config.own_roots
+
+        # Claude: an allow Read rule for this session's folder only.
+        allow = permission_rules(config).get("allow", [])
+        assert any(os.path.realpath(own) in rule for rule in allow)
+        assert not any(os.path.realpath(other) in rule for rule in allow)
+
+        # OpenCode: external_directory allows this session's folder only.
+        env = OpenCodeProfile().environment(config, {})
+        document = json.loads(env[policy.ENV_VAR])
+        external = document["permission"]["external_directory"]
+        assert external[f"{own}/**"] == "allow"
+        assert f"{other}/**" not in external
+        assert external["*"] == "ask"
+
+
+def test_a_headless_config_gets_no_session_roots(
+    settings: Settings, catalog: ConnectionCatalog, fake_engine: FakeEngine
+) -> None:
+    engine_launcher = launcher(settings, catalog, fake_engine)
+    asyncio.run(
+        engine_launcher.open(
+            "deepseek",
+            model="deepseek-v4-flash",
+            permission_mode="default",
+            cwd=settings.root,
+            kind=EXTRACTION,
+            session_id="S-1",
+        )
+    )
+    config = fake_engine.start_calls[-1]
+    assert config.read_roots == ()
+    assert config.own_roots == ()

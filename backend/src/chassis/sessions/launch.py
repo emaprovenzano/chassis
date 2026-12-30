@@ -228,9 +228,9 @@ class EngineLauncher:
             disabled_mcp=(STDIO_SERVER_NAME,) if mcp_servers or headless else (),
             # No root at all for a headless session: every write is refused.
             write_roots=() if headless else self.write_roots(kind),
-            read_roots=() if headless else self.read_roots(kind),
+            read_roots=() if headless else self.read_roots(kind, session_id),
             other_projects=self.other_projects,
-            own_roots=self.session_roots(),
+            own_roots=() if headless else self.session_roots(session_id),
             protected_paths=self.protected_paths(kind),
             user_memory_dir=userdirs.user_memory_dir(),
             harness=connection.harness,
@@ -363,14 +363,18 @@ class EngineLauncher:
             return None
         return (self.meta_dir,)
 
-    def read_roots(self, kind: str | None) -> tuple[Path, ...]:
-        """Folders outside the project a reasoning session may read without asking.
+    def read_roots(self, kind: str | None, session_id: str | None = None) -> tuple[Path, ...]:
+        """Folders outside the project a session may read without asking.
 
-        The project's worktrees: the orchestrator reviews its workers' results there.
+        The project's worktrees for a reasoning session (it reviews its workers' results there),
+        and the session's own attached files, whatever its kind.
         """
-        if kind != REASONING or self.meta_dir is None:
-            return ()
-        return (discovery.state_dir_for(meta=self.meta_dir) / "worktrees",)
+        roots: list[Path] = []
+        if kind == REASONING and self.meta_dir is not None:
+            roots.append(discovery.state_dir_for(meta=self.meta_dir) / "worktrees")
+        if session_id:
+            roots.append(self.session_files_dir(session_id))
+        return tuple(roots)
 
     def own_roots(self) -> tuple[Path, ...]:
         """This project's own root and worktrees folder: never another project's file."""
@@ -381,12 +385,19 @@ class EngineLauncher:
         except Exception:  # noqa: BLE001 - a missing worktrees path must not break the start
             return (self.cwd,)
 
-    def session_roots(self) -> tuple[Path, ...]:
-        """The roots a session reads without a card: root, worktrees folder and meta dir."""
+    def session_roots(self, session_id: str | None = None) -> tuple[Path, ...]:
+        """The roots a session reads without a card: root, worktrees folder, meta dir and its
+        own attached files folder."""
         roots = list(self.own_roots())
         if self.meta_dir is not None and self.meta_dir not in roots:
             roots.append(self.meta_dir)
+        if session_id:
+            roots.append(self.session_files_dir(session_id))
         return tuple(roots)
+
+    def session_files_dir(self, session_id: str) -> Path:
+        """The session's copies of the files attached to its messages."""
+        return self.registry.runs_dir / f"{session_id}.files"
 
     def protected_paths(self, kind: str | None) -> tuple[Path, ...]:
         """Memory and context files that agents write only through the memory tools."""

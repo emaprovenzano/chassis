@@ -150,7 +150,7 @@ class SessionRestorer:
             title_by_user=bool(summary.title_by_user),
             available_commands=summary.available_commands,
             trusted=self._trusted,
-            own_roots=self._launcher.session_roots(),
+            own_roots=self._launcher.session_roots(summary.run_id),
         )
         self._register(session)
         return session

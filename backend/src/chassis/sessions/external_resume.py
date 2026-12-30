@@ -98,7 +98,7 @@ class ExternalResume:
             resumed_from=run_id,
             resumed_from_lines=earlier_lines,
             trusted=self._trusted,
-            own_roots=self._launcher.session_roots(),
+            own_roots=self._launcher.session_roots(session_id),
         )
         self._adopt(session, engine_session)
         session.start()
