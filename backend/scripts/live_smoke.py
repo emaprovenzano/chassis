@@ -6,9 +6,9 @@ Python that has chassis installed, in the environment the server runs in:
 
     python live_smoke.py --project demo --connection claude-pro turn approve deny resume fork
 
-Steps: ``turn`` (one answer), ``approve`` / ``deny`` (a file write that asks), ``plan``,
-``effort``, ``tools`` (a chassis memory tool), ``guard`` (an orchestrator writing outside its
-folders), ``stop`` (interrupt), ``resume`` (close the engine by a server-side reopen), ``fork``.
+Steps: ``turn`` (one answer), ``approve`` / ``deny`` (a file write that asks), ``effort``,
+``tools`` (a chassis memory tool), ``guard`` (an orchestrator writing outside its folders),
+``stop`` (interrupt), ``resume`` (close the engine by a server-side reopen), ``fork``.
 """
 
 from __future__ import annotations
@@ -149,9 +149,6 @@ def step(name: str, api: Api, args: argparse.Namespace, state: dict[str, Any]) -
         assert requested, "the agent never asked for permission"
         options = [o.get("kind") for o in requested[0]["permission"].get("options") or []]
         print(f"    offered options: {options}")
-    elif name == "plan":
-        run = create(api, args, permission_mode="plan")
-        turn(api, run, "In one sentence: what would you do to add a README? Do not write files.")
     elif name == "effort":
         run = create(api, args, effort=args.effort)
         summary = api.call("GET", f"/api/runs/{run}")

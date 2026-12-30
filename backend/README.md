@@ -423,5 +423,5 @@ tokens and is for development only, never part of the test run:
 uv run python scripts/live_smoke.py --project <name> --connection <id> turn approve deny resume fork
 ```
 
-The steps are `turn`, `approve`, `deny`, `plan`, `effort`, `tools`, `guard`, `stop`, `resume` and
+The steps are `turn`, `approve`, `deny`, `effort`, `tools`, `guard`, `stop`, `resume` and
 `fork`; each sends one short sentence.
