@@ -104,9 +104,10 @@ export function chassisToolKeys(
   return CHASSIS_TOOL_KEYS[tool] ?? null;
 }
 
-/** A readable name for any other tool: `mcp__server__tool` and no `_` left. */
+/** A readable name for any other tool: `mcp__server__tool` or `mcp.server.tool`, no `_` left. */
 export function readableToolName(label: string): string {
-  const serverTool = /^mcp__(.+?)__(.+)$/.exec(label);
+  const serverTool =
+    /^mcp__(.+?)__(.+)$/.exec(label) ?? /^mcp\.([^.]+)\.(.+)$/.exec(label);
   const named = serverTool ? `${serverTool[1]} · ${serverTool[2]}` : label;
   return named.replaceAll("_", " ");
 }
