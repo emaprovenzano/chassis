@@ -99,4 +99,7 @@ def session_meta(session: Any) -> dict[str, Any]:
     if session.resumed_from is not None:
         data["resumed_from"] = session.resumed_from
         data["resumed_from_lines"] = session.resumed_from_lines
+    data["question"] = (
+        session.question.model_dump(mode="json") if session.question is not None else None
+    )
     return data

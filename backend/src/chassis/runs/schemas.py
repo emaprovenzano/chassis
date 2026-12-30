@@ -122,6 +122,8 @@ class RunMeta(BaseModel):
     archived: bool | None = None
     #: The agent's own slash commands, as it last advertised them.
     available_commands: list[AgentCommand] | None = None
+    #: The question waiting for the user's answer, if any.
+    question: Question | None = None
 
     @field_validator("session_kind", mode="before")
     @classmethod

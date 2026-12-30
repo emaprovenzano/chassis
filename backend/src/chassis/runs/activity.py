@@ -37,7 +37,10 @@ def is_orchestrator(run: Any) -> bool:
 
 
 def needs_you(run: Any) -> bool:
-    return display_status(run) == "waiting" or bool(getattr(run, "awaiting_reply", False))
+    status = display_status(run)
+    if status == "waiting" or bool(getattr(run, "awaiting_reply", False)):
+        return True
+    return bool(getattr(run, "question", None)) and status != "running"
 
 
 def project_activity(runs: list[Any]) -> dict[str, Any]:

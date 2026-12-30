@@ -125,6 +125,8 @@ def _row_state(run: RunSummary, now: float, last_write: float | None) -> str:
         return "finished"
     if status == "waiting_approval" or run.awaiting_reply:
         return "waiting"
+    if status != "running" and run.question is not None:
+        return "waiting"
     if status == "idle":
         return "idle"
     if last_write is not None and now - last_write >= STALE_AFTER_S:

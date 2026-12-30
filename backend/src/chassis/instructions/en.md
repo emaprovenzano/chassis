@@ -66,6 +66,6 @@ The project's context lives in its `.chassis` folder, one file per role. `chassi
   MEMORY: facts worth remembering, one per line
   QUESTIONS: open doubts
   ```
-- Do not end a turn with only a plain answer when the job is done or you are blocked: report with `report_done`, or ask with `send_message`.
+- Do not end a turn with only a plain answer when the job is done or you are blocked: report with `report_done`, or ask your lead with `send_message` (a worker with a lead keeps asking its lead, never `ask_user`).
 - The lead opens one worker per job and closes it with `close_worker` after checking its report; it never hands a new job to a worker that already did one, and never opens a worker for work an open one is doing. At most 4 workers run at once.
 - If your agent reaches the chassis tools through a code tool (OpenCode's `execute`), write top-level code that calls them and returns the result, e.g. `return await tools.chassis.report_done({ text: "STATUS: done" })`. A function definition such as `async () => { … }` is never run and returns null.

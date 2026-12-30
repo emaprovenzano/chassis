@@ -88,6 +88,7 @@ class Session:
         done_pending_check: bool = False,
         title_by_user: bool = False,
         available_commands: list[AgentCommand] | None = None,
+        question: Question | None = None,
         trusted: Callable[[], bool] = lambda: False,
         own_roots: tuple[Path, ...] = (),
         attachments: Attachments,
@@ -131,7 +132,7 @@ class Session:
         #: The agent's own slash commands, as it last advertised them.
         self.available_commands: list[AgentCommand] = list(available_commands or [])
         #: The question waiting for the user's answer, if any.
-        self.question: Question | None = None
+        self.question: Question | None = question
 
         self._engine = engine
         self._engine_starter = engine_starter
@@ -277,6 +278,9 @@ class Session:
                 await self._reader
             self._reader = None
         self.ended_at = datetime.now(UTC)
+        if self.question is not None:
+            self.question = None
+            self._write_meta()
         if self.on_close is not None:
             self.on_close(self.id)
         logs.event(
@@ -410,6 +414,8 @@ class Session:
         except Exception as exc:
             await self._fail(str(exc) or exc.__class__.__name__)
             raise
+        if source == "user":
+            await self._clear_question()
         if first_turn:
             await self._settle_first_turn()
         if infos:
@@ -538,8 +544,20 @@ class Session:
             questions=questions,
         )
         self.question = question
+        self._write_meta()
         logs.event("sessions", "question.asked", session=self.id, questions=len(questions))
+        await self._broadcast_summary()
         return question
+
+    async def _clear_question(self) -> None:
+        question, self.question = self.question, None
+        if question is None:
+            return
+        self._write_meta()
+        logs.event(
+            "sessions", "question.answered", session=self.id, questions=len(question.questions)
+        )
+        await self._broadcast_summary()
 
     def _require_open(self) -> None:
         if self._closed or self.error is not None:

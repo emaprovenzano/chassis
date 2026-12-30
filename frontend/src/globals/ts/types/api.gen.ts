@@ -3180,6 +3180,48 @@ export interface components {
              */
             target: string;
         };
+        /**
+         * Question
+         * @description The question waiting for the user's answer in a session.
+         */
+        Question: {
+            /**
+             * Asked At
+             * Format: date-time
+             */
+            asked_at: string;
+            /** Id */
+            id: string;
+            /** Questions */
+            questions: components["schemas"]["QuestionItem"][];
+        };
+        /**
+         * QuestionItem
+         * @description One question the agent asked the user.
+         */
+        QuestionItem: {
+            /** Header */
+            header: string;
+            /**
+             * Multiple
+             * @default false
+             */
+            multiple: boolean;
+            /** Options */
+            options: components["schemas"]["QuestionOption"][];
+            /** Question */
+            question: string;
+        };
+        /**
+         * QuestionOption
+         * @description One option of a question the agent asked the user.
+         */
+        QuestionOption: {
+            /** Description */
+            description: string | null;
+            /** Label */
+            label: string;
+        };
         /** RelocateRequest */
         RelocateRequest: {
             /** Path */
@@ -3307,6 +3349,7 @@ export interface components {
             pid: number | null;
             /** Pinned */
             pinned: boolean | null;
+            question: components["schemas"]["Question"] | null;
             /** Repo */
             repo: string | null;
             /** Resume Command */
