@@ -34,6 +34,8 @@ STORAGE_DIR = "window"
 CACHE_DIR = "window-cache"
 SIZE_FILE = "size.json"
 ICON_FILE = "icons/icon-512.png"
+WINDOWS_ICON_FILE = "icons/icon-192.png"
+WINDOWS_APP_ID = "ai.chassis.app"
 LOG_FILE = "window.log"  # what the window process printed, replaced at each start
 READY_FILE = "ready"  # written by the window when its page has loaded
 READY_WAIT_S = 20.0  # how long the launcher waits for it: a cold Qt engine start takes a while
@@ -194,8 +196,22 @@ def window_options(url: str, storage: Path) -> dict[str, object]:
     }
 
 
-def icon_path() -> str | None:
+def icon_path(storage: Path) -> str | None:
+    """Path of the window's icon: a PNG on Linux and macOS, an ICO written into *storage* on
+    Windows (pywebview's WinForms window only opens ICO files)."""
     ui = find_ui_dir()
+    if ui is not None and sys.platform == "win32":
+        png = ui / WINDOWS_ICON_FILE
+        if not png.is_file():
+            return None
+        target = storage / launchers.WINDOWS_ICO
+        try:
+            data = launchers.ico_bytes(png.read_bytes())
+            userdirs.private_dir(storage)
+            target.write_bytes(data)
+        except OSError:  # the icon must never keep the window from opening
+            return None
+        return str(target)
     icon = ui / ICON_FILE if ui is not None else None
     return str(icon) if icon is not None and icon.is_file() else None
 
@@ -336,6 +352,20 @@ def close_when_stopped(window: Any, state_dir: Path, poll_s: float = 1.0) -> Non
             return
         seen = seen or up
         time.sleep(poll_s)
+
+
+def name_app_in_windows() -> None:
+    """Give the process its own app id on Windows, so the taskbar names and groups it as chassis;
+    an error here must not keep the window from opening."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        shell32 = ctypes.windll.shell32
+        shell32.SetCurrentProcessExplicitAppUserModelID(WINDOWS_APP_ID)
+    except Exception:  # noqa: BLE001 - see above
+        pass
 
 
 def name_app_in_qt() -> None:
@@ -508,6 +538,7 @@ def run(
     if not private:
         cache_in_state_dir_in_qt(cache_dir(state_dir))
     save_downloads_in_qt()
+    name_app_in_windows()
     # Linux: the Qt engine of the extra, not a GTK that happens to be installed (and no GTK probe).
     gui = "qt" if sys.platform.startswith("linux") and importlib.util.find_spec("qtpy") else None
     if gui == "qt":
@@ -536,6 +567,10 @@ def run(
     if not private:
         options = {"private_mode": False, "storage_path": str(storage)}
     webview.start(
-        func=close_when_stopped, args=(window, state_dir), gui=gui, icon=icon_path(), **options
+        func=close_when_stopped,
+        args=(window, state_dir),
+        gui=gui,
+        icon=icon_path(storage),
+        **options,
     )
     return 0

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import os
+import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -148,6 +151,173 @@ def test_a_second_window_is_another_private_process_that_makes_its_own_code(
 def test_the_api_exposes_only_open_window(tmp_path: Path) -> None:
     api = appwindow.WindowApi("http://127.0.0.1:1/")
     assert [n for n in dir(api) if not n.startswith("_")] == ["open_window"]
+
+
+def test_icon_path_on_windows_writes_the_ico_from_the_192_png(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    ui = tmp_path / "ui"
+    (ui / "icons").mkdir(parents=True)
+    png = ui / "icons" / "icon-192.png"
+    png.write_bytes(b"fake png")
+    monkeypatch.setattr(appwindow, "find_ui_dir", lambda: ui)
+    monkeypatch.setattr(appwindow.sys, "platform", "win32")
+    storage = tmp_path / "window"
+
+    icon = appwindow.icon_path(storage)
+
+    assert icon == str(storage / launchers.WINDOWS_ICO)
+    assert Path(icon).read_bytes() == launchers.ico_bytes(b"fake png")
+
+
+def test_icon_path_on_windows_is_none_when_the_png_is_missing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    ui = tmp_path / "ui"
+    (ui / "icons").mkdir(parents=True)
+    monkeypatch.setattr(appwindow, "find_ui_dir", lambda: ui)
+    monkeypatch.setattr(appwindow.sys, "platform", "win32")
+    storage = tmp_path / "window"
+
+    assert appwindow.icon_path(storage) is None
+    assert not storage.exists()
+
+    monkeypatch.setattr(appwindow, "find_ui_dir", lambda: None)
+    assert appwindow.icon_path(storage) is None
+
+
+def test_icon_path_on_windows_is_none_when_the_ico_cannot_be_written(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    ui = tmp_path / "ui"
+    (ui / "icons").mkdir(parents=True)
+    (ui / "icons" / "icon-192.png").write_bytes(b"fake png")
+    monkeypatch.setattr(appwindow, "find_ui_dir", lambda: ui)
+    monkeypatch.setattr(appwindow.sys, "platform", "win32")
+    storage = tmp_path / "not-a-folder"
+    storage.write_text("a file", encoding="utf-8")
+
+    assert appwindow.icon_path(storage) is None
+
+
+@pytest.mark.parametrize("platform", ["linux", "darwin"])
+def test_icon_path_elsewhere_stays_the_512_png(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, platform: str
+) -> None:
+    ui = tmp_path / "ui"
+    (ui / "icons").mkdir(parents=True)
+    (ui / "icons" / "icon-192.png").write_bytes(b"fake png")
+    (ui / "icons" / "icon-512.png").write_bytes(b"fake png")
+    monkeypatch.setattr(appwindow, "find_ui_dir", lambda: ui)
+    monkeypatch.setattr(appwindow.sys, "platform", platform)
+    storage = tmp_path / "window"
+
+    assert appwindow.icon_path(storage) == str(ui / appwindow.ICON_FILE)
+    assert not storage.exists()
+
+
+def test_the_windows_app_id_is_set_on_win32(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    shell32 = SimpleNamespace(SetCurrentProcessExplicitAppUserModelID=calls.append)
+    monkeypatch.setitem(
+        sys.modules, "ctypes", SimpleNamespace(windll=SimpleNamespace(shell32=shell32))
+    )
+    monkeypatch.setattr(appwindow.sys, "platform", "win32")
+
+    appwindow.name_app_in_windows()
+
+    assert calls == ["ai.chassis.app"] == [appwindow.WINDOWS_APP_ID]
+
+
+@pytest.mark.parametrize("platform", ["linux", "darwin"])
+def test_the_windows_app_id_is_not_set_elsewhere(
+    monkeypatch: pytest.MonkeyPatch, platform: str
+) -> None:
+    calls: list[str] = []
+    shell32 = SimpleNamespace(SetCurrentProcessExplicitAppUserModelID=calls.append)
+    monkeypatch.setitem(
+        sys.modules, "ctypes", SimpleNamespace(windll=SimpleNamespace(shell32=shell32))
+    )
+    monkeypatch.setattr(appwindow.sys, "platform", platform)
+
+    appwindow.name_app_in_windows()
+
+    assert calls == []
+
+
+def test_a_failing_windows_app_id_does_not_stop_the_window(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def boom(app_id: str) -> None:
+        raise OSError("no shell")
+
+    shell32 = SimpleNamespace(SetCurrentProcessExplicitAppUserModelID=boom)
+    monkeypatch.setitem(
+        sys.modules, "ctypes", SimpleNamespace(windll=SimpleNamespace(shell32=shell32))
+    )
+    monkeypatch.setattr(appwindow.sys, "platform", "win32")
+
+    appwindow.name_app_in_windows()  # no raise
+
+
+def test_the_window_app_id_is_set_before_the_window_is_created(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls: list[str] = []
+    shell32 = SimpleNamespace(
+        SetCurrentProcessExplicitAppUserModelID=lambda app_id: calls.append("appid")
+    )
+    monkeypatch.setitem(
+        sys.modules, "ctypes", SimpleNamespace(windll=SimpleNamespace(shell32=shell32))
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "webview",
+        SimpleNamespace(
+            create_window=lambda **kw: calls.append("create") or SimpleNamespace(width=1, height=1),
+            start=lambda **kw: None,
+            settings={},
+        ),
+    )
+    monkeypatch.setattr(appwindow, "available", lambda: True)
+    monkeypatch.setattr(appwindow, "grant_clipboard_in_qt", lambda storage: None)
+    monkeypatch.setattr(appwindow, "save_downloads_in_qt", lambda: None)
+    monkeypatch.setattr(appwindow, "icon_path", lambda storage: None)
+    monkeypatch.setattr(appwindow.sys, "platform", "win32")
+
+    assert appwindow.run("http://127.0.0.1:1/", tmp_path, private=True) == 0
+
+    assert calls == ["appid", "create"]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="System.Drawing is Windows-only")
+def test_powershell_opens_the_generated_ico_and_not_the_png(tmp_path: Path) -> None:
+    icon = appwindow.icon_path(tmp_path)
+    ui = appwindow.find_ui_dir()
+    assert icon is not None and ui is not None
+    png = ui / "icons" / "icon-192.png"
+    assert png.is_file()
+    script = (
+        "$ErrorActionPreference = 'Stop'\n"
+        "Add-Type -AssemblyName System.Drawing\n"
+        "$icon = New-Object -TypeName System.Drawing.Icon -ArgumentList $env:CHASSIS_ICON\n"
+        "$icon.Dispose()\n"
+    )
+    exe = shutil.which("powershell") or shutil.which("pwsh") or "powershell"
+
+    def loads(path: Path) -> int:
+        env = {**os.environ, "CHASSIS_ICON": str(path)}
+        done = subprocess.run(
+            [exe, "-NoProfile", "-NonInteractive", "-Command", script],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return done.returncode
+
+    assert loads(Path(icon)) == 0
+    assert loads(png) != 0
 
 
 def test_the_window_gets_the_api_and_keeps_external_links_in_the_browser(
@@ -375,6 +545,7 @@ def test_a_private_window_keeps_nothing(monkeypatch: pytest.MonkeyPatch, tmp_pat
     monkeypatch.setattr(appwindow, "available", lambda: True)
     monkeypatch.setattr(appwindow, "grant_clipboard_in_qt", lambda storage: None)
     monkeypatch.setattr(appwindow, "save_downloads_in_qt", lambda: None)
+    monkeypatch.setattr(appwindow, "icon_path", lambda storage: None)
 
     assert appwindow.run("http://127.0.0.1:1/", tmp_path, private=True) == 0
 
