@@ -140,6 +140,14 @@ forbidden_modules = ["chassis.connections.repository", "chassis.memory.repositor
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+id = "domain-attachments"
+name = "chassis.attachments uses other domains only through their service or schemas"
+type = "forbidden"
+source_modules = ["chassis.attachments"]
+forbidden_modules = ["chassis.channels.repository", "chassis.connections.repository", "chassis.memory.repository", "chassis.projects.repository"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 id = "domain-commands"
 name = "chassis.commands uses other domains only through their service or schemas"
 type = "forbidden"
