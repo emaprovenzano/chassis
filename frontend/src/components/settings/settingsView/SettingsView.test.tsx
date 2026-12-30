@@ -145,7 +145,7 @@ const ACP_CONNECTION: ConnectionInfo = {
     mcp_http: true,
     system_prompt: false,
     modes: [],
-    permission_modes: ["default", "plan"],
+    permission_modes: ["default", "auto"],
   },
   harness_verified: false,
   harness_installed: true,

@@ -70,7 +70,7 @@ beforeEach(() => {
   vi.mocked(showWarnToast).mockClear();
   mockedSend.mockReset().mockResolvedValue({ status: "accepted" });
   mockedInterrupt.mockReset().mockResolvedValue({ status: "accepted" });
-  mockedMode.mockReset().mockResolvedValue({ mode: "plan" });
+  mockedMode.mockReset().mockResolvedValue({ mode: "auto" });
 });
 
 afterEach(() => {
@@ -243,8 +243,8 @@ describe("Composer", () => {
   it("changes the permission mode through the endpoint", async () => {
     render(<Composer sessionId="S-1" summary={summary()} />);
 
-    pickOption("Permission mode", "Plan");
-    await waitFor(() => expect(mockedMode).toHaveBeenCalledWith("S-1", "plan"));
+    pickOption("Permission mode", "Auto");
+    await waitFor(() => expect(mockedMode).toHaveBeenCalledWith("S-1", "auto"));
   });
 
   it("warns (not an error) on 409 and keeps the draft", async () => {
@@ -317,7 +317,6 @@ describe("Composer", () => {
       "Ask before edits and commands (some agents run read-only commands without asking)",
       "Auto-approve file edits; other commands still ask",
       "Never asks: every action runs with your own permissions, even outside the project.",
-      "Read-only planning, no edits",
     ]);
   });
 
@@ -326,7 +325,7 @@ describe("Composer", () => {
       <Composer
         sessionId="S-1"
         summary={summary()}
-        permissionModes={["default", "acceptEdits", "auto", "plan"]}
+        permissionModes={["default", "acceptEdits", "auto"]}
       />
     );
     fireEvent.click(screen.getByLabelText("Permission mode"));
@@ -338,14 +337,14 @@ describe("Composer", () => {
       <Composer
         sessionId="S-1"
         summary={summary()}
-        permissionModes={["default", "acceptEdits", "auto", "plan"]}
+        permissionModes={["default", "acceptEdits", "auto"]}
         trusted={false}
       />
     );
     fireEvent.click(screen.getByLabelText("Permission mode"));
     panel = screen.getByRole("listbox", { name: "Permission mode" });
     expect(within(panel).queryByRole("option", { name: "Auto" })).toBeNull();
-    expect(within(panel).getAllByRole("option")).toHaveLength(3);
+    expect(within(panel).getAllByRole("option")).toHaveLength(2);
   });
 
   it("lists only the permission modes the agent really has", () => {
@@ -353,17 +352,18 @@ describe("Composer", () => {
       <Composer
         sessionId="S-1"
         summary={summary()}
-        permissionModes={["default", "plan"]}
+        permissionModes={["default", "acceptEdits"]}
       />
     );
 
     fireEvent.click(screen.getByLabelText("Permission mode"));
     const panel = screen.getByRole("listbox", { name: "Permission mode" });
     expect(within(panel).getAllByRole("option")).toHaveLength(2);
-    expect(within(panel).getByRole("option", { name: "Plan" })).toBeTruthy();
     expect(
-      within(panel).queryByRole("option", { name: "accept edits" })
-    ).toBeNull();
+      within(panel).getByRole("option", { name: "Accept edits" })
+    ).toBeTruthy();
+    expect(within(panel).queryByRole("option", { name: "Plan" })).toBeNull();
+    expect(within(panel).queryByRole("option", { name: "Auto" })).toBeNull();
   });
 
   it("keeps the kind label's own capital in the composer line", async () => {
@@ -397,7 +397,7 @@ describe("Composer", () => {
       <Composer
         sessionId="S-1"
         summary={summary({ permission_mode: "acceptEdits" })}
-        permissionModes={["default", "plan"]}
+        permissionModes={["default", "auto"]}
       />
     );
 

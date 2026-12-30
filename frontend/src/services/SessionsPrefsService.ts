@@ -5,7 +5,6 @@ export const PERMISSION_MODES: readonly PermissionMode[] = [
   "default",
   "acceptEdits",
   "auto",
-  "plan",
 ];
 
 function isMode(value: unknown): value is PermissionMode {
@@ -19,14 +18,12 @@ const MODE_LABELS: Record<PermissionMode, string> = {
   default: "sessions:sessionsPrefs.ask",
   acceptEdits: "sessions:sessionsPrefs.acceptEdits",
   auto: "sessions:sessionsPrefs.auto",
-  plan: "sessions:sessionsPrefs.plan",
 };
 
 const MODE_HINTS: Record<PermissionMode, string> = {
   default: "sessions:sessionsPrefs.askBeforeEditsAnd",
   acceptEdits: "sessions:sessionsPrefs.autoApproveFileEdits",
   auto: "sessions:sessionsPrefs.autoNeverAsks",
-  plan: "sessions:sessionsPrefs.readOnlyPlanningNo",
 };
 
 export function permissionModeHint(mode: PermissionMode): string {

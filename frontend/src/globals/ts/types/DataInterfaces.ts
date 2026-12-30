@@ -542,7 +542,7 @@ export interface RunFollowHandlers {
   onStateChange?: (state: FollowState) => void;
 }
 
-export type PermissionMode = "default" | "acceptEdits" | "auto" | "plan";
+export type PermissionMode = "default" | "acceptEdits" | "auto";
 export type ApprovalDecision = "allow" | "deny" | "allow_always";
 
 /** What the agent of a connection advertised on its last probe (part of ``ConnectionInfo``). */

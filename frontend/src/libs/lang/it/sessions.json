@@ -151,10 +151,8 @@
     "acceptEdits": "Accetta modifiche",
     "auto": "Automatico",
     "autoNeverAsks": "Non chiede mai: ogni azione viene eseguita con i tuoi permessi, anche fuori dal progetto.",
-    "plan": "Piano",
     "askBeforeEditsAnd": "Chiedi prima di modifiche e comandi (alcuni agenti eseguono da soli i comandi di sola lettura)",
-    "autoApproveFileEdits": "Approva in automatico le modifiche ai file; gli altri comandi chiedono",
-    "readOnlyPlanningNo": "Solo pianificazione, nessuna modifica"
+    "autoApproveFileEdits": "Approva in automatico le modifiche ai file; gli altri comandi chiedono"
   },
   "shared": {
     "delete": "Elimina"

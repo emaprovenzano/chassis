@@ -6,11 +6,11 @@ import {
 } from "./SessionsPrefsService";
 
 describe("permissionModeFrom", () => {
-  it("accepts only the four backend modes", () => {
+  it("accepts only the three backend modes", () => {
     expect(permissionModeFrom("default")).toBe("default");
     expect(permissionModeFrom("acceptEdits")).toBe("acceptEdits");
     expect(permissionModeFrom("auto")).toBe("auto");
-    expect(permissionModeFrom("plan")).toBe("plan");
+    expect(permissionModeFrom("plan")).toBe("default");
     expect(permissionModeFrom("bypassPermissions")).toBe("default");
     expect(permissionModeFrom(null)).toBe("default");
     expect(permissionModeFrom(undefined)).toBe("default");
@@ -20,10 +20,13 @@ describe("permissionModeFrom", () => {
 describe("permission mode text", () => {
   it("has a label and a hint per mode", () => {
     expect(permissionModeLabel("default")).toBe("Ask");
+    expect(permissionModeLabel("acceptEdits")).toBe("Accept edits");
     expect(permissionModeLabel("auto")).toBe("Auto");
     expect(permissionModeHint("auto")).toBe(
       "Never asks: every action runs with your own permissions, even outside the project."
     );
-    expect(permissionModeHint("plan")).toBe("Read-only planning, no edits");
+    expect(permissionModeHint("acceptEdits")).toBe(
+      "Auto-approve file edits; other commands still ask"
+    );
   });
 });
