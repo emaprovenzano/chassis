@@ -162,8 +162,9 @@ def test_the_reasoning_session_sees_the_full_tool_set(endpoint: Endpoint) -> Non
     } <= set(tools)
     assert "report_done" not in tools
     assert "set_title" in tools
+    assert "ask_user" in tools
     assert "list_project_leads" not in tools
-    assert len(tools) == 20
+    assert len(tools) == 21
 
 
 def test_a_worker_gets_memory_todo_and_the_channel_tools(endpoint: Endpoint) -> None:
@@ -178,6 +179,7 @@ def test_a_worker_gets_memory_todo_and_the_channel_tools(endpoint: Endpoint) -> 
         "list_connections",
         "send_message",
         "close_channel",
+        "ask_user",
         "checkpoint",
         "report_done",
     }
@@ -229,6 +231,7 @@ def test_the_memory_and_todo_tools_are_always_loaded() -> None:
         "mem_str_replace",
         "mem_forget",
         "mem_note",
+        "ask_user",
         "todo_list",
         "todo_add",
         "todo_move",
@@ -247,6 +250,7 @@ def test_the_key_channel_tools_are_never_deferred(endpoint: Endpoint) -> None:
         "list_sessions",
         "list_connections",
         "send_message",
+        "ask_user",
         "set_title",
         "mem_read",
         "mem_write",

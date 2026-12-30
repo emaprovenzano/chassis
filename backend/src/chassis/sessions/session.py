@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import secrets
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from datetime import UTC, datetime
@@ -23,7 +24,7 @@ from ..engines.base import (
 )
 from ..runs.redact import Redactor
 from ..runs.registry import RunRegistry
-from ..runs.schemas import AgentCommand, RunSummary, WorktreeRef
+from ..runs.schemas import AgentCommand, Question, QuestionItem, RunSummary, WorktreeRef
 from ..usage.service import UsageService
 from .approvals import Approvals
 from .commands import commands_from_update, parse_commands
@@ -129,6 +130,8 @@ class Session:
         self.config_options: dict[str, str] = dict(config_options or {})
         #: The agent's own slash commands, as it last advertised them.
         self.available_commands: list[AgentCommand] = list(available_commands or [])
+        #: The question waiting for the user's answer, if any.
+        self.question: Question | None = None
 
         self._engine = engine
         self._engine_starter = engine_starter
@@ -526,6 +529,17 @@ class Session:
         self.title_by_user = by_user
         self._write_meta()
         await self._broadcast_summary()
+
+    async def ask_question(self, questions: list[QuestionItem]) -> Question:
+        """Record the agent's question in this session (a second call replaces it)."""
+        question = Question(
+            id=f"q-{secrets.token_hex(4)}",
+            asked_at=datetime.now(UTC),
+            questions=questions,
+        )
+        self.question = question
+        logs.event("sessions", "question.asked", session=self.id, questions=len(questions))
+        return question
 
     def _require_open(self) -> None:
         if self._closed or self.error is not None:

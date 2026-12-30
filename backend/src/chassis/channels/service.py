@@ -21,7 +21,7 @@ from typing import Any, cast
 
 from ..core import logs
 from ..runs.redact import Redactor
-from ..runs.schemas import RunSummary
+from ..runs.schemas import Question, QuestionItem, RunSummary
 from ..sessions.constants import REASONING, WORKER
 from .delivery import DeliveryMixin
 from .drafts import DraftsMixin
@@ -180,6 +180,17 @@ class ChannelService(ChannelEventsMixin, DeliveryMixin, DraftsMixin):
                 "(the user resumes it)"
             )
         return await self._enqueue(channel, from_id, body)
+
+    def has_lead(self, worker_id: str) -> bool:
+        """Whether an open lead owns this worker."""
+        return self._owner(worker_id) is not None
+
+    async def ask_user(self, from_id: str, questions: list[QuestionItem]) -> Question:
+        """Record the question on the session (the tool validated it)."""
+        session = self._manager.maybe_get(from_id)
+        if session is None:
+            raise ChannelConflict("this session is not open any more")
+        return cast(Question, await session.ask_question(questions))
 
     async def set_title(self, session_id: str, title: Any) -> dict[str, Any]:
         """Name a lead conversation for the agent; a title the user typed is kept."""

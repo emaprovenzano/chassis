@@ -12,6 +12,7 @@ from __future__ import annotations
 import inspect
 import os
 import sqlite3
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -25,6 +26,7 @@ from ..memory.staging import StagingQueue
 from ..memory.todo import DEFAULT_LIMIT, TodoBoard, item_id
 from ..memory.usermem import UserMemory
 from ..runs import spec_cleanup
+from ..runs.schemas import QuestionItem, QuestionOption
 
 #: The stdio server of sessions opened outside chassis (`chassis init` writes it into .mcp.json /
 #: opencode.json) and the HTTP server of sessions chassis launches: never both in one session.
@@ -56,6 +58,8 @@ MEM_TOOLS = frozenset(
 WORKER_TOOLS = frozenset({"mem_list", "mem_read", "mem_search", "todo_list"})
 #: Channels between sessions, for both kinds.
 CHANNEL_TOOLS = frozenset({"list_sessions", "list_connections", "send_message", "close_channel"})
+#: The question the agent asks the user, for both kinds.
+QUESTION_TOOLS = frozenset({"ask_user"})
 #: Checkpoint gates, worker sessions only.
 CHECKPOINT_TOOLS = frozenset({"checkpoint"})
 #: The end of a job: a worker reports it is done, the orchestrator closes the worker.
@@ -71,6 +75,7 @@ HTTP_TOOL_NAMES: frozenset[str] = (
     MEM_TOOLS
     | WORKER_TOOLS
     | CHANNEL_TOOLS
+    | QUESTION_TOOLS
     | CHECKPOINT_TOOLS
     | REPORT_TOOLS
     | CLOSE_TOOLS
@@ -84,6 +89,7 @@ ALWAYS_LOADED = frozenset(
         "list_sessions",
         "send_message",
         "list_connections",
+        "ask_user",
         "set_title",
         "list_project_leads",
         "mem_read",
@@ -110,6 +116,79 @@ class ToolOutcome:
 
 def error(message: str) -> ToolOutcome:
     return ToolOutcome({"error": message}, is_error=True)
+
+
+MAX_QUESTIONS = 4
+QUESTION_MAX = 500
+HEADER_MAX = 24
+OPTIONS_MIN = 2
+OPTIONS_MAX = 6
+LABEL_MAX = 80
+DESCRIPTION_MAX = 200
+ASKED_NEXT = "End your turn now. The answer is the user's next message."
+
+
+def _without_controls(text: str) -> str:
+    return "".join(char for char in text if unicodedata.category(char) != "Cc")
+
+
+def _question_text(value: Any, field: str, *, minimum: int, maximum: int) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be text")
+    text = _without_controls(value)
+    if len(text) < minimum or len(text) > maximum:
+        raise ValueError(f"{field} must be {minimum} to {maximum} characters")
+    return text
+
+
+def _parse_questions(raw: Any) -> list[QuestionItem]:
+    """Validate the ``ask_user`` argument; errors name the field that is wrong."""
+    if not isinstance(raw, list):
+        raise ValueError("questions must be a list")
+    if not 1 <= len(raw) <= MAX_QUESTIONS:
+        raise ValueError(f"questions must have 1 to {MAX_QUESTIONS} items")
+    questions: list[QuestionItem] = []
+    for index, item in enumerate(raw):
+        where = f"questions[{index}]"
+        if not isinstance(item, dict):
+            raise ValueError(f"{where} must be an object")
+        question = _question_text(
+            item.get("question"), f"{where}.question", minimum=1, maximum=QUESTION_MAX
+        )
+        header = _question_text(
+            item.get("header"), f"{where}.header", minimum=1, maximum=HEADER_MAX
+        )
+        options_raw = item.get("options")
+        if not isinstance(options_raw, list):
+            raise ValueError(f"{where}.options must be a list")
+        if not OPTIONS_MIN <= len(options_raw) <= OPTIONS_MAX:
+            raise ValueError(f"{where}.options must have {OPTIONS_MIN} to {OPTIONS_MAX} items")
+        options: list[QuestionOption] = []
+        labels: set[str] = set()
+        for option_index, option in enumerate(options_raw):
+            at = f"{where}.options[{option_index}]"
+            if not isinstance(option, dict):
+                raise ValueError(f"{at} must be an object")
+            label = _question_text(option.get("label"), f"{at}.label", minimum=1, maximum=LABEL_MAX)
+            if label in labels:
+                raise ValueError(f"{at}.label must be different from the other labels")
+            labels.add(label)
+            description: str | None = None
+            if option.get("description") is not None:
+                description = _question_text(
+                    option["description"],
+                    f"{at}.description",
+                    minimum=0,
+                    maximum=DESCRIPTION_MAX,
+                )
+            options.append(QuestionOption(label=label, description=description))
+        multiple = item.get("multiple", False)
+        if not isinstance(multiple, bool):
+            raise ValueError(f"{where}.multiple must be true or false")
+        questions.append(
+            QuestionItem(question=question, header=header, options=options, multiple=multiple)
+        )
+    return questions
 
 
 @dataclass(frozen=True)
@@ -457,6 +536,23 @@ class Tools:
         except Exception as exc:
             return error(str(exc) or exc.__class__.__name__)
 
+    async def ask_user(self, questions: Any) -> ToolOutcome:
+        try:
+            parsed = _parse_questions(questions)
+        except ValueError as exc:
+            return error(str(exc))
+        if self.ctx.channels is None:
+            return error("questions are not available in this session")
+        session_id = self.ctx.session_id or ""
+        try:
+            service = self._channels()
+            if self.ctx.kind == WORKER and service.has_lead(session_id):
+                return error("you work for a lead: ask it with send_message")
+            await service.ask_user(session_id, parsed)
+        except Exception as exc:
+            return error(str(exc) or exc.__class__.__name__)
+        return ToolOutcome({"status": "asked", "next": ASKED_NEXT})
+
     async def set_title(self, title: str) -> ToolOutcome:
         try:
             return ToolOutcome(await self._channels().set_title(self.ctx.session_id or "", title))
@@ -556,7 +652,9 @@ def tools_for(ctx: ToolContext) -> list[str]:
         names += sorted(MEM_TOOLS if ctx.kind in (None, REASONING) else WORKER_TOOLS)
     if ctx.channels is not None:
         names += sorted(
-            CHANNEL_TOOLS | (REPORT_TOOLS if ctx.kind == WORKER else CLOSE_TOOLS | TITLE_TOOLS)
+            CHANNEL_TOOLS
+            | QUESTION_TOOLS
+            | (REPORT_TOOLS if ctx.kind == WORKER else CLOSE_TOOLS | TITLE_TOOLS)
         )
     if ctx.project_channels is not None and ctx.kind != WORKER:
         names += sorted(PROJECT_TOOLS)

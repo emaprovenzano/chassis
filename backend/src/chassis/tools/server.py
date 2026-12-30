@@ -159,6 +159,7 @@ def build_server(
     if names & {
         "send_message",
         "close_channel",
+        "ask_user",
         "checkpoint",
         "report_done",
         "close_worker",
@@ -385,6 +386,11 @@ def register_channel_tools(
         outcome = await Tools(resolve()).close_channel(channel, reason)
         return reply(outcome.payload, error=outcome.is_error)
 
+    async def ask_user(questions: list[dict[str, Any]]) -> CallToolResult:
+        """Ask the user to choose. Use it only for a decision that is theirs and that you cannot settle from the request or the code. Put the option you recommend first and say why in its description. Do not add an 'Other' option: the user can always answer in words. Then end your turn: the answer is the user's next message."""  # noqa: E501
+        outcome = await Tools(resolve()).ask_user(questions)
+        return reply(outcome.payload, error=outcome.is_error)
+
     async def set_title(title: str) -> CallToolResult:
         """Name this conversation: 3 to 6 words that say what it is about, in the user's language. Call it once, as soon as you understand the first request, and again only if the subject changes. A title the user typed is kept."""  # noqa: E501
         outcome = await Tools(resolve()).set_title(title)
@@ -444,6 +450,10 @@ def register_channel_tools(
     add(
         instrument_async("close_channel", resolve, close_channel),
         "close_channel",
+    )
+    add(
+        instrument_async("ask_user", resolve, ask_user),
+        "ask_user",
     )
     add(
         instrument_async("set_title", resolve, set_title),
