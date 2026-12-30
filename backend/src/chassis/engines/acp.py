@@ -127,6 +127,11 @@ class AcpEngineSession:
         return self._profile.mode_at_start
 
     @property
+    def reviewed(self) -> bool:
+        """Whether Automatic runs under the agent's own reviewer right now."""
+        return self._settings.reviewed
+
+    @property
     def available_commands(self) -> tuple[dict[str, Any], ...]:
         """The slash commands of the ``session/new``/``resume`` answer, when it carries them."""
         return self._available_commands
@@ -475,6 +480,7 @@ class AcpEngineSession:
         update = params.get("update")
         if not isinstance(update, dict):
             return
+        self._settings.observe(update)
         await self._emit({"source": "acp", "ts": now_iso(), "type": "update", "update": update})
         for line in self._profile.rate_limits(update):
             await self._emit(line)

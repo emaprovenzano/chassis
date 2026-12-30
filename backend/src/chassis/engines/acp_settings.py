@@ -7,7 +7,7 @@ from typing import Any
 
 from ..acp.jsonrpc import AcpError, AcpProtocolError
 from .acp_common import MODE_FALLBACKS, MODE_PLAN, READ_ONLY_MODE, AcpStartError
-from .base import EngineConfig, SessionCapabilities
+from .base import EngineConfig
 from .profiles.base import HarnessProfile
 
 Request = Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]]
@@ -188,6 +188,62 @@ class AcpSettings:
             else []
         )
 
+    @property
+    def reviewed(self) -> bool:
+        """Chassis asked for Automatic and the agent's current mode is its reviewer."""
+        if self.permission_mode != "auto" or self._config.endpoint:
+            return False
+        ids = self._available_mode_ids()
+        review = self._profile.review_mode_id(ids)
+        return review is not None and review == self._current_mode_id()
+
+    def observe(self, update: dict[str, Any]) -> None:
+        """Take a mode change the agent announces in a ``session/update``."""
+        kind = update.get("sessionUpdate")
+        if kind == "current_mode_update":
+            mode_id = update.get("currentModeId")
+            if isinstance(mode_id, str) and mode_id:
+                self._set_current_mode(mode_id)
+            return
+        if kind != "config_option_update":
+            return
+        options = update.get("configOptions")
+        if not isinstance(options, list):
+            return
+        self.options = [item for item in options if isinstance(item, dict)]
+        option = self._find_mode_option()
+        value = option.get("currentValue") if option is not None else None
+        if isinstance(value, str) and value:
+            self._set_current_mode(value)
+
+    def _available_mode_ids(self) -> tuple[str, ...]:
+        """The advertised mode ids, from ``modes`` or the ``mode`` config option."""
+        ids = _mode_ids_of(self.modes)
+        if ids:
+            return ids
+        option = self._find_mode_option()
+        return tuple(_select_values(option)) if option is not None else ()
+
+    def _current_mode_id(self) -> str | None:
+        """The agent's current mode id, from ``modes`` or the ``mode`` config option."""
+        if isinstance(self.modes, dict):
+            current = self.modes.get("currentModeId")
+            if isinstance(current, str) and current:
+                return current
+        option = self._find_mode_option()
+        if option is not None:
+            current = option.get("currentValue")
+            if isinstance(current, str) and current:
+                return current
+        return None
+
+    def _set_current_mode(self, mode_id: str) -> None:
+        """Record a mode id the agent confirmed, keeping its advertised modes."""
+        if isinstance(self.modes, dict):
+            self.modes = {**self.modes, "currentModeId": mode_id}
+        else:
+            self.modes = {"currentModeId": mode_id}
+
     async def apply(self, *, resumed: bool) -> None:
         """Mode, then model, then the profile's extra options; each awaited.
 
@@ -263,11 +319,11 @@ class AcpSettings:
             return
         mode = agent_mode(
             self.permission_mode,
-            self.modes,
+            self._available_mode_ids(),
             self._profile,
             isolated=bool(self._config.endpoint),
         )
-        if await self._profile_mode(mode):
+        if await self._apply_effective_mode(mode):
             return
         mode_id, switch = _choose_mode(self.modes)
         if mode_id is not None:
@@ -329,9 +385,12 @@ class AcpSettings:
     async def set_permission_mode(self, mode: str) -> None:
         self.permission_mode = mode
         effective = agent_mode(
-            mode, self.modes, self._profile, isolated=bool(self._config.endpoint)
+            mode,
+            self._available_mode_ids(),
+            self._profile,
+            isolated=bool(self._config.endpoint),
         )
-        if await self._profile_mode(effective):
+        if await self._apply_effective_mode(effective):
             return
         mode_id, switch = _choose_mode(self.modes)
         if mode_id is not None:
@@ -354,23 +413,42 @@ class AcpSettings:
             )
         await self._set_option(option, effort, name="effort")
 
+    async def _apply_effective_mode(self, mode: str) -> bool:
+        """Apply the chosen mode; a review mode the agent refuses falls back to today's mode."""
+        try:
+            if await self._profile_mode(mode):
+                return True
+        except (AcpError, AcpStartError):
+            ids = self._available_mode_ids()
+            review = None if self._config.endpoint else self._profile.review_mode_id(ids)
+            if review is None or mode != review:
+                raise
+            fallback = agent_mode(self.permission_mode, ids, self._profile, isolated=True)
+            return await self._profile_mode(fallback)
+        return False
+
     async def _profile_mode(self, mode: str) -> bool:
         """Switch to the id the harness profile names for *mode*; ``False`` when it names none."""
-        ids = SessionCapabilities.parse(None, self.modes).modes
+        ids = self._available_mode_ids()
         mode_id = self._profile.mode_id(mode, ids)
         if mode_id is None and mode == self._profile.review_mode_id(ids):
             mode_id = mode
         if mode_id is None:
             return False
-        current = self.modes.get("currentModeId") if self.modes is not None else None
-        if current != mode_id:
-            await self._switch_mode(mode_id)
+        if _mode_ids_of(self.modes) and isinstance(self.modes, dict):
+            current = self.modes.get("currentModeId")
+            if current != mode_id:
+                await self._switch_mode(mode_id)
+            return True
+        option = self._find_mode_option()
+        if option is None:
+            return False
+        await self._set_option(option, mode_id, name="mode")
         return True
 
     async def _switch_mode(self, mode_id: str) -> None:
         await self._request("session/set_mode", {"sessionId": self.session_id, "modeId": mode_id})
-        if self.modes is not None:
-            self.modes = {**self.modes, "currentModeId": mode_id}
+        self._set_current_mode(mode_id)
 
     def _find_mode_option(self) -> dict[str, Any] | None:
         for option in self.options:
@@ -422,6 +500,8 @@ class AcpSettings:
                 )
             if option.get("currentValue") == value:
                 self._remember(option_id, value)
+                if option.get("category") == "mode" or option_id == "mode":
+                    self._set_current_mode(value)
                 return
             params = {
                 "sessionId": self.session_id,
@@ -434,6 +514,8 @@ class AcpSettings:
         except AcpError as exc:
             raise AcpStartError(f"cannot set {label}: {exc}") from exc
         self._remember(option_id, applied)
+        if option.get("category") == "mode" or option_id == "mode":
+            self._set_current_mode(applied)
         options = answer.get("configOptions")
         if isinstance(options, list):
             self.options = [item for item in options if isinstance(item, dict)]

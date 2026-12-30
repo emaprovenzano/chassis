@@ -11,6 +11,8 @@ The prompt text selects the behaviour, so a test drives it through the real engi
 - ``env``: answers with the ``FAKE_ACP_KEY`` value it received in its environment
 - ``endpoint-env``: answers with the endpoint, model and config dir variables of its environment
 - ``error:<message>``: answers the prompt with a JSON-RPC error and stays alive
+- ``mode-update:<mode>``: announces a ``current_mode_update`` and answers
+- ``config-mode:<mode>``: announces a ``config_option_update`` with that mode option value
 - ``explode``: writes a secret to stderr and exits without answering
 
 Environment switches: ``FAKE_ACP_LOAD`` (advertise ``session/load``), ``FAKE_ACP_RESUME``
@@ -263,7 +265,10 @@ def handle_load(message: dict[str, Any]) -> None:
 def handle_set_config(message: dict[str, Any]) -> None:
     global EFFORT_ADDED
     params = message.get("params") or {}
-    if os.environ.get("FAKE_ACP_REFUSE_MODE") and params.get("configId") == "mode":
+    refused = os.environ.get("FAKE_ACP_REFUSE_MODE_IDS", "").split(",")
+    if params.get("configId") == "mode" and (
+        os.environ.get("FAKE_ACP_REFUSE_MODE") or params.get("value") in refused
+    ):
         error(message["id"], -32603, "mode change refused")
         return
     options = config_options()
@@ -290,6 +295,17 @@ def handle_set_config(message: dict[str, Any]) -> None:
             }
         )
     respond(message["id"], {"configOptions": options})
+    if (
+        params.get("configId") == "model"
+        and os.environ.get("FAKE_ACP_FALLBACK_ON_MODEL") is not None
+    ):
+        # The model switch makes the agent leave the reviewer mode by itself.
+        update(
+            {
+                "sessionUpdate": "current_mode_update",
+                "currentModeId": os.environ["FAKE_ACP_FALLBACK_ON_MODEL"],
+            }
+        )
 
 
 def handle_prompt(message: dict[str, Any]) -> None:
@@ -471,6 +487,51 @@ def handle_prompt(message: dict[str, Any]) -> None:
         text_update(f"policy={os.environ.get('OPENCODE_CONFIG_CONTENT', '')}")
         respond(request_id, {"stopReason": "end_turn"})
         return
+    if text.startswith("mode-update:"):
+        mode_id = text.split(":", 1)[1].strip()
+        update({"sessionUpdate": "current_mode_update", "currentModeId": mode_id})
+        text_update(f"mode update {mode_id}")
+        respond(request_id, {"stopReason": "end_turn"})
+        return
+    if text.startswith("model-change:"):
+        mode_id = text.split(":", 1)[1].strip()
+        update(
+            {
+                "sessionUpdate": "notice",
+                "severity": "warning",
+                "title": "model does not support auto",
+                "description": f"falling back to {mode_id}",
+            }
+        )
+        update({"sessionUpdate": "current_mode_update", "currentModeId": mode_id})
+        text_update(f"model fallback {mode_id}")
+        respond(request_id, {"stopReason": "end_turn"})
+        return
+    if text.startswith("config-mode:"):
+        value = text.split(":", 1)[1].strip()
+        options = config_options()
+        options = [
+            item for item in options if item.get("id") != "mode" and item.get("category") != "mode"
+        ]
+        values = [
+            part.strip()
+            for part in os.environ.get("FAKE_ACP_MODES", "default,acceptEdits,auto").split(",")
+            if part.strip()
+        ]
+        options.append(
+            {
+                "id": "mode",
+                "name": "Mode",
+                "category": "mode",
+                "type": "select",
+                "currentValue": value,
+                "options": [{"value": item, "name": item} for item in values],
+            }
+        )
+        update({"sessionUpdate": "config_option_update", "configOptions": options})
+        text_update(f"config mode {value}")
+        respond(request_id, {"stopReason": "end_turn"})
+        return
     if text == "explode":
         text_update("about to fail")
         sys.stderr.write(f"exploded with key {os.environ.get('FAKE_ACP_KEY', '')}\n")
@@ -644,7 +705,11 @@ def handle(message: dict[str, Any]) -> None:
             },
         )
     elif method == "session/set_mode":
-        if os.environ.get("FAKE_ACP_REFUSE_MODE"):
+        refused = os.environ.get("FAKE_ACP_REFUSE_MODE_IDS", "").split(",")
+        if (
+            os.environ.get("FAKE_ACP_REFUSE_MODE")
+            or (message.get("params") or {}).get("modeId") in refused
+        ):
             error(message["id"], -32603, "mode change refused")
         else:
             respond(message["id"])

@@ -215,6 +215,11 @@ class EngineSession(Protocol):
         ...
 
     @property
+    def reviewed(self) -> bool:
+        """Whether Automatic runs under the agent's own reviewer right now."""
+        ...
+
+    @property
     def available_commands(self) -> tuple[dict[str, Any], ...]:
         """The slash commands the agent advertised at ``session/new``/``resume``."""
         ...
