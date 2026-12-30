@@ -372,7 +372,8 @@ def name_app_in_qt() -> None:
     """Give Qt the app's name and desktop file, so the dock matches the launcher (Linux).
 
     Without them Qt reports the process name (``python3``) as the app id, which no launcher
-    matches; must run before the ``QApplication`` exists (``opengl_works`` creates it).
+    matches; must run after ``opengl_works()``, whose local ``QApplication`` drops the name when
+    it dies, and before pywebview creates its own.
     """
     if importlib.util.find_spec("qtpy") is None:
         return
@@ -504,7 +505,7 @@ def opengl_works() -> bool:
         from qtpy.QtWidgets import QApplication  # type: ignore[import-not-found,unused-ignore]
     except ImportError:
         return True
-    app = QApplication.instance() or QApplication(sys.argv)  # pywebview reuses it
+    app = QApplication.instance() or QApplication(sys.argv)  # a local: dies when this returns
     surface = QOffscreenSurface()
     surface.create()
     return bool(QOpenGLContext().create() and surface.isValid() and app is not None)
@@ -542,10 +543,10 @@ def run(
     # Linux: the Qt engine of the extra, not a GTK that happens to be installed (and no GTK probe).
     gui = "qt" if sys.platform.startswith("linux") and importlib.util.find_spec("qtpy") else None
     if gui == "qt":
-        name_app_in_qt()
         if not opengl_works():
             print(OPENGL_HELP, file=sys.stderr)
             return 1
+        name_app_in_qt()
     clean = url
     if login:
         url = with_code(clean, CodeStore(state_dir).issue())

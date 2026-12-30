@@ -377,37 +377,46 @@ def test_name_app_in_qt_does_nothing_without_qt(monkeypatch: pytest.MonkeyPatch)
     appwindow.name_app_in_qt()  # no raise
 
 
-def test_the_app_name_is_set_before_the_qt_app_is_created(
+def test_the_app_name_is_set_after_opengl_works_before_webview_starts(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    calls: list[str] = []
-
     class QApplication:
+        app_name: str | None = None
+        desktop_name: str | None = None
+
         @staticmethod
         def setApplicationName(name: str) -> None:  # noqa: N802 - Qt's name
-            calls.append(f"name:{name}")
+            QApplication.app_name = name
 
         @staticmethod
         def setDesktopFileName(name: str) -> None:  # noqa: N802 - Qt's name
-            calls.append(f"desktop:{name}")
+            QApplication.desktop_name = name
 
     def opengl() -> bool:
-        calls.append("opengl")
-        return False
+        # the local QApplication dies at the end of opengl_works: Qt drops the name
+        QApplication.app_name = QApplication.desktop_name = None
+        return True
 
-    monkeypatch.setitem(sys.modules, "webview", SimpleNamespace())
+    seen: list[str | None] = []
+    fake = SimpleNamespace(
+        create_window=lambda **kw: SimpleNamespace(width=1, height=1),
+        start=lambda **kw: seen.append(QApplication.desktop_name),
+        settings={},
+    )
+    monkeypatch.setitem(sys.modules, "webview", fake)
     monkeypatch.setattr(appwindow, "available", lambda: True)
     monkeypatch.setattr(appwindow, "grant_clipboard_in_qt", lambda storage: None)
     monkeypatch.setattr(appwindow, "save_downloads_in_qt", lambda: None)
+    monkeypatch.setattr(appwindow, "icon_path", lambda storage: None)
     monkeypatch.setattr(appwindow.sys, "platform", "linux")
     monkeypatch.setattr(appwindow.importlib.util, "find_spec", lambda name: object())
     monkeypatch.setitem(sys.modules, "qtpy", SimpleNamespace())
     monkeypatch.setitem(sys.modules, "qtpy.QtWidgets", SimpleNamespace(QApplication=QApplication))
     monkeypatch.setattr(appwindow, "opengl_works", opengl)
 
-    assert appwindow.run("http://127.0.0.1:1/", tmp_path, private=True) == 1
+    assert appwindow.run("http://127.0.0.1:1/", tmp_path, private=True) == 0
 
-    assert calls == ["name:chassis", f"desktop:{Path(launchers.DESKTOP_FILE).stem}", "opengl"]
+    assert seen == [Path(launchers.DESKTOP_FILE).stem]
 
 
 def test_the_qt_permission_handler_grants_the_clipboard_and_denies_the_rest(
