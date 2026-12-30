@@ -111,6 +111,10 @@ class Attachments:
             raise AttachmentNotFound(attachment_id)
         return _file_for(path, path.name)
 
+    def session_files_dir(self, run_id: str) -> Path | None:
+        """The folder holding this session's copies of attached files."""
+        return self.repo.session_files_dir(run_id)
+
     # -- session copies ----------------------------------------------
 
     def link(self, run_id: str, infos: Sequence[AttachmentInfo]) -> list[LinkedAttachment]:

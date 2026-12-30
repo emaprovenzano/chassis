@@ -171,6 +171,8 @@ class Session:
             mode=lambda: self.permission_mode,
             own_roots=own_roots,
             on_denied=self._note_denied,
+            reviewed=self._reviewed,
+            attachments_root=self._attachments.session_files_dir(session_id),
         )
         self._subscribers: set[asyncio.Queue[dict[str, Any]]] = set()
         #: One start or restart of the engine at a time: a message waits for a mode change.
@@ -564,6 +566,11 @@ class Session:
             raise SessionClosed(self.id)
 
     # -- approvals ------------------------------------------------------
+
+    def _reviewed(self) -> bool:
+        """Whether the attached engine is currently in its reviewer mode (read every request)."""
+        engine = self._engine
+        return bool(engine is not None and engine.reviewed)
 
     def _note_denied(self, reference: str) -> None:
         self.last_denied = reference

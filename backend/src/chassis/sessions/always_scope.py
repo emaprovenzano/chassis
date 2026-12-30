@@ -245,7 +245,7 @@ def _paths_scope(
     raw_paths = request_paths(tool_call, tool_input)
     if not raw_paths:
         return None
-    if kind in ACP_WRITE_KINDS and not _known_file_input(tool_input):
+    if kind in ACP_WRITE_KINDS and not known_file_input(tool_input):
         return None
     root = Path(os.path.realpath(cwd))
     if any(not acp_resolve_path(raw, cwd).is_relative_to(root) for raw in raw_paths):
@@ -253,7 +253,7 @@ def _paths_scope(
     return AlwaysScope("project_files", tool_name, f"files:{kind}:{tool_name}")
 
 
-def _known_file_input(tool_input: dict[str, Any] | None) -> bool:
+def known_file_input(tool_input: dict[str, Any] | None) -> bool:
     """Whether every key of this file-changing input is one chassis understands."""
     if not isinstance(tool_input, dict):
         return True

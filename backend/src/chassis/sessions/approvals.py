@@ -24,7 +24,13 @@ from ..engines.guard import acp_is_write, acp_resolve_path
 from ..runs.redact import Redactor
 from ..runs.tool_view import build_view
 from ..tools.registry import HTTP_SERVER_NAME, HTTP_TOOL_NAMES
-from .always_scope import AlwaysScope, always_scope, request_kind, request_paths
+from .always_scope import (
+    AlwaysScope,
+    always_scope,
+    known_file_input,
+    request_kind,
+    request_paths,
+)
 from .errors import ApprovalNotFound
 from .own_commands import is_memory_command
 from .read_only import is_read_only
@@ -109,6 +115,8 @@ class Approvals:
         mode: Callable[[], str],
         own_roots: tuple[Path, ...] = (),
         on_denied: Callable[[str], None] | None = None,
+        reviewed: Callable[[], bool] = lambda: False,
+        attachments_root: Path | None = None,
     ) -> None:
         self._session_id = session_id
         self._redactor = redactor
@@ -121,6 +129,8 @@ class Approvals:
         self._mode = mode
         self._own_roots = tuple(own_roots)
         self._on_denied = on_denied
+        self._reviewed = reviewed
+        self._attachments_root = attachments_root
         self._pending: dict[str, Approval] = {}
         self._started: dict[str, datetime] = {}
         #: The scopes "always" covers, and whether the project was Trusted when it was given.
@@ -195,16 +205,22 @@ class Approvals:
             )
             return PermissionDecision(behavior="allow", updated_input=tool_input or None)
         if self._mode() == "auto" and self._trusted():
-            logs.event(
-                "sessions",
-                "approval.auto",
-                level=logs.AI_SUPP,
-                session=self._session_id,
-                tool=tool_name,
-                reason="auto_mode",
-                ref=_short(self._redactor.value(_reference(request, tool_name, tool_input))),
-            )
-            return PermissionDecision(behavior="allow", updated_input=tool_input or None)
+            reason = None
+            if not self._reviewed():
+                reason = "auto_mode"
+            elif self._own_edit(request, tool_input):
+                reason = "auto_own_edit"
+            if reason is not None:
+                logs.event(
+                    "sessions",
+                    "approval.auto",
+                    level=logs.AI_SUPP,
+                    session=self._session_id,
+                    tool=tool_name,
+                    reason=reason,
+                    ref=_short(self._redactor.value(_reference(request, tool_name, tool_input))),
+                )
+                return PermissionDecision(behavior="allow", updated_input=tool_input or None)
         if (
             self._trusted()
             and kind in ("read", "search")
@@ -289,6 +305,32 @@ class Approvals:
         )
         await self._refresh_status()
         return self._decision(request, decision, message, scope)
+
+    def _own_edit(self, request: PermissionRequest, tool_input: dict[str, Any]) -> bool:
+        """An edit whose every path is inside the session's own roots, attachments excluded."""
+        if request_kind(request.tool_name, request.tool_call) != "edit":
+            return False
+        if not known_file_input(tool_input):
+            return False
+        raw_paths = request_paths(request.tool_call, tool_input)
+        if not raw_paths or not self._own_roots:
+            return False
+        roots = [Path(os.path.realpath(root)) for root in self._own_roots]
+        attachments = self._resolved_attachments_root()
+        for raw in raw_paths:
+            resolved = acp_resolve_path(raw, self._cwd)
+            if not any(resolved.is_relative_to(root) for root in roots):
+                return False
+            if attachments is not None and resolved.is_relative_to(attachments):
+                return False
+        return True
+
+    def _resolved_attachments_root(self) -> Path | None:
+        root = self._attachments_root
+        if root is None:
+            expected = f"{self._session_id}.files"
+            root = next((item for item in self._own_roots if item.name == expected), None)
+        return Path(os.path.realpath(root)) if root is not None else None
 
     def _project_read(self, tool_call: dict[str, Any] | None, tool_input: dict[str, Any]) -> bool:
         """Every path of a read or search request is inside one of this session's own roots."""
