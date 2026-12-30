@@ -80,6 +80,15 @@
   "draftDock": {
     "waiting": "{{n}} waiting"
   },
+  "questionDock": {
+    "title_one": "The agent has a question",
+    "title_other": "The agent has {{count}} questions",
+    "other": "Other",
+    "otherPlaceholder": "Answer in your own words",
+    "send": "Send answer",
+    "close": "Close",
+    "reopen": "Question waiting"
+  },
   "chatView": {
     "nothingToExportYet": "Nothing to export yet",
     "load20EarlierMessages": "Load 20 earlier messages",

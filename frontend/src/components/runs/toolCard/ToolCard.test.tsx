@@ -448,6 +448,23 @@ describe("ToolCard chassis tool names", () => {
     expect(container.textContent).not.toContain("__");
   });
 
+  it("shows ask_user as Asked a question, never the raw name", () => {
+    const { container } = renderTool([
+      toolCallEvent(
+        1,
+        "t1",
+        "mcp__chassis__ask_user",
+        { questions: [] },
+        { kind: "other" }
+      ),
+      toolProgressEvent(2, "t1", "completed", output("asked")),
+    ]);
+
+    expect(screen.getByText("Asked a question")).toBeTruthy();
+    expect(container.textContent).not.toContain("ask_user");
+    expect(container.textContent).not.toContain("__");
+  });
+
   it("shows any other MCP tool readably, never the raw name", () => {
     const view = {
       type: "other" as const,

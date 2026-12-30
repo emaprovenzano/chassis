@@ -28,6 +28,10 @@ export type Channel = Schema<"ChannelInfo">;
 export type ChannelMessage = Schema<"ChannelMessage">;
 /** A run plus the state derived by the backend from its process, log and clock. */
 export type RunSummary = Schema<"RunSummary">;
+/** The question waiting for the user's answer in a session. */
+export type Question = Schema<"Question">;
+export type QuestionItem = Schema<"QuestionItem">;
+export type QuestionOption = Schema<"QuestionOption">;
 /** Whether one agent CLI has an update, and the state of its update run. */
 export type HarnessUpdate = Schema<"HarnessUpdate">;
 export type ProjectCard = Schema<"ProjectCard">;

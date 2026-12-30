@@ -4,6 +4,7 @@ import {
   isActiveStatus,
   isRunActive,
   mergeOptimistic,
+  needsYou,
   OPTIMISTIC_KEEP_MS,
   forgetRuns,
   updateRun,
@@ -79,6 +80,25 @@ describe("activity", () => {
       )
     ).toBe(true);
     expect(isRunActive(run({ run_id: "c", kind: "session" }))).toBe(false);
+  });
+
+  it("marks an idle session with a question as needing you, not a running one", () => {
+    const question = {
+      id: "q-1",
+      asked_at: "2026-12-30T10:00:00Z",
+      questions: [],
+    };
+    expect(needsYou(run({ run_id: "q-idle", question }))).toBe(true);
+    expect(
+      needsYou(
+        run({
+          run_id: "q-running",
+          status: "running",
+          effective_status: "running",
+          question,
+        })
+      )
+    ).toBe(false);
   });
 
   it("closes an idle external run without a live pid", () => {
