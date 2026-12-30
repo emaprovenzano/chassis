@@ -507,6 +507,29 @@ def handle_codex_prompt(text: str, request_id: Any) -> None:
             "completed" if outcome.get("outcome") == "selected" else "failed",
         )
         text_update("codex unannounced")
+    elif kind == "codex-memory-second":
+        first, _, second = target.partition("|")
+        first = first.strip()
+        second = second.strip()
+        call = {
+            "toolCallId": "exec-7674",
+            "kind": "edit",
+            "title": "Editing files",
+            "status": "in_progress",
+            "content": [
+                {**diff, "path": first},
+                {**diff, "path": second},
+            ],
+        }
+        request_call = {
+            "toolCallId": "exec-7674",
+            "title": "Edit files",
+            "kind": "edit",
+            "status": "pending",
+            "locations": [{"path": first}, {"path": second}],
+        }
+        codex_round(call, request_call)
+        text_update("codex memory second")
     elif kind == "codex-open-call":
         update(
             {

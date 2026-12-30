@@ -311,3 +311,33 @@ def test_a_call_left_open_is_forgotten_at_turn_end(tmp_path: Path) -> None:
 
     assert seen == []
     assert remaining == {}
+
+
+def test_a_two_file_edit_with_the_memory_second_is_refused_without_a_card(
+    tmp_path: Path,
+) -> None:
+    protected = tmp_path / ".chassis" / "memory"
+    protected.mkdir(parents=True)
+    memory = protected / "project.md"
+    calc = tmp_path / "calc.py"
+    seen: list[PermissionRequest] = []
+
+    messages, remaining = turn(
+        make_config(tmp_path, protected_paths=(protected,), own_roots=(tmp_path,)),
+        f"codex-memory-second:{calc}|{memory}",
+        seen,
+    )
+
+    assert seen == []
+    assert remaining == {}
+    assert answers(tmp_path / "fake.log")[-1]["result"]["outcome"] == {
+        "outcome": "selected",
+        "optionId": "opt-reject",
+    }
+    notices = [
+        update
+        for update in updates(messages)
+        if update.get("sessionUpdate") == "notice" and update.get("code") == "memory_files"
+    ]
+    assert notices
+    assert notices[-1]["path"] == ".chassis/memory/project.md"

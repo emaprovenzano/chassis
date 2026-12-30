@@ -17,7 +17,7 @@ from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from ..acp import fields
-from ..engines.guard import ACP_PATH_FIELDS, ACP_WRITE_KINDS, acp_resolve_path
+from ..engines.guard import ACP_PATH_FIELDS, ACP_WRITE_KINDS, acp_path_strings, acp_resolve_path
 
 ScopeKind = Literal["command", "host", "project_files", "tool"]
 
@@ -272,21 +272,8 @@ def known_file_input(tool_input: dict[str, Any] | None) -> bool:
 
 
 def request_paths(tool_call: dict[str, Any] | None, tool_input: dict[str, Any] | None) -> list[str]:
-    paths: list[str] = []
-    locations = (tool_call or {}).get("locations")
-    if isinstance(locations, list):
-        paths.extend(
-            item["path"]
-            for item in locations
-            if isinstance(item, dict) and isinstance(item.get("path"), str) and item["path"]
-        )
-    if isinstance(tool_input, dict):
-        paths.extend(
-            value
-            for field in ACP_PATH_FIELDS
-            if isinstance(value := tool_input.get(field), str) and value
-        )
-    return paths
+    """Every path string the request names, including the paths of its diffs."""
+    return acp_path_strings(tool_call, tool_input)
 
 
 def _tool_scope(tool_name: str | None) -> AlwaysScope | None:
