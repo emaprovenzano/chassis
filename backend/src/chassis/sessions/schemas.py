@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
 from ..runs.schemas import ChassisEvent
 
@@ -57,7 +57,14 @@ class PinRequest(BaseModel):
 
 
 class SendMessageRequest(BaseModel):
-    text: str = Field(min_length=1)
+    text: str = ""
+    attachments: list[str] = Field(default_factory=list, max_length=20)
+
+    @model_validator(mode="after")
+    def _needs_text_or_attachments(self) -> SendMessageRequest:
+        if not self.text.strip() and not self.attachments:
+            raise ValueError("a message needs text or attachments")
+        return self
 
 
 class PermissionModeRequest(BaseModel):

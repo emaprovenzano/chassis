@@ -3388,7 +3388,12 @@ export interface components {
         };
         /** SendMessageRequest */
         SendMessageRequest: {
-            /** Text */
+            /** Attachments */
+            attachments?: string[];
+            /**
+             * Text
+             * @default
+             */
             text: string;
         };
         /** SessionNotes */

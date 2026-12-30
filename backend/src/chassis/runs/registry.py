@@ -37,7 +37,7 @@ META_SUFFIX = ".meta.json"
 JSONL_SUFFIX = ".jsonl"
 TRASH_DIR = "trash"
 #: Every file a run can own next to ``<run_id>.meta.json``.
-RUN_FILE_SUFFIXES = (META_SUFFIX, JSONL_SUFFIX, ".prompt", ".sh", ".mcp.json")
+RUN_FILE_SUFFIXES = (META_SUFFIX, JSONL_SUFFIX, ".prompt", ".sh", ".mcp.json", ".files")
 MAX_EVENTS_LIMIT = 5000
 
 if TYPE_CHECKING:

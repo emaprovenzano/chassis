@@ -248,6 +248,7 @@ def mount_project(
         meta_dir=settings.meta_dir,
         entry_of=_registry_entry_of(settings, project_id),
         other_projects=other_projects,
+        attachments=attachments,
     )
     target.state.session_manager = manager
     target.state.project_id = project_id

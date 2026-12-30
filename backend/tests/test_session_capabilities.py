@@ -39,3 +39,10 @@ def test_only_what_is_named_counts() -> None:
     )
 
     assert caps.resume and not caps.fork and not caps.mcp_http and not caps.load
+
+
+def test_prompt_image_comes_only_from_prompt_capabilities_image_true() -> None:
+    assert SessionCapabilities.parse({"promptCapabilities": {"image": True}}).prompt_image
+    assert not SessionCapabilities.parse({"promptCapabilities": {"image": False}}).prompt_image
+    assert not SessionCapabilities.parse({"promptCapabilities": {"image": "yes"}}).prompt_image
+    assert not SessionCapabilities.parse(None).prompt_image

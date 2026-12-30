@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSock
 from fastapi.requests import HTTPConnection
 from fastapi.responses import JSONResponse
 
+from ..attachments.service import AttachmentNotFound
 from ..core import logs
 from ..core.wsutil import watch_client
 from ..runs.schemas import RunSummary
@@ -96,6 +97,8 @@ def session_errors() -> Iterator[None]:
         yield
     except SessionError as exc:
         raise http_error(exc) from None
+    except AttachmentNotFound as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from None
 
 
 @router.post("/api/sessions", response_model=RunSummary)
@@ -152,7 +155,7 @@ async def send_message(
     session_id: str, body: SendMessageRequest, manager: Manager
 ) -> dict[str, str]:
     with session_errors():
-        await manager.send(session_id, body.text)
+        await manager.send(session_id, body.text, body.attachments)
     return {"status": "accepted"}
 
 

@@ -16,7 +16,8 @@ The prompt text selects the behaviour, so a test drives it through the real engi
 Environment switches: ``FAKE_ACP_LOAD`` (advertise ``session/load``), ``FAKE_ACP_RESUME``
 (advertise ``session/resume``), ``FAKE_ACP_AUTH`` (fail ``session/new`` with -32000),
 ``FAKE_ACP_FORK``, ``FAKE_ACP_SYSPROMPT``, ``FAKE_ACP_NO_PLAN``, ``FAKE_ACP_NO_MODEL``,
-``FAKE_ACP_NO_EFFORT``, ``FAKE_ACP_COMMANDS`` (send available_commands_update after session/new).
+``FAKE_ACP_NO_EFFORT``, ``FAKE_ACP_COMMANDS`` (send available_commands_update after session/new),
+``FAKE_ACP_IMAGE`` (advertise ``promptCapabilities.image``).
 Every received message and every agent→client answer is appended as one JSON line to
 ``CHASSIS_FAKE_ACP_LOG``.
 """
@@ -177,7 +178,7 @@ def handle_initialize(message: dict[str, Any]) -> None:
     caps: dict[str, Any] = {
         "loadSession": bool(os.environ.get("FAKE_ACP_LOAD")),
         "promptCapabilities": {
-            "image": False,
+            "image": bool(os.environ.get("FAKE_ACP_IMAGE")),
             "audio": False,
             "embeddedContext": False,
         },

@@ -3398,15 +3398,20 @@
       },
       "SendMessageRequest": {
         "properties": {
+          "attachments": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Attachments",
+            "type": "array"
+          },
           "text": {
-            "minLength": 1,
+            "default": "",
             "title": "Text",
             "type": "string"
           }
         },
-        "required": [
-          "text"
-        ],
         "title": "SendMessageRequest",
         "type": "object"
       },

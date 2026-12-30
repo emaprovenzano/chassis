@@ -17,11 +17,12 @@ import contextlib
 import logging
 import secrets
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from ..attachments.service import Attachments
 from ..connections.catalog import ConnectionCatalog
 from ..connections.connection import UnknownConnection
 from ..core import logs
@@ -84,6 +85,7 @@ class SessionManager:
         clock: Callable[[], float] = time.monotonic,
         entry_of: Callable[[], Any] | None = None,
         other_projects: Callable[[], tuple[Path, ...]] | None = None,
+        attachments: Attachments | None = None,
     ) -> None:
         self._launcher = EngineLauncher(
             registry=registry,
@@ -98,6 +100,7 @@ class SessionManager:
         )
         self._registry = registry
         self._catalog = catalog
+        self._attachments = attachments or Attachments(registry.runs_dir.parent, registry.runs_dir)
         self._cwd = Path(cwd)
         self._mcp = mcp
         self._usage = usage
@@ -612,14 +615,16 @@ class SessionManager:
         session.start()
         return await session.summary()
 
-    async def send(self, session_id: str, text: str) -> None:
+    async def send(self, session_id: str, text: str, attachments: Sequence[str] = ()) -> None:
         session = self.get(session_id)
+        # An unknown attachment fails before anything starts or is sent.
+        self._attachments.resolve(attachments)
         for service in self._channel_services():
             # A user message is the action the loop guard counts from.
             service.note_user_action(session_id)
         self._ensure_idle_task()
         try:
-            await session.send(text)
+            await session.send(text, attachments)
         except FirstTurnFailed as exc:
             # The recap names the agent and the model it was asked to start.
             exc.params = self._start_labels(session)

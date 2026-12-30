@@ -108,7 +108,8 @@ class ScriptedSession:
                 return
             yield item
 
-    async def send(self, text: str) -> None:
+    async def send(self, text: str, attachments: object = ()) -> None:
+        del attachments
         self.sent.append(text)
         asyncio.get_running_loop().create_task(self._answer())
 

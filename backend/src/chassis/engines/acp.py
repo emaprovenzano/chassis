@@ -9,10 +9,11 @@ sees only :class:`~chassis.engines.base.EngineSession` and message dicts.
 from __future__ import annotations
 
 import asyncio
+import base64
 import contextlib
 import os
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Sequence
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ from .base import (
     EngineItem,
     EngineMessage,
     PermissionHandler,
+    PromptAttachment,
     SessionCapabilities,
 )
 from .harnesses import HarnessTable
@@ -44,6 +46,9 @@ STOP_REASONS = frozenset({"end_turn", "max_tokens", "max_turn_requests", "refusa
 #: Stop reasons the UI footer treats as a failed turn, as the Claude translator does.
 ERROR_STOP_REASONS = frozenset({"max_tokens", "max_turn_requests", "refusal"})
 REASONING = "reasoning"
+#: Image blocks the agent accepts when it advertises ``promptCapabilities.image`` (D4).
+INLINE_IMAGE_MIMES = frozenset({"image/png", "image/jpeg", "image/gif", "image/webp"})
+MAX_INLINE_IMAGE_BYTES = int(3.5 * 1024 * 1024)
 
 
 class AcpEngine:
@@ -132,11 +137,11 @@ class AcpEngineSession:
     def __aiter__(self) -> AsyncIterator[EngineItem]:
         return self._iter()
 
-    async def send(self, text: str) -> None:
+    async def send(self, text: str, attachments: Sequence[PromptAttachment] = ()) -> None:
         if self._prompt is not None and not self._prompt.done():
             raise AcpProtocolError("a turn is already running")
         self._cancelling = False
-        self._prompt = asyncio.create_task(self._run_prompt(text))
+        self._prompt = asyncio.create_task(self._run_prompt(text, tuple(attachments)))
 
     async def interrupt(self) -> None:
         self._cancelling = True
@@ -322,40 +327,59 @@ class AcpEngineSession:
 
     # -- turn -----------------------------------------------------------
 
-    def _prompt_blocks(self, text: str) -> list[dict[str, Any]]:
+    async def _prompt_blocks(
+        self, text: str, attachments: Sequence[PromptAttachment] = ()
+    ) -> list[dict[str, Any]]:
         """The prompt content: chassis blocks first, once, on a new session (not on a resume).
 
         ACP has no system-prompt field (``session/new`` takes only ``cwd``,
         ``additionalDirectories``, ``mcpServers`` and ``_meta``), so the instructions travel as
         the first text blocks: the project context (every kind), then the orchestrator prompt.
+        After them come the user's text, the list of attached copies and the inline images.
         """
-        blocks = [{"type": "text", "text": text}]
-        if self._prompted or self._config.resume_session_id is not None:
-            return blocks
-        self._prompted = True
-        preamble = self._config.system_prompt_append
-        if not self._prompt_in_params and preamble and self._config.kind == REASONING:
-            blocks.insert(
-                0,
-                {
-                    "type": "text",
-                    "text": "<chassis-lead-instructions>\nchassis lead "
-                    f"instructions:\n\n{preamble}\n</chassis-lead-instructions>",
-                },
-            )
-        if self._config.context_block:
-            blocks.insert(0, {"type": "text", "text": self._config.context_block})
-        if self._config.instructions_block:
-            # A Restricted session may not read the repo's instruction files; the text
-            # goes before the context block, not inside it (its cap would cut the memory index).
-            blocks.insert(0, {"type": "text", "text": self._config.instructions_block})
+        blocks: list[dict[str, Any]] = []
+        if not self._prompted and self._config.resume_session_id is None:
+            self._prompted = True
+            if self._config.instructions_block:
+                # A Restricted session may not read the repo's instruction files; the text
+                # goes before the context block, not inside it (its cap would cut the index).
+                blocks.append({"type": "text", "text": self._config.instructions_block})
+            if self._config.context_block:
+                blocks.append({"type": "text", "text": self._config.context_block})
+            preamble = self._config.system_prompt_append
+            if not self._prompt_in_params and preamble and self._config.kind == REASONING:
+                blocks.append(
+                    {
+                        "type": "text",
+                        "text": "<chassis-lead-instructions>\nchassis lead "
+                        f"instructions:\n\n{preamble}\n</chassis-lead-instructions>",
+                    }
+                )
+        if text:
+            blocks.append({"type": "text", "text": text})
+        if attachments:
+            lines = ["Attached files (local copies, open them with your tools):"]
+            lines.extend(f"- {item.path} ({item.mime}, {item.size})" for item in attachments)
+            blocks.append({"type": "text", "text": "\n".join(lines)})
+            if self.capabilities.prompt_image:
+                for item in attachments:
+                    if item.mime not in INLINE_IMAGE_MIMES or item.size > MAX_INLINE_IMAGE_BYTES:
+                        continue
+                    data = await asyncio.to_thread(item.path.read_bytes)
+                    blocks.append(
+                        {
+                            "type": "image",
+                            "mimeType": item.mime,
+                            "data": base64.b64encode(data).decode("ascii"),
+                        }
+                    )
         return blocks
 
-    async def _run_prompt(self, text: str) -> None:
+    async def _run_prompt(self, text: str, attachments: Sequence[PromptAttachment] = ()) -> None:
         client = self._client
         if client is None:  # pragma: no cover - open() always sets it
             return
-        blocks = self._prompt_blocks(text)
+        blocks = await self._prompt_blocks(text, attachments)
         # What the agent is actually asked: size and start, to check a channel
         # message arrived without logging a whole conversation.
         logs.event(
