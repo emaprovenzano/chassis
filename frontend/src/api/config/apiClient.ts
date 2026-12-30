@@ -216,6 +216,47 @@ export function apiDelete<T = unknown>(path: string): Promise<T> {
   return request<T>("DELETE", path);
 }
 
+/** A raw-body POST (a file upload): the answer is JSON like every other call. */
+export async function apiPostRaw<T>(
+  path: string,
+  body: BodyInit,
+  headers: Record<string, string> = {}
+): Promise<T> {
+  await authReady();
+  let response: Response;
+  try {
+    response = await fetch(projectUrl(path), {
+      method: "POST",
+      headers: { Accept: "application/json", ...headers },
+      credentials: "include",
+      body,
+    });
+  } catch (cause) {
+    throw new ApiError(
+      0,
+      cause instanceof Error ? cause.message : "Network error",
+      cause
+    );
+  }
+  const text = await response.text();
+  let data: unknown = null;
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = text;
+    }
+  }
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      errorMessage(response.status, data),
+      data
+    );
+  }
+  return data as T;
+}
+
 const HEALTH_PATH = "/api/health";
 
 let healthRequest: Promise<Health> | null = null;

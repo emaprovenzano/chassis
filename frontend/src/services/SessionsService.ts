@@ -57,10 +57,15 @@ export {
 /** Send a message into a session; a turn that is still running gets a warning, not an error. */
 export async function sendMessage(
   sessionId: string,
-  text: string
+  text: string,
+  attachments: string[] = []
 ): Promise<OpRes> {
   try {
-    await sendRequest(sessionId, text);
+    if (attachments.length > 0) {
+      await sendRequest(sessionId, text, attachments);
+    } else {
+      await sendRequest(sessionId, text);
+    }
     return OpRes.success;
   } catch (cause) {
     if (statusOf(cause) === 409) {
@@ -78,10 +83,15 @@ export async function sendMessage(
  */
 export async function sendFirstMessage(
   sessionId: string,
-  text: string
+  text: string,
+  attachments: string[] = []
 ): Promise<string | null> {
   try {
-    await sendRequest(sessionId, text);
+    if (attachments.length > 0) {
+      await sendRequest(sessionId, text, attachments);
+    } else {
+      await sendRequest(sessionId, text);
+    }
     return null;
   } catch (cause) {
     if (statusOf(cause) === 502) {

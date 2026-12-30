@@ -16,6 +16,12 @@ import {
   setPermissionMode,
   setSessionEffort,
 } from "@/api/SessionsApi";
+import {
+  deleteAttachment,
+  fetchDraftAttachment,
+  uploadAttachment,
+} from "@/services/AttachmentsService";
+import type { AttachmentInfo } from "@/globals/ts/types/DataInterfaces";
 import i18n, { setLanguage } from "@/libs/lang/i18n";
 import { showErrorToast, showWarnToast } from "@/utils/feedback/ToastUtils";
 import { pickOption, selectText } from "@/testing/select";
@@ -34,6 +40,13 @@ vi.mock("@/utils/feedback/ToastUtils", () => ({
   showErrorToast: vi.fn(),
   showWarnToast: vi.fn(),
   showSuccessToast: vi.fn(),
+}));
+
+vi.mock("@/services/AttachmentsService", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/AttachmentsService")>()),
+  uploadAttachment: vi.fn(),
+  deleteAttachment: vi.fn(),
+  fetchDraftAttachment: vi.fn(),
 }));
 
 const mockedSend = vi.mocked(sendMessage);
@@ -66,8 +79,19 @@ function summary(overrides: Partial<RunSummary> = {}): RunSummary {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   vi.mocked(showErrorToast).mockClear();
   vi.mocked(showWarnToast).mockClear();
+  vi.mocked(uploadAttachment).mockReset();
+  vi.mocked(fetchDraftAttachment).mockReset();
+  vi.mocked(deleteAttachment).mockReset().mockResolvedValue(undefined);
+  let count = 0;
+  const url = URL as unknown as {
+    createObjectURL: (blob: Blob) => string;
+    revokeObjectURL: (value: string) => void;
+  };
+  url.createObjectURL = vi.fn(() => `blob:preview-${++count}`);
+  url.revokeObjectURL = vi.fn();
   mockedSend.mockReset().mockResolvedValue({ status: "accepted" });
   mockedInterrupt.mockReset().mockResolvedValue({ status: "accepted" });
   mockedMode.mockReset().mockResolvedValue({ mode: "auto" });
@@ -568,5 +592,146 @@ describe("Composer suggestions", () => {
     fireEvent.mouseDown(screen.getByRole("option", { name: /src\/app\.py/ }));
 
     expect(textarea.value).toBe("look at @src/app.py ");
+  });
+
+  function info(overrides: Partial<AttachmentInfo> = {}): AttachmentInfo {
+    return {
+      id: "att-0123456789abcdef",
+      name: "brief.pdf",
+      size: 10,
+      mime: "application/pdf",
+      ...overrides,
+    };
+  }
+
+  it("keeps Send disabled while files upload, sends their ids with no text, then clears them", async () => {
+    let resolveUpload!: (value: AttachmentInfo) => void;
+    vi.mocked(uploadAttachment).mockReturnValue(
+      new Promise<AttachmentInfo>((resolve) => {
+        resolveUpload = resolve;
+      })
+    );
+    render(<Composer sessionId="S-1" summary={summary()} />);
+    const file = new File(["%PDF"], "brief.pdf", { type: "application/pdf" });
+
+    fireEvent.change(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      { target: { files: [file] } }
+    );
+    await waitFor(() => expect(screen.getByText("brief.pdf")).toBeTruthy());
+    const send = screen.getByRole("button", {
+      name: "Send message",
+    }) as HTMLButtonElement;
+    expect(send.disabled).toBe(true);
+
+    resolveUpload(info());
+    await waitFor(() => expect(send.disabled).toBe(false));
+
+    fireEvent.click(send);
+    await waitFor(() =>
+      expect(mockedSend).toHaveBeenCalledWith("S-1", "", [
+        "att-0123456789abcdef",
+      ])
+    );
+    await waitFor(() => expect(screen.queryByText("brief.pdf")).toBeNull());
+    expect(
+      Object.keys(window.localStorage).filter((key) =>
+        key.startsWith("chassis.attachments.")
+      )
+    ).toEqual([]);
+  });
+
+  it("shows a failed upload, retries it and re-enables Send", async () => {
+    vi.mocked(uploadAttachment)
+      .mockRejectedValueOnce(new Error("boom"))
+      .mockResolvedValueOnce(info());
+    render(<Composer sessionId="S-1" summary={summary()} />);
+    fireEvent.change(screen.getByLabelText("Message"), {
+      target: { value: "look" },
+    });
+    fireEvent.change(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      {
+        target: {
+          files: [new File(["%PDF"], "brief.pdf", { type: "application/pdf" })],
+        },
+      }
+    );
+
+    await waitFor(() => expect(screen.getByText("Upload failed")).toBeTruthy());
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Send message",
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    await waitFor(() => expect(screen.getByText("10 B")).toBeTruthy());
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Send message",
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(false);
+  });
+
+  it("removes a ready attachment and deletes its draft", async () => {
+    vi.mocked(uploadAttachment).mockResolvedValue(info());
+    render(<Composer sessionId="S-1" summary={summary()} />);
+    fireEvent.change(
+      document.querySelector('input[type="file"]') as HTMLInputElement,
+      {
+        target: {
+          files: [new File(["%PDF"], "brief.pdf", { type: "application/pdf" })],
+        },
+      }
+    );
+    await waitFor(() => expect(screen.getByText("brief.pdf")).toBeTruthy());
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove brief.pdf" }));
+
+    await waitFor(() => expect(screen.queryByText("brief.pdf")).toBeNull());
+    expect(deleteAttachment).toHaveBeenCalledWith("att-0123456789abcdef");
+  });
+
+  it("restores a draft attachment with its thumbnail from the server", async () => {
+    window.localStorage.setItem(
+      "chassis.attachments.S-1",
+      JSON.stringify([
+        {
+          id: "att-0123456789abcdef",
+          name: "pixel.png",
+          size: 4,
+          mime: "image/png",
+        },
+      ])
+    );
+    vi.mocked(fetchDraftAttachment).mockResolvedValue({
+      state: "ok",
+      blob: new Blob(["png"], { type: "image/png" }),
+    });
+    const { container } = render(
+      <Composer sessionId="S-1" summary={summary()} />
+    );
+
+    await waitFor(() => expect(screen.getByText("pixel.png")).toBeTruthy());
+    expect(fetchDraftAttachment).toHaveBeenCalledWith(
+      "att-0123456789abcdef",
+      true
+    );
+    expect(
+      container.querySelector(".att-card img")?.getAttribute("src")
+    ).toMatch(/^blob:/);
+    expect(
+      (
+        screen.getByRole("button", {
+          name: "Send message",
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import "./Composer.scss";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { usePersistedDraft } from "@/hooks/usePersistedDraft";
+import { readyAttachmentIds, useAttachments } from "@/hooks/useAttachments";
 import { ShieldCheck, Sparkle } from "@phosphor-icons/react";
 import {
   defaultEffort,
@@ -59,6 +60,7 @@ export default function Composer({
 }: ComposerProps) {
   const { t } = useTranslation("chat");
   const [draft, setDraft] = usePersistedDraft(sessionId);
+  const attachments = useAttachments(sessionId);
   const [mode, setMode] = useState<PermissionMode>(() =>
     permissionModeFrom(summary.permission_mode)
   );
@@ -76,7 +78,13 @@ export default function Composer({
 
   const status = displayStatus(summary);
   const busy = status === "running" || status === "waiting";
-  const canSend = draft.trim().length > 0 && !busy && !sending;
+  const readyIds = readyAttachmentIds(attachments.items);
+  const canSend =
+    (draft.trim().length > 0 || readyIds.length > 0) &&
+    !busy &&
+    !sending &&
+    !attachments.uploading &&
+    !attachments.failed;
   const reported =
     summary.config_options?.effort ?? summary.config_options?.thought_level;
   const [picked, setPicked] = useState<string | null>(null);
@@ -116,9 +124,15 @@ export default function Composer({
       return;
     }
     const text = draft.trim();
+    const ids = readyAttachmentIds(attachments.items);
     setSending(true);
-    if ((await sendMessage(sessionId, text)) === OpRes.success) {
+    const sent =
+      ids.length > 0
+        ? await sendMessage(sessionId, text, ids)
+        : await sendMessage(sessionId, text);
+    if (sent === OpRes.success) {
       setDraft("");
+      attachments.clear();
     }
     setSending(false);
   }
@@ -179,6 +193,7 @@ export default function Composer({
         onDraft={setDraft}
         sug={sug}
         textareaRef={textareaRef}
+        attachments={attachments}
         placeholder={t("composer.writeAMessageFor")}
         rows={1}
         onKeyDown={handleKeyDown}

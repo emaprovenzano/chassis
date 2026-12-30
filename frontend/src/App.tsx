@@ -4,6 +4,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { bindRouterNavigate } from "@/services/RouteService";
 import { useTheme } from "@/hooks/useTheme";
+import { hasFileDrag } from "@/utils/DragDropUtils";
 
 /** Hand the router's `navigate` to the plain functions that are not components (route.ts). */
 function RouterBridge() {
@@ -22,6 +23,21 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+  // A file dropped outside a composer does nothing: the page must never leave chassis for it.
+  // A dragged text keeps dropping into its field.
+  useEffect(() => {
+    function block(event: DragEvent) {
+      if (hasFileDrag(event.dataTransfer)) {
+        event.preventDefault();
+      }
+    }
+    window.addEventListener("dragover", block);
+    window.addEventListener("drop", block);
+    return () => {
+      window.removeEventListener("dragover", block);
+      window.removeEventListener("drop", block);
+    };
+  }, []);
   return (
     <>
       <RouterBridge />

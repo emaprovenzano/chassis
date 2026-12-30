@@ -6,6 +6,7 @@ import asyncio
 from collections.abc import Callable
 from typing import Any
 
+from ..attachments.service import Attachments
 from ..external import live
 from ..runs.redact import Redactor
 from ..runs.registry import RunRegistry
@@ -38,6 +39,7 @@ class ExternalResume:
         adopt: Callable[[Session, Any], None],
         new_id: Callable[[], str],
         trusted: Callable[[], bool] = lambda: False,
+        attachments: Attachments | None = None,
     ) -> None:
         self._registry = registry
         self._launcher = launcher
@@ -45,6 +47,7 @@ class ExternalResume:
         self._adopt = adopt
         self._new_id = new_id
         self._trusted = trusted
+        self._attachments = attachments or Attachments(registry.runs_dir.parent, registry.runs_dir)
 
     async def resume(
         self, run_id: str, kind: str | None = None, takeover: bool = False
@@ -98,7 +101,8 @@ class ExternalResume:
             resumed_from=run_id,
             resumed_from_lines=earlier_lines,
             trusted=self._trusted,
-            own_roots=self._launcher.session_roots(),
+            own_roots=self._launcher.session_roots(session_id),
+            attachments=self._attachments,
         )
         self._adopt(session, engine_session)
         session.start()

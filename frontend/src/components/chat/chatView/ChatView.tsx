@@ -187,6 +187,10 @@ export default function ChatView({
   // never goes empty between the starting page and the chat. The context keeps it.
   const startText =
     starting !== null && starting.runId === run.run_id ? starting.text : null;
+  const startAttachments =
+    starting !== null && starting.runId === run.run_id
+      ? starting.attachments
+      : undefined;
   const { busyApproval, decide } = useApprovalDecisions(
     run.run_id,
     dispatchApprovals
@@ -482,12 +486,17 @@ export default function ChatView({
                   {startingHere ? (
                     <StartingSession
                       text={starting.text}
+                      attachments={starting.attachments}
                       agent={starting.agent}
                       stage={starting.stage}
                     />
                   ) : !loaded ? (
                     <>
-                      {showStartBubble && <UserBubble>{startText}</UserBubble>}
+                      {showStartBubble && (
+                        <UserBubble attachments={startAttachments}>
+                          {startText}
+                        </UserBubble>
+                      )}
                       <Skeleton
                         className="chat-thread__loading"
                         label={t("chatView.loading")}
@@ -518,7 +527,11 @@ export default function ChatView({
                           {startedLabel}
                         </div>
                       )}
-                      {showStartBubble && <UserBubble>{startText}</UserBubble>}
+                      {showStartBubble && (
+                        <UserBubble attachments={startAttachments}>
+                          {startText}
+                        </UserBubble>
+                      )}
                       {timeline.length === 0 &&
                         !hasHistory &&
                         !liveText &&

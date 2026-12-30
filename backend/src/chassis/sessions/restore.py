@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
+from ..attachments.service import Attachments
 from ..connections.connection import (
     Connection,
     ConnectionUnavailable,
@@ -43,12 +44,14 @@ class SessionRestorer:
         usage: UsageService | None,
         register: Callable[[Session], None],
         trusted: Callable[[], bool] = lambda: False,
+        attachments: Attachments | None = None,
     ) -> None:
         self._registry = registry
         self._launcher = launcher
         self._usage = usage
         self._register = register
         self._trusted = trusted
+        self._attachments = attachments or Attachments(registry.runs_dir.parent, registry.runs_dir)
 
     def restore_all(self) -> list[Session]:
         """Turn unfinished sessions on disk into restorable in-memory sessions."""
@@ -150,7 +153,8 @@ class SessionRestorer:
             title_by_user=bool(summary.title_by_user),
             available_commands=summary.available_commands,
             trusted=self._trusted,
-            own_roots=self._launcher.session_roots(),
+            own_roots=self._launcher.session_roots(summary.run_id),
+            attachments=self._attachments,
         )
         self._register(session)
         return session

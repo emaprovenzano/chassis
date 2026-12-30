@@ -5,17 +5,20 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from ..attachments.schemas import AttachmentInfo
+from ..attachments.service import Attachments
 from ..core import logs
 from ..core.timeutil import now_iso
 from ..engines.base import (
     EngineDelta,
     EngineMessage,
     EngineSession,
+    PromptAttachment,
     SessionCapabilities,
 )
 from ..runs.redact import Redactor
@@ -86,6 +89,7 @@ class Session:
         available_commands: list[AgentCommand] | None = None,
         trusted: Callable[[], bool] = lambda: False,
         own_roots: tuple[Path, ...] = (),
+        attachments: Attachments,
     ) -> None:
         self.id = session_id
         self.title = title
@@ -131,6 +135,7 @@ class Session:
         self._usage = usage
         self._registry = registry
         self._redactor = redactor
+        self._attachments = attachments
         self._runlog = RunLog(registry.runs_dir, session_id, redactor)
 
         self._turn_running = False
@@ -342,17 +347,31 @@ class Session:
 
     # -- turn control ---------------------------------------------------
 
-    async def send(self, text: str, *, source: str = "user") -> None:
+    async def send(
+        self, text: str, attachments: Sequence[str] = (), *, source: str = "user"
+    ) -> None:
         self._require_open()
         if self._turn_running:
             raise TurnInProgress(self.id)
-        self.touch()  # before the engine starts: the idle task must not stop it half-resumed
-        async with self._engine_lock:
-            await self._ensure_engine()
-        engine = self._engine
-        if engine is None:  # pragma: no cover - guarded by _ensure_engine
-            raise SessionClosed(self.id)
+        # Reserved before any await: a second send racing this one is refused at once.
         self._turn_running = True
+        self.touch()  # before the engine starts: the idle task must not stop it half-resumed
+        try:
+            async with self._engine_lock:
+                await self._ensure_engine()
+            engine = self._engine
+            if engine is None:  # pragma: no cover - guarded by _ensure_engine
+                raise SessionClosed(self.id)
+            infos = await asyncio.to_thread(self._attachments.resolve, list(attachments))
+            linked = (
+                await asyncio.to_thread(self._attachments.link, self.id, infos) if infos else []
+            )
+        except BaseException:
+            # Nothing was sent: free the turn and put the status back as it was.
+            self._turn_running = False
+            with contextlib.suppress(BaseException):
+                await self._refresh_status()
+            raise
         self._turn_started = datetime.now(UTC)
         self._turns_sent += 1
         # Only a session with no history at all: a restored one that fails keeps its thread.
@@ -364,20 +383,34 @@ class Session:
         self.done_pending_check = False  # a new message puts a checked worker back to work
         self._timing.note_sent()
         logs.event("sessions", "turn.start", session=self.id)
-        logs.event("sessions", "message.sent", session=self.id, chars=len(text), source=source)
+        logs.event(
+            "sessions",
+            "message.sent",
+            session=self.id,
+            chars=len(text),
+            files=len(infos) or None,
+            source=source,
+        )
         self._append_turn_model()
         if source != "channel":
-            self._append_user_message(text)
-        if source != "channel" and not self.title and (title := auto_title(text)):
+            self._append_user_message(text, infos)
+        title_source = text if text.strip() else (infos[0].name if infos else "")
+        if source != "channel" and not self.title and (title := auto_title(title_source)):
             await self.set_title(title)
         await self._refresh_status()
+        prompt_attachments = [
+            PromptAttachment(path=item.path, mime=item.info.mime, size=item.info.size)
+            for item in linked
+        ]
         try:
-            await engine.send(text)
+            await engine.send(text, prompt_attachments)
         except Exception as exc:
             await self._fail(str(exc) or exc.__class__.__name__)
             raise
         if first_turn:
             await self._settle_first_turn()
+        if infos:
+            await asyncio.to_thread(self._attachments.discard, [info.id for info in infos])
 
     async def _settle_first_turn(self) -> None:
         """Hold the first message until the turn shows something, ends, or the wait is over.
@@ -668,16 +701,19 @@ class Session:
                 }
             )
 
-    def _append_user_message(self, text: str) -> None:
+    def _append_user_message(self, text: str, attachments: Sequence[AttachmentInfo] = ()) -> None:
+        update: dict[str, Any] = {
+            "sessionUpdate": "user_message_chunk",
+            "content": {"type": "text", "text": text},
+        }
+        if attachments:
+            update["attachments"] = [info.model_dump() for info in attachments]
         self._append_line(
             {
                 "source": "acp",
                 "ts": now_iso(),
                 "type": "update",
-                "update": {
-                    "sessionUpdate": "user_message_chunk",
-                    "content": {"type": "text", "text": text},
-                },
+                "update": update,
             }
         )
 

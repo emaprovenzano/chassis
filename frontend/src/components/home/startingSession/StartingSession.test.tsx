@@ -65,4 +65,25 @@ describe("StartingSession", () => {
       "start-stages__line is-active",
     ]);
   });
+
+  it("shows the files of the first message as cards under the text", () => {
+    render(
+      <StartingSession
+        text="look"
+        attachments={[
+          {
+            id: "att-0123456789abcdef",
+            name: "pixel.png",
+            size: 4,
+            mime: "image/png",
+          },
+        ]}
+        agent="Claude Pro"
+        stage="agent"
+      />
+    );
+
+    expect(screen.getByText("pixel.png")).toBeTruthy();
+    expect(document.querySelectorAll(".att-card")).toHaveLength(1);
+  });
 });

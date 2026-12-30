@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { AttachmentInfo } from "@/globals/ts/types/DataInterfaces";
 
 /** How far the start of a session got. */
 export type StartStage = "agent" | "waiting";
@@ -8,6 +9,8 @@ export interface StartingSessionState {
   runId: string | null;
   /** The first message, shown while the session starts. */
   text: string;
+  /** The files of the first message, shown as cards under the text. */
+  attachments?: AttachmentInfo[];
   /** The agent's name, from the connection the session starts on. */
   agent: string;
   /** That connection's id: the footer shows its usage at once. */

@@ -144,8 +144,18 @@ export interface PlanEntry {
   _meta?: Meta;
 }
 
+/** What the server knows about one attached file: never its content. */
+export interface AttachmentInfo {
+  id: string;
+  name: string;
+  size: number;
+  mime: string;
+}
+
 export interface UserMessageChunk extends ContentChunk {
   sessionUpdate: "user_message_chunk";
+  /** The files attached to this message, when there are any. */
+  attachments?: AttachmentInfo[] | null;
 }
 
 export interface AgentMessageChunk extends ContentChunk {

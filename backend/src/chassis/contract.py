@@ -19,6 +19,7 @@ from fastapi.openapi.utils import get_openapi
 from .appearance import create_settings_router
 from .appsettings.logins import router as logins_router
 from .appsettings.router import router as appsettings_router
+from .attachments.router import router as attachments_router
 from .channels.router import router as channels_router
 from .connections.router import router as connections_router
 from .core.config import Settings
@@ -61,6 +62,7 @@ def build_app() -> FastAPI:
     app.include_router(create_project_router(only_config_dir))
     for router in (runs_router, connections_router, channels_router, sessions_router):
         app.include_router(router)
+    app.include_router(attachments_router)
     app.include_router(create_usage_router(placeholder))
     app.include_router(create_settings_router(placeholder))
     app.include_router(files_router)

@@ -4,6 +4,7 @@ import type {
   RunSummary,
   TodoBoard,
 } from "@/globals/ts/types/ResInterfaces";
+import type { AttachmentInfo } from "@/globals/ts/types/DataInterfaces";
 import { useTranslation } from "react-i18next";
 import type { UiLocation } from "@/utils/UrlStateUtils";
 import type { TodoStart } from "@/components/todo/startTodoDialog/StartTodoDialog";
@@ -34,6 +35,7 @@ interface HomeScreenProps {
     text: string;
     agent: string;
     connection: string;
+    attachments?: AttachmentInfo[];
   }) => void;
   onCreated: (run: RunSummary) => void;
   onStarted?: () => void;

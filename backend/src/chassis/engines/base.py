@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -77,6 +77,15 @@ class EngineConfig:
 
 
 @dataclass(frozen=True)
+class PromptAttachment:
+    """One file attached to a prompt: its session copy, type and size."""
+
+    path: Path
+    mime: str
+    size: int
+
+
+@dataclass(frozen=True)
 class EngineMessage:
     """A complete event of the session, as a chassis event envelope (ACP payloads)."""
 
@@ -133,6 +142,8 @@ class SessionCapabilities:
     #: The ids of the modes ``session/new`` offered.
     modes: tuple[str, ...] = ()
     prompt_queueing: bool = False
+    #: The agent accepts image content blocks in a prompt (``promptCapabilities.image is True``).
+    prompt_image: bool = False
 
     @classmethod
     def parse(
@@ -146,6 +157,7 @@ class SessionCapabilities:
         session = caps.get("sessionCapabilities")
         session = session if isinstance(session, dict) else {}
         mcp = caps.get("mcpCapabilities")
+        prompt = caps.get("promptCapabilities")
         meta = caps.get("_meta")
         claude = meta.get("claudeCode") if isinstance(meta, dict) else None
         mode_ids = tuple(
@@ -162,6 +174,7 @@ class SessionCapabilities:
             mcp_http=isinstance(mcp, dict) and mcp.get("http") is True,
             modes=mode_ids,
             prompt_queueing=isinstance(claude, dict) and claude.get("promptQueueing") is True,
+            prompt_image=isinstance(prompt, dict) and prompt.get("image") is True,
         )
 
 
@@ -210,7 +223,7 @@ class EngineSession(Protocol):
 
     def __aiter__(self) -> AsyncIterator[EngineItem]: ...
 
-    async def send(self, text: str) -> None: ...
+    async def send(self, text: str, attachments: Sequence[PromptAttachment] = ()) -> None: ...
 
     async def interrupt(self) -> None: ...
 

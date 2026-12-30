@@ -150,11 +150,14 @@ export function forkSession(sessionId: string): Promise<RunSummary> {
 
 export function sendMessage(
   sessionId: string,
-  text: string
+  text: string,
+  attachments: string[] = []
 ): Promise<StatusReply> {
-  return apiPost<{ status: string }>(sessionPath(sessionId, "/messages"), {
-    text,
-  });
+  const body: { text: string; attachments?: string[] } = { text };
+  if (attachments.length > 0) {
+    body.attachments = attachments;
+  }
+  return apiPost<{ status: string }>(sessionPath(sessionId, "/messages"), body);
 }
 
 export function interruptSession(sessionId: string): Promise<StatusReply> {

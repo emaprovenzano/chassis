@@ -2,6 +2,7 @@
 import { act } from "react";
 import {
   cleanup,
+  createEvent,
   fireEvent,
   screen,
   waitFor,
@@ -9,7 +10,8 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunSummary } from "@/globals/ts/types/ResInterfaces";
-import { renderApp } from "@/testing/renderRoute";
+import { renderApp, renderRoutes } from "@/testing/renderRoute";
+import App from "./App";
 import pkg from "../package.json";
 import { makeRun } from "@/testing/runs";
 import { OPENCODE_LIVE_SUMMARY } from "@/testing/liveSummary";
@@ -590,5 +592,37 @@ describe("session card and the live summary", () => {
       expect(statuses("running")).toBe(0);
       expect(statuses("done")).toBe(2);
     });
+  });
+});
+
+describe("file drops outside a composer", () => {
+  it("keeps a dropped file on the page and lets dragged text through", () => {
+    renderRoutes([
+      {
+        path: "/",
+        element: <App />,
+        children: [{ index: true, element: <div>home</div> }],
+      },
+    ]);
+
+    const fileEvent = createEvent.drop(document.body, {
+      dataTransfer: {
+        types: ["Files"],
+        files: [new File(["a"], "a.txt", { type: "text/plain" })],
+        items: [],
+      },
+    });
+    fireEvent(document.body, fileEvent);
+    expect(fileEvent.defaultPrevented).toBe(true);
+
+    const textEvent = createEvent.drop(document.body, {
+      dataTransfer: {
+        types: ["text/plain"],
+        files: [],
+        items: [{ kind: "string", type: "text/plain" }],
+      },
+    });
+    fireEvent(document.body, textEvent);
+    expect(textEvent.defaultPrevented).toBe(false);
   });
 });

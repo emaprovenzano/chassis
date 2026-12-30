@@ -18,6 +18,8 @@ from starlette.types import Scope
 
 from . import instructions
 from .appearance import SettingsStore, create_settings_router
+from .attachments.router import router as attachments_router
+from .attachments.service import Attachments
 from .channels.gates import GateService
 from .channels.repository import ChannelStore
 from .channels.router import router as channels_router
@@ -226,6 +228,9 @@ def mount_project(
         statusline_file=settings.statusline_file,
         store_file=settings.state_dir / "usage.json",
     )
+    attachments = Attachments(settings.state_dir, registry.runs_dir)
+    attachments.prune_old()
+    target.state.attachments = attachments
     mcp = mount_mcp(target, McpTokenStore(), project_channels=project_channels is not None)
     mcp_url = (
         f"http://127.0.0.1:{settings.port}/mcp/p/{project_id}/"
@@ -243,6 +248,7 @@ def mount_project(
         meta_dir=settings.meta_dir,
         entry_of=_registry_entry_of(settings, project_id),
         other_projects=other_projects,
+        attachments=attachments,
     )
     target.state.session_manager = manager
     target.state.project_id = project_id
@@ -278,6 +284,7 @@ def mount_project(
     target.include_router(connections_router)
     target.include_router(channels_router)
     target.include_router(sessions_router)
+    target.include_router(attachments_router)
     target.include_router(create_usage_router(usage))
     target.include_router(
         create_settings_router(settings_store, lambda: commit_settings(target.state.memory.store))

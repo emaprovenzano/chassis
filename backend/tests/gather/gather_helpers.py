@@ -119,7 +119,8 @@ class PromptSession(ScriptedSession):
         self._seen = seen
         self._respond = respond
 
-    async def send(self, text: str) -> None:
+    async def send(self, text: str, attachments: object = ()) -> None:
+        del attachments
         self._seen.append(text)
         self.answer = self._respond(text)
         await super().send(text)

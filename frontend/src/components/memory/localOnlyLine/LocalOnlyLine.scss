@@ -17,7 +17,12 @@
     display: none;
   }
 
+  flex: none;
   padding: var(--sp-2) var(--sp-4) 0;
+
+  .local-only__text {
+    flex: 0 1 auto;
+  }
 }
 
 /* a notice is one line: on a phone the text gives way (the full text is its title) */

@@ -154,3 +154,37 @@ def test_an_antigravity_read_file_with_a_capital_path_asks_no_card(
         and "reason=project_read" in record.getMessage()
     ]
     assert auto
+
+
+def test_a_read_of_the_own_attached_files_asks_no_card_but_another_sessions_asks(
+    tmp_path: Path,
+) -> None:
+    own = tmp_path / "state" / "runs" / "S-1.files"
+    other = tmp_path / "state" / "runs" / "S-2.files"
+    own.mkdir(parents=True)
+    other.mkdir(parents=True)
+    approvals = Approvals(
+        session_id="S-1",
+        redactor=Redactor(),
+        append_line=lambda _line: None,
+        broadcast=lambda _message: None,
+        refresh_status=_noop,
+        is_closed=lambda: False,
+        cwd=tmp_path / "project",
+        trusted=lambda: True,
+        mode=lambda: "default",
+        own_roots=(tmp_path / "project", tmp_path / "worktrees", tmp_path / "meta", own),
+    )
+
+    inside = own / "att-0123456789abcdef" / "photo.png"
+    decision, asked = _decide(
+        approvals, "Read", {"file_path": str(inside)}, "read", [{"path": str(inside)}]
+    )
+    assert asked is False
+    assert decision.behavior == "allow"
+
+    outside = other / "att-0123456789abcdef" / "photo.png"
+    _decision, asked_other = _decide(
+        approvals, "Read", {"file_path": str(outside)}, "read", [{"path": str(outside)}]
+    )
+    assert asked_other is True

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+from collections.abc import Sequence
 from typing import Any
 
 from chassis.engines.base import (
@@ -30,6 +31,7 @@ from chassis.engines.base import (
     PermissionDecision,
     PermissionHandler,
     PermissionRequest,
+    PromptAttachment,
     SessionCapabilities,
 )
 
@@ -85,6 +87,7 @@ class FakeEngineSession:
         #: Like OpenCode when set: a new permission mode only applies to a new process.
         self.mode_at_start = False
         self.sent: list[str] = []
+        self.attach_calls: list[list[PromptAttachment]] = []
         self.interrupted = False
         self.permission_modes: list[str] = []
         self.closed = False
@@ -102,8 +105,9 @@ class FakeEngineSession:
     def __aiter__(self):
         return self._iter()
 
-    async def send(self, text: str) -> None:
+    async def send(self, text: str, attachments: Sequence[PromptAttachment] = ()) -> None:
         self.sent.append(text)
+        self.attach_calls.append(list(attachments))
         self._turn = asyncio.create_task(self._run_turn(text))
 
     async def interrupt(self) -> None:
