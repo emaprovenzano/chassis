@@ -30,8 +30,11 @@ HARNESSES = HarnessTable(
         ),
         Harness(id="antigravity", label="Antigravity", profile="antigravity"),
         Harness(id="opencode", label="OpenCode", profile="opencode"),
+        Harness(id="codex", label="Codex", profile="codex"),
     ]
 )
+
+CODEX_MODES = "read-only,workspace-write,agent,agent-full-access"
 
 
 def acp_engine() -> AcpEngine:
@@ -195,6 +198,37 @@ def test_the_mode_can_come_from_a_config_option(tmp_path: Path) -> None:
     assert calls[0]["configId"] == "mode"
     assert calls[0]["value"] == "build"
     assert "session/set_mode" not in methods(log)
+
+
+@pytest.mark.parametrize(
+    ("mode", "expected"),
+    [
+        ("default", "read-only"),
+        ("acceptEdits", "workspace-write"),
+    ],
+)
+def test_codex_never_stays_in_its_reviewer_mode_for_ask_or_accept_edits(
+    tmp_path: Path, mode: str, expected: str
+) -> None:
+    log = tmp_path / "fake.log"
+
+    async def scenario() -> None:
+        session = await acp_engine().start(
+            make_config(
+                tmp_path,
+                log=log,
+                harness="codex",
+                permission_mode=mode,
+                env={"FAKE_ACP_MODES": CODEX_MODES, "FAKE_ACP_CURRENT_MODE": "agent"},
+            )
+        )
+        await session.set_permission_mode(mode)
+        await session.close()
+
+    run(scenario())
+    calls = [call["modeId"] for call in params_for(log, "session/set_mode")]
+    assert calls and set(calls) == {expected}
+    assert "agent-full-access" not in calls
 
 
 def test_a_session_without_tools_sets_read_only_before_the_first_message(

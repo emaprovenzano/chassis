@@ -24,6 +24,7 @@ from ..engines.base import (
     EngineSession,
 )
 from ..engines.harnesses import Harness
+from ..engines.profiles import pick_profile
 from ..engines.profiles.claude import HARNESS_ID
 from ..engines.settingsfile import cleanup_flag_settings
 from ..mcp_http import CLI_PATH, McpHttpApp
@@ -170,7 +171,7 @@ class EngineLauncher:
             # (seen with agy 1.5.29).
             return ProjectRefusal("ANTIGRAVITY_RESTRICTED", project)
         harness = self.catalog.harness_table().find(connection.harness)
-        if restricted and harness is not None and harness.profile == "generic":
+        if restricted and harness is not None and pick_profile(harness.profile).refuses_repo_config:
             return _generic_refusal(harness, project, (Path(cwd), self.cwd))
         return None
 

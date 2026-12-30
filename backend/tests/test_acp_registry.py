@@ -73,6 +73,27 @@ def test_the_rendered_table_carries_the_package() -> None:
     assert 'package = "@x/agent@1.2.3"' in text and 'via = "npm"' in text
 
 
+def test_the_script_keeps_the_codex_profile(monkeypatch: pytest.MonkeyPatch) -> None:
+    registry = load()
+    codex = registry.existing_rows(registry.TARGET)["codex"]
+    assert codex["profile"] == "codex"
+    monkeypatch.setattr(registry, "AGENTS", ("codex-acp",))
+    monkeypatch.setattr(registry, "CHASSIS_ONLY", ())
+    monkeypatch.setattr(
+        registry,
+        "fetch_json",
+        lambda _url: {
+            "name": "Codex",
+            "distribution": {"npx": {"package": "@x/codex@1.0.0", "args": []}},
+        },
+    )
+    monkeypatch.setattr(registry, "npm_bin", lambda _package: "codex-acp")
+
+    rows = registry.build_rows({"codex": codex})
+
+    assert [row["profile"] for row in rows] == ["codex"]
+
+
 def test_the_rows_only_chassis_knows_come_back_unchanged_and_in_order(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

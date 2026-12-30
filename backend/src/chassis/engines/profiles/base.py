@@ -69,6 +69,8 @@ class HarnessProfile:
     mode_at_start = False
     #: The profile's own policy denies every tool of a session without tools (``config.no_tools``).
     enforces_no_tools = False
+    #: The agent reads project settings a Restricted project must not load (the generic refusal).
+    refuses_repo_config = False
 
     def command(self, config: EngineConfig, harness: Harness) -> tuple[str, tuple[str, ...]]:
         """The program to spawn and its arguments: the connection's executable replaces the

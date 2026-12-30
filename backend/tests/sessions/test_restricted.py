@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -13,6 +14,7 @@ from chassis.connections.catalog import ConnectionCatalog
 from chassis.connections.connection import Connection, ConnectionRuntime
 from chassis.core import discovery
 from chassis.core.config import Settings
+from chassis.engines.harnesses import HarnessTable
 from chassis.runs.registry import RunRegistry
 from chassis.sessions.constants import EXTRACTION, WORKER
 from chassis.sessions.errors import ProjectRefusal
@@ -148,6 +150,67 @@ def test_codex_in_a_restricted_project_without_the_folder_starts(
     start_codex(engine_launcher, fake_engine, settings)
 
     assert fake_engine.start_calls[-1].restricted is True
+
+
+def test_codex_in_a_restricted_worktree_still_goes_through_the_generic_refusal(
+    settings: Settings, catalog: ConnectionCatalog, fake_engine: FakeEngine
+) -> None:
+    """The project root's .codex is found where the agent would edit, as for a generic agent."""
+    (settings.root / ".codex").mkdir()
+    worktree = settings.root / "worktrees" / "S-1" / "project"
+    worktree.mkdir(parents=True)
+    engine_launcher = launcher(settings, catalog, fake_engine, trusted=False)
+
+    refusal = engine_launcher.refusal(Connection(id="x", label="X", harness="codex"), worktree)
+
+    assert refusal is not None
+    assert refusal.code == "AGENT_CONFIG_RESTRICTED"
+    assert refusal.params == {
+        "project": worktree.name,
+        "agent": "Codex",
+        "path": ".codex",
+    }
+
+
+def test_codex_without_a_known_project_config_is_still_refused_in_a_restricted_project(
+    settings: Settings, catalog: ConnectionCatalog, fake_engine: FakeEngine
+) -> None:
+    codex = replace(catalog.harness_table().get("codex"), project_config=())
+    custom = ConnectionCatalog(settings.connections_file, harnesses=HarnessTable([codex]))
+    engine_launcher = launcher(settings, custom, fake_engine, trusted=False)
+
+    refusal = engine_launcher.refusal(Connection(id="x", label="X", harness="codex"), settings.root)
+
+    assert refusal is not None
+    assert refusal.code == "AGENT_RESTRICTED"
+    assert refusal.params == {"project": settings.root.name, "agent": "Codex"}
+
+
+@pytest.mark.parametrize(
+    ("harness", "present", "code"),
+    [
+        ("claude-code", ".claude", None),
+        ("opencode", "opencode.json", None),
+        ("antigravity", None, "ANTIGRAVITY_RESTRICTED"),
+        ("gemini", None, None),
+        ("custom-acp", None, "AGENT_RESTRICTED"),
+    ],
+)
+def test_restricted_refusals_of_the_other_agents_stay_as_they_are(
+    settings: Settings,
+    catalog: ConnectionCatalog,
+    fake_engine: FakeEngine,
+    harness: str,
+    present: str | None,
+    code: str | None,
+) -> None:
+    if present is not None:
+        (settings.root / present).mkdir()
+    engine_launcher = launcher(settings, catalog, fake_engine, trusted=False)
+
+    refusal = engine_launcher.refusal(Connection(id="x", label="X", harness=harness), settings.root)
+
+    assert (refusal.code if refusal is not None else None) == code
 
 
 def antigravity() -> tuple[Connection, ConnectionRuntime]:
