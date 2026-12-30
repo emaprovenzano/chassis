@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
+from . import launchers
 from .app import find_ui_dir
 from .core import userdirs
 from .core.auth import CodeStore
@@ -337,6 +338,22 @@ def close_when_stopped(window: Any, state_dir: Path, poll_s: float = 1.0) -> Non
         time.sleep(poll_s)
 
 
+def name_app_in_qt() -> None:
+    """Give Qt the app's name and desktop file, so the dock matches the launcher (Linux).
+
+    Without them Qt reports the process name (``python3``) as the app id, which no launcher
+    matches; must run before the ``QApplication`` exists (``opengl_works`` creates it).
+    """
+    if importlib.util.find_spec("qtpy") is None:
+        return
+    try:
+        from qtpy.QtWidgets import QApplication  # type: ignore[import-not-found,unused-ignore]
+    except ImportError:
+        return
+    QApplication.setApplicationName("chassis")
+    QApplication.setDesktopFileName(Path(launchers.DESKTOP_FILE).stem)
+
+
 def grant_clipboard_in_qt(storage: Path) -> None:
     """Let the page write the clipboard in the Qt window (Linux).
 
@@ -493,9 +510,11 @@ def run(
     save_downloads_in_qt()
     # Linux: the Qt engine of the extra, not a GTK that happens to be installed (and no GTK probe).
     gui = "qt" if sys.platform.startswith("linux") and importlib.util.find_spec("qtpy") else None
-    if gui == "qt" and not opengl_works():
-        print(OPENGL_HELP, file=sys.stderr)
-        return 1
+    if gui == "qt":
+        name_app_in_qt()
+        if not opengl_works():
+            print(OPENGL_HELP, file=sys.stderr)
+            return 1
     clean = url
     if login:
         url = with_code(clean, CodeStore(state_dir).issue())

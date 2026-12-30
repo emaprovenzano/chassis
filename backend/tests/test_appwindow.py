@@ -13,7 +13,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 
-from chassis import appwindow
+from chassis import appwindow, launchers
 from chassis.cli import main
 from chassis.commands.parser import build_parser
 from chassis.core.auth import CodeStore
@@ -177,6 +177,67 @@ def test_the_window_gets_the_api_and_keeps_external_links_in_the_browser(
     assert isinstance(seen["js_api"], appwindow.WindowApi)
     assert fake.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] is True
     assert fake.settings["ALLOW_DOWNLOADS"] is True
+
+
+def test_name_app_in_qt_sets_the_app_name_and_the_desktop_file(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[tuple[str, str]] = []
+
+    class QApplication:
+        @staticmethod
+        def setApplicationName(name: str) -> None:  # noqa: N802 - Qt's name
+            calls.append(("name", name))
+
+        @staticmethod
+        def setDesktopFileName(name: str) -> None:  # noqa: N802 - Qt's name
+            calls.append(("desktop", name))
+
+    monkeypatch.setattr(appwindow.importlib.util, "find_spec", lambda name: object())
+    monkeypatch.setitem(sys.modules, "qtpy", SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "qtpy.QtWidgets", SimpleNamespace(QApplication=QApplication))
+
+    appwindow.name_app_in_qt()
+
+    assert calls == [("name", "chassis"), ("desktop", Path(launchers.DESKTOP_FILE).stem)]
+
+
+def test_name_app_in_qt_does_nothing_without_qt(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(appwindow.importlib.util, "find_spec", lambda name: None)
+    appwindow.name_app_in_qt()  # no raise
+
+
+def test_the_app_name_is_set_before_the_qt_app_is_created(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls: list[str] = []
+
+    class QApplication:
+        @staticmethod
+        def setApplicationName(name: str) -> None:  # noqa: N802 - Qt's name
+            calls.append(f"name:{name}")
+
+        @staticmethod
+        def setDesktopFileName(name: str) -> None:  # noqa: N802 - Qt's name
+            calls.append(f"desktop:{name}")
+
+    def opengl() -> bool:
+        calls.append("opengl")
+        return False
+
+    monkeypatch.setitem(sys.modules, "webview", SimpleNamespace())
+    monkeypatch.setattr(appwindow, "available", lambda: True)
+    monkeypatch.setattr(appwindow, "grant_clipboard_in_qt", lambda storage: None)
+    monkeypatch.setattr(appwindow, "save_downloads_in_qt", lambda: None)
+    monkeypatch.setattr(appwindow.sys, "platform", "linux")
+    monkeypatch.setattr(appwindow.importlib.util, "find_spec", lambda name: object())
+    monkeypatch.setitem(sys.modules, "qtpy", SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "qtpy.QtWidgets", SimpleNamespace(QApplication=QApplication))
+    monkeypatch.setattr(appwindow, "opengl_works", opengl)
+
+    assert appwindow.run("http://127.0.0.1:1/", tmp_path, private=True) == 1
+
+    assert calls == ["name:chassis", f"desktop:{Path(launchers.DESKTOP_FILE).stem}", "opengl"]
 
 
 def test_the_qt_permission_handler_grants_the_clipboard_and_denies_the_rest(
