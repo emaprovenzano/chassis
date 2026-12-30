@@ -33,7 +33,14 @@ export default defineConfig({
       },
     },
     // Layout tests read the real stylesheet; Vitest blanks CSS imports by default.
-    css: { include: [/styles\/.*\.scss/, /listRow\/ListRow\.scss/] },
+    css: {
+      include: [
+        /styles\/.*\.scss/,
+        /listRow\/ListRow\.scss/,
+        /centerPanel\/CenterPanel\.scss/,
+        /localOnlyLine\/LocalOnlyLine\.scss/,
+      ],
+    },
     // The Playwright specs in e2e/ run in a real browser (`npm run e2e`), not in jsdom.
     exclude: ["e2e/**", "node_modules/**", "dist/**", "test-results/**"],
   },

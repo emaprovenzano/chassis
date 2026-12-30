@@ -8,6 +8,8 @@ import { ReposProvider } from "@/contexts/ReposContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import CenterPanel from "./CenterPanel";
 import { makeRun } from "@/testing/runs";
+import centerCss from "./CenterPanel.scss?inline";
+import localOnlyCss from "@/components/memory/localOnlyLine/LocalOnlyLine.scss?inline";
 
 vi.mock("@/api/FilesApi", () => ({ fetchDiff: vi.fn() }));
 vi.mock("@/hooks/useMediaQuery", () => ({ useMediaQuery: vi.fn() }));
@@ -270,5 +272,22 @@ describe("the starting page's header", () => {
       bar?.querySelector("button[aria-label='Session details']")
     ).not.toBeNull();
     expect(container.querySelector(".session-card--docked")).toBeNull();
+  });
+});
+
+describe("the home layout with the local-only row", () => {
+  it("stacks the row above the form and keeps its link and close beside the text", () => {
+    const body =
+      centerCss.match(/\.center__home-body\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(body).toMatch(/flex-direction\s*:\s*column/);
+
+    const row = localOnlyCss.match(/\.no-remote-home\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(row).toMatch(/flex\s*:\s*none/);
+
+    const text =
+      localOnlyCss.match(
+        /\.no-remote-home\s+\.local-only__text\s*\{([^}]*)\}/
+      )?.[1] ?? "";
+    expect(text).toMatch(/flex\s*:\s*0\s+1\s+auto/);
   });
 });
