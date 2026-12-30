@@ -101,6 +101,26 @@ def turn(
     return run(scenario())
 
 
+def test_a_codex_chassis_tool_is_allowed_without_a_card(tmp_path: Path) -> None:
+    log = tmp_path / "fake.log"
+    seen: list[PermissionRequest] = []
+
+    messages, remaining = turn(make_config(tmp_path, log=log), "codex-mcp", seen)
+
+    assert seen == []
+    assert remaining == {}
+    assert answers(log)[-1]["result"]["outcome"] == {
+        "outcome": "selected",
+        "optionId": "opt-allow",
+    }
+    assert any(
+        update.get("sessionUpdate") == "tool_call_update"
+        and update.get("toolCallId") == "exec-5162"
+        and update.get("status") == "completed"
+        for update in updates(messages)
+    )
+
+
 def test_another_mcp_server_asks_a_card_with_the_name_and_arguments(tmp_path: Path) -> None:
     log = tmp_path / "fake.log"
     seen: list[PermissionRequest] = []
@@ -260,6 +280,28 @@ def test_a_permission_for_an_id_never_announced_is_unchanged(tmp_path: Path) -> 
         "locations": [{"path": str(calc)}],
         "rawInput": {"filePath": str(calc)},
     }
+
+
+def test_nothing_of_a_call_survives_its_completion_and_a_turn_end(tmp_path: Path) -> None:
+    log = tmp_path / "fake.log"
+    seen: list[PermissionRequest] = []
+
+    _messages, remaining = turn(make_config(tmp_path, log=log), "codex-after-complete", seen)
+
+    # The first request was the chassis tool, answered without a card; the second one, after
+    # the call completed, has nothing announced left: it reaches the handler as a plain request.
+    assert len(seen) == 1
+    assert seen[0].tool_input is None
+    assert seen[0].tool_call == {
+        "toolCallId": "exec-5162",
+        "kind": "execute",
+        "status": "pending",
+    }
+    assert [answer["result"]["outcome"] for answer in answers(log)] == [
+        {"outcome": "selected", "optionId": "opt-allow"},
+        {"outcome": "selected", "optionId": "opt-allow"},
+    ]
+    assert remaining == {}
 
 
 def test_a_call_left_open_is_forgotten_at_turn_end(tmp_path: Path) -> None:
