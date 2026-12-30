@@ -200,6 +200,35 @@ def test_antigravity_recognizes_only_the_chassis_tools_it_wraps() -> None:
     assert profile.own_tool(None) is None
 
 
+def test_codex_recognizes_only_the_chassis_tools_it_calls() -> None:
+    profile = CodexProfile()
+    call = {
+        "toolCallId": "exec-5162",
+        "kind": "execute",
+        "title": "mcp.chassis.mem_read",
+        "status": "in_progress",
+        "rawInput": {"server": "chassis", "tool": "mem_read", "arguments": {}},
+        "_meta": {"is_mcp_tool_call": True},
+    }
+
+    assert profile.own_tool(call) == "mem_read"
+    assert profile.own_tool({**call, "rawInput": {"server": "altro", "tool": "mem_read"}}) is None
+    assert (
+        profile.own_tool(
+            {
+                **call,
+                "title": "mcp.chassis.rm",
+                "rawInput": {"server": "chassis", "tool": "rm", "arguments": {}},
+            }
+        )
+        is None
+    )
+    assert profile.own_tool({**call, "_meta": None}) is None
+    assert profile.own_tool({**call, "title": "something else"}) is None
+    assert profile.own_tool({**call, "name": "mcp.chassis.mem_read"}) is None
+    assert profile.own_tool(None) is None
+
+
 def test_claude_rate_limits_come_from_the_update_meta() -> None:
     profile = ClaudeProfile()
     update = {

@@ -90,6 +90,9 @@ describe("readableToolName", () => {
     expect(readableToolName("mcp__github__create_issue")).toBe(
       "github · create issue"
     );
+    expect(readableToolName("mcp.altro.list_issues")).toBe(
+      "altro · list issues"
+    );
     expect(readableToolName("web_fetch")).toBe("web fetch");
     expect(readableToolName("Bash")).toBe("Bash");
     expect(readableToolName("Read")).toBe("Read");

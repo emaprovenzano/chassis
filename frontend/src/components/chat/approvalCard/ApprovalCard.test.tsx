@@ -438,6 +438,71 @@ describe("ApprovalCard", () => {
     expect(screen.getByText(/"ServerName": "srv"/)).toBeTruthy();
   });
 
+  it("names a Codex MCP tool to another server readably", () => {
+    const rawInput = {
+      server: "altro",
+      tool: "list_issues",
+      arguments: { owner: "acme" },
+    };
+    const { container } = render(
+      <ApprovalCard
+        approval={card({
+          tool_name: "tool",
+          input: rawInput,
+          toolCall: {
+            toolCallId: "exec-5163",
+            title: "mcp.altro.list_issues",
+            kind: "execute",
+            status: "pending",
+            rawInput,
+            _meta: { is_mcp_tool_call: true },
+          },
+          view: {
+            type: "other",
+            label: "altro · list_issues",
+            summary: "",
+            parent_id: null,
+          },
+        })}
+        busy={false}
+        onDecide={vi.fn()}
+      />
+    );
+
+    expect(container.querySelector(".tcard__ref")?.textContent).toBe(
+      "altro · list issues"
+    );
+  });
+
+  it("names a Claude MCP tool without its raw name", () => {
+    const { container } = render(
+      <ApprovalCard
+        approval={card({
+          tool_name: "mcp__github__create_issue",
+          input: {},
+          toolCall: {
+            toolCallId: "toolu_1",
+            name: "mcp__github__create_issue",
+            kind: "execute",
+            status: "pending",
+          },
+          view: {
+            type: "other",
+            label: "mcp__github__create_issue",
+            summary: "",
+            parent_id: null,
+          },
+        })}
+        busy={false}
+        onDecide={vi.fn()}
+      />
+    );
+
+    expect(container.querySelector(".tcard__ref")?.textContent).toBe(
+      "github · create issue"
+    );
+  });
+
   it("falls back to the title and opens the JSON when the input has nothing to show", () => {
     const { container } = render(
       <ApprovalCard

@@ -28,6 +28,7 @@ import type {
 } from "@/globals/ts/types/DataInterfaces";
 import TextDiff from "@/components/runs/textDiff/TextDiff";
 import { summarizeToolInput } from "@/utils/TimelineUtils";
+import { readableToolName, toolCallName } from "@/utils/ChassisToolUtils";
 import { viewKind } from "@/utils/ToolViewUtils";
 import { useTranslation } from "react-i18next";
 import {
@@ -88,7 +89,13 @@ const ACTION_LABELS: Record<ToolKind, string> = {
 };
 
 function approvalName(approval: ApprovalCardState): string {
-  return approval.toolCall?.name ?? approval.tool_name;
+  const call = approval.toolCall;
+  const name = toolCallName({
+    name: call?.name ?? null,
+    rawInput: approvalInput(approval),
+    view: approval.view,
+  });
+  return readableToolName(name ?? approval.tool_name);
 }
 
 function approvalInput(
@@ -143,7 +150,7 @@ function approvalTarget(approval: ApprovalCardState, root?: string): string {
   if (summary) {
     return summary;
   }
-  return approval.toolCall?.title ?? approval.tool_name;
+  return readableToolName(approval.toolCall?.title ?? approval.tool_name);
 }
 
 function ApprovalPreview({
@@ -243,7 +250,7 @@ export default function ApprovalCard({
   const target = approvalTarget(approval, root);
   const mcpLabel =
     approval.view?.type === "other" && approval.view.label.includes(" · ")
-      ? approval.view.label
+      ? readableToolName(approval.view.label)
       : null;
   const reference = visibleText(mcpLabel ?? target);
   const wants = t("approvalCard.wants", {

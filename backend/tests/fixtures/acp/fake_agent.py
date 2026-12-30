@@ -5,6 +5,7 @@ The prompt text selects the behaviour, so a test drives it through the real engi
 
 - ``hello``: text, a tool call and its result, a plan, a usage update and a notice
 - ``permission``: a tool call asking ``session/request_permission`` with three options
+- ``codex-*``: Codex's permission sequences (tool call announced before the request)
 - ``cancel``: works until ``session/cancel`` arrives, then answers ``cancelled``
 - ``slow-cancel``: same, but it never answers the cancel (the engine has to stop it)
 - ``fs``: asks the client for ``fs/read_text_file``, ``terminal/create`` and an elicitation
@@ -329,6 +330,198 @@ def handle_set_config(message: dict[str, Any]) -> None:
         )
 
 
+CODEX_OPTIONS = [
+    {"optionId": "opt-allow", "name": "Allow once", "kind": "allow_once"},
+    {"optionId": "opt-reject", "name": "Reject", "kind": "reject_once"},
+]
+
+
+def request_permission(tool_call: dict[str, Any]) -> dict[str, Any]:
+    answer = call_client(
+        "session/request_permission",
+        {"sessionId": SESSION_ID, "toolCall": tool_call, "options": CODEX_OPTIONS},
+    )
+    return (answer.get("result") or {}).get("outcome") or {}
+
+
+def codex_call(tool_id: str, status: str) -> None:
+    update({"sessionUpdate": "tool_call_update", "toolCallId": tool_id, "status": status})
+
+
+def codex_round(call: dict[str, Any], permission_call: dict[str, Any]) -> dict[str, Any]:
+    """Announce a tool call, ask its permission the way Codex does, then finish the call."""
+    update({"sessionUpdate": "tool_call", **call})
+    outcome = request_permission(permission_call)
+    selected = outcome.get("outcome") == "selected"
+    codex_call(call["toolCallId"], "completed" if selected else "failed")
+    return outcome
+
+
+def handle_codex_prompt(text: str, request_id: Any) -> None:
+    """The Codex permission sequences seen with codex-acp 2.3.0, and their variants."""
+    kind = text.split(":", 1)[0]
+    target = text.split(":", 1)[1].strip() if ":" in text else ""
+    diff = {
+        "type": "diff",
+        "path": target,
+        "oldText": "def add(a, b):\n    return a - b\n",
+        "newText": "def add(a, b):\n    return a + b\n",
+    }
+    if kind in ("codex-mcp", "codex-after-complete"):
+        call = {
+            "toolCallId": "exec-5162",
+            "kind": "execute",
+            "title": "mcp.chassis.list_sessions",
+            "status": "in_progress",
+            "rawInput": {"server": "chassis", "tool": "list_sessions", "arguments": {}},
+            "_meta": {"is_mcp_tool_call": True},
+        }
+        request_call = {"toolCallId": "exec-5162", "kind": "execute", "status": "pending"}
+        outcome = codex_round(call, request_call)
+        if kind == "codex-after-complete":
+            # The same id again after the call finished: the announced fields must be gone.
+            request_permission(request_call)
+        text_update(f"codex answer {outcome.get('optionId') or outcome.get('outcome')}")
+    elif kind == "codex-mcp-alt":
+        call = {
+            "toolCallId": "exec-5163",
+            "kind": "execute",
+            "title": "mcp.altro.list_issues",
+            "status": "in_progress",
+            "rawInput": {
+                "server": "altro",
+                "tool": "list_issues",
+                "arguments": {"owner": "acme", "state": "open"},
+            },
+            "_meta": {"is_mcp_tool_call": True},
+        }
+        codex_round(call, {"toolCallId": "exec-5163", "kind": "execute", "status": "pending"})
+        text_update("codex mcp alt")
+    elif kind == "codex-mcp-unknown":
+        call = {
+            "toolCallId": "exec-5164",
+            "kind": "execute",
+            "title": "mcp.chassis.not_a_tool",
+            "status": "in_progress",
+            "rawInput": {"server": "chassis", "tool": "not_a_tool", "arguments": {}},
+            "_meta": {"is_mcp_tool_call": True},
+        }
+        codex_round(call, {"toolCallId": "exec-5164", "kind": "execute", "status": "pending"})
+        text_update("codex mcp unknown")
+    elif kind == "codex-shell":
+        call = {
+            "toolCallId": "exec-5165",
+            "kind": "execute",
+            "title": "mcp.chassis.list_sessions",
+            "status": "in_progress",
+            "rawInput": {"command": "echo mcp.chassis.list_sessions"},
+        }
+        codex_round(call, {"toolCallId": "exec-5165", "kind": "execute", "status": "pending"})
+        text_update("codex shell")
+    elif kind == "codex-edit":
+        call = {
+            "toolCallId": "exec-7672",
+            "kind": "edit",
+            "title": "Editing files",
+            "status": "in_progress",
+            "content": [diff],
+        }
+        request_call = {
+            "toolCallId": "exec-7672",
+            "title": "Edit files",
+            "kind": "edit",
+            "status": "pending",
+            "locations": [{"path": target}],
+        }
+        codex_round(call, request_call)
+        text_update("codex edit")
+    elif kind == "codex-memory-edit":
+        call = {
+            "toolCallId": "exec-7673",
+            "kind": "edit",
+            "title": "Editing files",
+            "status": "in_progress",
+            "content": [diff],
+        }
+        request_call = {
+            "toolCallId": "exec-7673",
+            "title": "Edit files",
+            "kind": "edit",
+            "status": "pending",
+        }
+        codex_round(call, request_call)
+        text_update("codex memory edit")
+    elif kind == "codex-update":
+        call = {
+            "toolCallId": "exec-5167",
+            "kind": "edit",
+            "title": "Editing files",
+            "status": "in_progress",
+        }
+        update({"sessionUpdate": "tool_call", **call})
+        update(
+            {
+                "sessionUpdate": "tool_call_update",
+                "toolCallId": "exec-5167",
+                "status": "in_progress",
+                "content": [diff],
+            }
+        )
+        outcome = request_permission(
+            {"toolCallId": "exec-5167", "kind": "edit", "status": "pending"}
+        )
+        codex_call(
+            "exec-5167",
+            "completed" if outcome.get("outcome") == "selected" else "failed",
+        )
+        text_update("codex update")
+    elif kind == "codex-rawinput":
+        call = {
+            "toolCallId": "exec-5166",
+            "kind": "execute",
+            "title": "Command",
+            "status": "in_progress",
+            "rawInput": {"command": "echo announced"},
+        }
+        request_call = {
+            "toolCallId": "exec-5166",
+            "kind": "execute",
+            "status": "pending",
+            "title": "Command requested",
+            "rawInput": {"command": "echo request"},
+        }
+        codex_round(call, request_call)
+        text_update("codex rawinput")
+    elif kind == "codex-unannounced":
+        request_call = {
+            "toolCallId": "exec-9999",
+            "title": "Edit files",
+            "kind": "edit",
+            "status": "pending",
+            "locations": [{"path": target}],
+            "rawInput": {"filePath": target},
+        }
+        outcome = request_permission(request_call)
+        codex_call(
+            "exec-9999",
+            "completed" if outcome.get("outcome") == "selected" else "failed",
+        )
+        text_update("codex unannounced")
+    elif kind == "codex-open-call":
+        update(
+            {
+                "sessionUpdate": "tool_call",
+                "toolCallId": "exec-7000",
+                "kind": "edit",
+                "title": "Editing files",
+                "status": "in_progress",
+                "content": [diff],
+            }
+        )
+        text_update("codex open call")
+    respond(request_id, {"stopReason": "end_turn"})
+
+
 def handle_prompt(message: dict[str, Any]) -> None:
     params = message.get("params") or {}
     blocks = params.get("prompt") or []
@@ -421,6 +614,9 @@ def handle_prompt(message: dict[str, Any]) -> None:
         )
         text_update(f"write answer {outcome.get('optionId') or outcome.get('outcome')}")
         respond(request_id, {"stopReason": "end_turn"})
+        return
+    if text.startswith("codex-"):
+        handle_codex_prompt(text, request_id)
         return
     if text in ("permission", "permission-once"):
         options = [
