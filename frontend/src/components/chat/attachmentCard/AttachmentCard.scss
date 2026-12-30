@@ -70,9 +70,7 @@ button.att-card__name:hover {
 }
 
 .att-card__meta {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-2);
+  display: block;
   min-width: 0;
   overflow: hidden;
   color: var(--text-3);
@@ -86,13 +84,22 @@ button.att-card__name:hover {
 }
 
 .att-card__retry {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
   padding: 0;
   border: 0;
-  background: none;
-  color: var(--accent-fg);
-  font-size: var(--fs-xs);
+  border-radius: var(--r-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
   cursor: pointer;
-  text-decoration: underline;
+}
+
+.att-card__retry:hover {
+  filter: brightness(1.1);
 }
 
 .att-card__remove {

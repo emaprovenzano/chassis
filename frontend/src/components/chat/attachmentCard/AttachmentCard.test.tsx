@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { setLanguage } from "@/libs/lang/i18n";
 import AttachmentCard from "./AttachmentCard";
 
-afterEach(cleanup);
+afterEach(async () => {
+  cleanup();
+  await setLanguage("en");
+});
 
 describe("AttachmentCard", () => {
   it("shows the name on one line with the full name in title, and the size", () => {
@@ -61,7 +65,7 @@ describe("AttachmentCard", () => {
     expect(screen.getByRole("progressbar")).toBeTruthy();
   });
 
-  it("marks a failed upload, replaces the size and offers a retry", () => {
+  it("marks a failed upload, replaces the size and puts an icon-only retry in the square", () => {
     const onRetry = vi.fn();
     const { container } = render(
       <AttachmentCard
@@ -73,10 +77,38 @@ describe("AttachmentCard", () => {
     );
 
     expect(container.querySelector(".att-card--failed")).toBeTruthy();
-    expect(screen.getByText("Upload failed")).toBeTruthy();
+    const failed = screen.getByText("Upload failed");
+    expect(failed.getAttribute("title")).toBe("Upload failed");
+    expect(failed.closest(".att-card__body")).not.toBeNull();
     expect(screen.queryByText("100 B")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    const retry = screen.getByRole("button", { name: "Try again" });
+    expect(retry.getAttribute("title")).toBe("Try again");
+    expect(retry.textContent).toBe("");
+    expect(retry.querySelector("svg")).toBeTruthy();
+    expect(container.querySelector(".att-card__thumb")?.contains(retry)).toBe(
+      true
+    );
+    expect(screen.queryByText("Try again")).toBeNull();
+    fireEvent.click(retry);
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the full Italian error in the title while the meta can ellipsize", async () => {
+    await setLanguage("it");
+    render(
+      <AttachmentCard
+        name="big.bin"
+        status="failed"
+        onRetry={() => undefined}
+      />
+    );
+
+    const failed = screen.getByText("Caricamento non riuscito");
+    expect(failed.getAttribute("title")).toBe("Caricamento non riuscito");
+    const retry = screen.getByRole("button", { name: "Riprova" });
+    expect(retry.getAttribute("title")).toBe("Riprova");
+    expect(retry.textContent).toBe("");
   });
 
   it("opens a sent card from its name", () => {

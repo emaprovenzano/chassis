@@ -1,6 +1,7 @@
 import "./AttachmentCard.scss";
 import { useTranslation } from "react-i18next";
 import {
+  ArrowClockwise,
   File,
   FileAudio,
   FileCode,
@@ -81,6 +82,16 @@ export default function AttachmentCard({
       <div className="att-card__thumb">
         {status === "uploading" ? (
           <Spinner label={name} />
+        ) : status === "failed" && onRetry ? (
+          <button
+            type="button"
+            className="att-card__retry"
+            aria-label={t("attachments.retry")}
+            title={t("attachments.retry")}
+            onClick={onRetry}
+          >
+            <ArrowClockwise className="ic" aria-hidden="true" />
+          </button>
         ) : previewUrl ? (
           <img className="att-card__img" src={previewUrl} alt="" />
         ) : (
@@ -103,17 +114,11 @@ export default function AttachmentCard({
           </span>
         )}
         {status === "failed" ? (
-          <span className="att-card__meta att-card__meta--failed">
+          <span
+            className="att-card__meta att-card__meta--failed"
+            title={t("attachments.failed")}
+          >
             {t("attachments.failed")}
-            {onRetry && (
-              <button
-                type="button"
-                className="att-card__retry"
-                onClick={onRetry}
-              >
-                {t("attachments.retry")}
-              </button>
-            )}
           </span>
         ) : (
           <span className="att-card__meta" title={path}>
