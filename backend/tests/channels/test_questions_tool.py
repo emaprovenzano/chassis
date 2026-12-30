@@ -81,7 +81,7 @@ def test_ask_user_returns_at_once_and_records_the_question(tmp_path: Any) -> Non
     asyncio.run(scenario())
 
 
-def test_ask_user_removes_control_characters(tmp_path: Any) -> None:
+def test_ask_user_turns_control_sequences_into_one_space_and_trims(tmp_path: Any) -> None:
     env = Env(tmp_path)
 
     async def scenario() -> None:
@@ -90,10 +90,10 @@ def test_ask_user_removes_control_characters(tmp_path: Any) -> None:
         outcome = await tools.ask_user(
             [
                 question(
-                    question="Which\n colour\x07?",
-                    header="Co\x00lour",
+                    question="  First line\n\n\tsecond\x07line  ",
+                    header="\t Colour \n",
                     options=[
-                        {"label": "Bl\x08ue", "description": "Cal\x1bm"},
+                        {"label": "Bl\x08\tue", "description": "Cal\x1b\nm"},
                         {"label": "Amber"},
                     ],
                 )
@@ -103,10 +103,23 @@ def test_ask_user_removes_control_characters(tmp_path: Any) -> None:
         stored = env.manager.get(session_id).question
         assert stored is not None
         item = stored.questions[0]
-        assert item.question == "Which colour?"
+        assert item.question == "First line second line"
         assert item.header == "Colour"
-        assert item.options[0].label == "Blue"
-        assert item.options[0].description == "Calm"
+        assert item.options[0].label == "Bl ue"
+        assert item.options[0].description == "Cal m"
+
+        at_limit = await tools.ask_user(
+            [
+                question(
+                    question="\n" + "x" * 500 + "\n",
+                    options=[{"label": "A"}, {"label": "B"}],
+                )
+            ]
+        )
+        assert at_limit.is_error is False
+        stored = env.manager.get(session_id).question
+        assert stored is not None
+        assert len(stored.questions[0].question) == 500
 
     asyncio.run(scenario())
 
@@ -141,7 +154,10 @@ def test_invalid_question_shapes_name_the_field(tmp_path: Any) -> None:
             ([], "questions"),
             ([question()] * 5, "questions"),
             ([question(question="")], "question"),
+            ([question(question="\n\t  \n")], "question"),
             ([question(question="x" * 501)], "question"),
+            ([question(header="\t")], "header"),
+            ([question(options=[{"label": " \n "}, {"label": "B"}])], "label"),
             ([question(question=123)], "question"),
             ([question(header="x" * 25)], "header"),
             ([question(options=[])], "options"),

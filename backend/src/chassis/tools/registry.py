@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import inspect
 import os
+import re
 import sqlite3
-import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
@@ -128,8 +128,12 @@ DESCRIPTION_MAX = 200
 ASKED_NEXT = "End your turn now. The answer is the user's next message."
 
 
+_CONTROLS = re.compile(r"[\x00-\x1f\x7f-\x9f]+")
+
+
 def _without_controls(text: str) -> str:
-    return "".join(char for char in text if unicodedata.category(char) != "Cc")
+    """Control characters become one space; surrounding spaces go."""
+    return _CONTROLS.sub(" ", text).strip()
 
 
 def _question_text(value: Any, field: str, *, minimum: int, maximum: int) -> str:
