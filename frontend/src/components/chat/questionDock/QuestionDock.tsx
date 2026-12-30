@@ -22,6 +22,8 @@ interface QuestionDockProps {
   question: Question;
   /** A turn is running: the answer waits for it to finish. */
   busy: boolean;
+  /** A channel draft is waiting: the box starts closed so the two fit. */
+  hasDrafts?: boolean;
 }
 
 function emptyAnswers(question: Question): AnswerState[] {
@@ -86,6 +88,7 @@ export default function QuestionDock({
   sessionId,
   question,
   busy,
+  hasDrafts = false,
 }: QuestionDockProps) {
   const { t } = useTranslation("chat");
   const [shownId, setShownId] = useState(question.id);
@@ -93,7 +96,9 @@ export default function QuestionDock({
     emptyAnswers(question)
   );
   const [active, setActive] = useState(0);
-  const [dismissed, setDismissed] = useState(false);
+  const [seenDrafts, setSeenDrafts] = useState(hasDrafts);
+  const [closedByUser, setClosedByUser] = useState(false);
+  const [openedFromBadge, setOpenedFromBadge] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -101,9 +106,17 @@ export default function QuestionDock({
     setShownId(question.id);
     setAnswers(emptyAnswers(question));
     setActive(0);
-    setDismissed(false);
+    setSeenDrafts(hasDrafts);
+    setClosedByUser(false);
+    setOpenedFromBadge(false);
     setSending(false);
     setSent(false);
+  }
+  if (seenDrafts !== hasDrafts) {
+    setSeenDrafts(hasDrafts);
+    if (hasDrafts) {
+      setOpenedFromBadge(false);
+    }
   }
 
   const title =
@@ -200,7 +213,8 @@ export default function QuestionDock({
     return null;
   }
 
-  if (dismissed) {
+  const closed = closedByUser || (hasDrafts && !openedFromBadge);
+  if (closed) {
     return (
       <div className="draft-dock question-dock question-dock--closed">
         <div className="question-dock__reopen">
@@ -208,7 +222,10 @@ export default function QuestionDock({
             variant="attention"
             dot="attention"
             pulse
-            onClick={() => setDismissed(false)}
+            onClick={() => {
+              setClosedByUser(false);
+              setOpenedFromBadge(true);
+            }}
           >
             {t("questionDock.reopen")}
           </Badge>
@@ -349,7 +366,13 @@ export default function QuestionDock({
           >
             {t("questionDock.send")}
           </Button>
-          <Button variant="secondary" onClick={() => setDismissed(true)}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setClosedByUser(true);
+              setOpenedFromBadge(false);
+            }}
+          >
             {t("questionDock.close")}
           </Button>
         </div>

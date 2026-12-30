@@ -586,6 +586,7 @@ export default function ChatView({
                 sessionId={summary.run_id}
                 question={summary.question}
                 busy={status === "running" || status === "waiting"}
+                hasDrafts={draftsWaiting.length > 0}
               />
             )}
             {!startingHere && firstPending && (

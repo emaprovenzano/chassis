@@ -195,6 +195,102 @@ describe("QuestionDock", () => {
     expect(sendButton().disabled).toBe(false);
   });
 
+  it("starts closed with its notice when a draft is waiting", () => {
+    render(
+      <QuestionDock
+        sessionId="S-1"
+        question={singleQuestion()}
+        busy={false}
+        hasDrafts={true}
+      />
+    );
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Question waiting" })
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Send answer" })).toBeNull();
+  });
+
+  it("opens from the notice while a draft is still waiting", () => {
+    render(
+      <QuestionDock
+        sessionId="S-1"
+        question={singleQuestion()}
+        busy={false}
+        hasDrafts={true}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Question waiting" }));
+    expect(
+      screen.getByRole("region", { name: "The agent has a question" })
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Question waiting" })
+    ).toBeNull();
+  });
+
+  it("opens by itself when the last draft leaves", () => {
+    const { rerender } = render(
+      <QuestionDock
+        sessionId="S-1"
+        question={singleQuestion()}
+        busy={false}
+        hasDrafts={true}
+      />
+    );
+    expect(screen.queryByRole("region")).toBeNull();
+    rerender(
+      <QuestionDock
+        sessionId="S-1"
+        question={singleQuestion()}
+        busy={false}
+        hasDrafts={false}
+      />
+    );
+    expect(
+      screen.getByRole("region", { name: "The agent has a question" })
+    ).toBeTruthy();
+  });
+
+  it("stays closed when the user closed it, even when drafts leave", () => {
+    const close = () =>
+      screen.getByRole("button", { name: "Close" }) as HTMLButtonElement;
+    const { rerender } = render(
+      <QuestionDock
+        sessionId="S-1"
+        question={singleQuestion()}
+        busy={false}
+        hasDrafts={false}
+      />
+    );
+    fireEvent.click(close());
+    rerender(
+      <QuestionDock
+        sessionId="S-1"
+        question={singleQuestion()}
+        busy={false}
+        hasDrafts={true}
+      />
+    );
+    expect(screen.queryByRole("region")).toBeNull();
+    rerender(
+      <QuestionDock
+        sessionId="S-1"
+        question={singleQuestion()}
+        busy={false}
+        hasDrafts={false}
+      />
+    );
+    expect(screen.queryByRole("region")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Question waiting" })
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Question waiting" }));
+    expect(
+      screen.getByRole("region", { name: "The agent has a question" })
+    ).toBeTruthy();
+  });
+
   it("closes without answering and opens again from the badge", () => {
     render(
       <QuestionDock sessionId="S-1" question={singleQuestion()} busy={false} />
