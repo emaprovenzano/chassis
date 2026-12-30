@@ -43,8 +43,14 @@ plans, a few that code, and the notes that should outlive all of them. chassis g
   is worth keeping. Your own memory (who you are, how you like to work) is only ever proposed: you
   confirm it.
 - **You decide how much to trust.** In a restricted project agents ask before they act. In a trusted
-  one, workers run on their own and the lead still asks. chassis does not sandbox agents: they run
-  as you.
+  one, workers run on their own and you choose how each session works: Ask, Accept edits (where the
+  agent has it) or Auto. In Auto, Claude Code and Codex use their own reviewer for risky actions
+  when your account and model offer it; without a reviewer, Auto never asks. chassis does not
+  sandbox agents: they run as you.
+- **Files in the chat.** Drop, paste or pick images, PDFs and any other file: the agent gets a local
+  copy it can open.
+- **Questions you answer with a click.** When an agent needs a decision, its questions show above
+  the message box, with options to choose from and room for your own answer.
 - **Your plan at a glance.** The sidebar shows the 5-hour window of a Claude plan, or the balance
   of a DeepSeek key.
 
@@ -61,8 +67,6 @@ writes a line. The memory is plain Markdown in git: you can read it, edit it and
 
 The lead writes a spec for each job, starts a worker on it in its own git worktree, and talks to it
 over a channel: you approve the first message, then follow every exchange.
-
-![A channel between the lead and a worker: the task, the worker's report](docs/screenshots/channels.png)
 
 ## Quick start
 
@@ -185,8 +189,6 @@ the system is missing; without it, chassis opens in your browser.
 - `chassis stop` refuses while a session is in a turn (`--force` overrides), saves the sessions'
   notes into memory, then exits; the chassis app closes with it. Closing the app asks first,
   then does the same.
-
-![The Recap: every lead with its workers](docs/screenshots/recap.png)
 
 ## Commands
 

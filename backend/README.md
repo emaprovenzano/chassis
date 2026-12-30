@@ -390,6 +390,9 @@ root `.mcp.json` from a child repo.
   for each.
 - chassis's own tools never ask, and neither does a plain `chassis mem …` or `chassis todo …`
   command: chained, redirected or expanded by the shell, it asks like any other.
+- In Auto, in a trusted project, Claude Code and Codex use their own reviewer when it is offered
+  for the account and model: a request that still reaches chassis shows a card, except an edit
+  inside the project. Without a reviewer, Auto never asks.
 - OpenCode reads its permission mode when it starts: a new mode stops it, and the next message
   resumes the conversation. During a turn the change is refused.
 - In a restricted project Claude Code and OpenCode start without the project's own settings. Any
