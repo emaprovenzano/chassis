@@ -161,6 +161,21 @@ def acp_write_path(
             None,
         )
     if raw is None:
+        # An announced edit may carry its path only in the diff the card shows (Codex).
+        content = (tool_call or {}).get("content")
+        if isinstance(content, list):
+            raw = next(
+                (
+                    item["path"]
+                    for item in content
+                    if isinstance(item, dict)
+                    and item.get("type") == "diff"
+                    and isinstance(item.get("path"), str)
+                    and item["path"]
+                ),
+                None,
+            )
+    if raw is None:
         return None
     return acp_resolve_path(raw, cwd)
 

@@ -107,6 +107,9 @@ class AcpEngineSession:
         self._error: BaseException | None = None
         self._closed = False
         self._stopping = False
+        #: What each live tool call announced, by ``toolCallId``; a permission request may carry
+        #: only its id (Codex), so its missing fields come from here.
+        self._tool_calls: dict[str, dict[str, Any]] = {}
         #: The slash commands the agent advertised at session setup.
         self._available_commands: tuple[dict[str, Any], ...] = ()
 
@@ -381,6 +384,12 @@ class AcpEngineSession:
         return blocks
 
     async def _run_prompt(self, text: str, attachments: Sequence[PromptAttachment] = ()) -> None:
+        try:
+            await self._run_turn(text, attachments)
+        finally:
+            self._tool_calls.clear()
+
+    async def _run_turn(self, text: str, attachments: Sequence[PromptAttachment] = ()) -> None:
         client = self._client
         if client is None:  # pragma: no cover - open() always sets it
             return
@@ -481,12 +490,50 @@ class AcpEngineSession:
         if not isinstance(update, dict):
             return
         self._settings.observe(update)
+        self._observe_tool_call(update)
         await self._emit({"source": "acp", "ts": now_iso(), "type": "update", "update": update})
         for line in self._profile.rate_limits(update):
             await self._emit(line)
 
+    def _observe_tool_call(self, update: dict[str, Any]) -> None:
+        """Remember the fields a live tool call announces, so a later permission request that
+        carries only its id can be completed with them."""
+        kind = update.get("sessionUpdate")
+        if kind not in ("tool_call", "tool_call_update"):
+            return
+        tool_id = update.get("toolCallId")
+        if not isinstance(tool_id, str) or not tool_id:
+            return
+        fields = self._tool_calls.setdefault(tool_id, {})
+        for key, value in update.items():
+            if key != "sessionUpdate" and value is not None:
+                fields[key] = value
+        if fields.get("status") in ("completed", "failed"):
+            self._tool_calls.pop(tool_id, None)
+
+    def _complete_tool_call(self, tool_call: dict[str, Any] | None) -> dict[str, Any] | None:
+        """*tool_call* with the fields it leaves out taken from what the same call announced.
+
+        A field present and not ``null`` in the request always wins: it is what the user is
+        approving.
+        """
+        if tool_call is None:
+            return None
+        tool_id = tool_call.get("toolCallId")
+        announced = self._tool_calls.get(tool_id) if isinstance(tool_id, str) else None
+        if not announced:
+            return tool_call
+        completed = dict(announced)
+        for key, value in tool_call.items():
+            if value is not None:
+                completed[key] = value
+        return completed
+
     async def _on_permission(self, _method: str, params: dict[str, Any]) -> Any:
-        tool_call = params.get("toolCall")
+        raw_call = params.get("toolCall")
+        tool_call = self._complete_tool_call(raw_call if isinstance(raw_call, dict) else None)
+        if tool_call is not None:
+            params = {**params, "toolCall": tool_call}
         return await answer_permission(
             params,
             config=self._config,
@@ -494,7 +541,7 @@ class AcpEngineSession:
             cancelling=lambda: self._cancelling,
             session_id=self._session_id,
             warn=self._warn,
-            own_tool=self._profile.own_tool(tool_call if isinstance(tool_call, dict) else None),
+            own_tool=self._profile.own_tool(tool_call),
         )
 
     # -- message pump ---------------------------------------------------
