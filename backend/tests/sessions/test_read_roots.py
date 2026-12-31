@@ -121,6 +121,7 @@ def test_claude_and_opencode_read_only_the_own_sessions_files_for_lead_and_worke
     import json
     import os
 
+    from chassis.core.pathutil import claude_absolute
     from chassis.engines.profiles import opencode_policy as policy
     from chassis.engines.profiles.claude import permission_rules
     from chassis.engines.profiles.opencode import OpenCodeProfile
@@ -146,8 +147,8 @@ def test_claude_and_opencode_read_only_the_own_sessions_files_for_lead_and_worke
 
         # Claude: an allow Read rule for this session's folder only.
         allow = permission_rules(config).get("allow", [])
-        assert any(os.path.realpath(own) in rule for rule in allow)
-        assert not any(os.path.realpath(other) in rule for rule in allow)
+        assert f"Read({claude_absolute(Path(os.path.realpath(own)))}/**)" in allow
+        assert f"Read({claude_absolute(Path(os.path.realpath(other)))}/**)" not in allow
 
         # OpenCode: external_directory allows this session's folder only.
         env = OpenCodeProfile().environment(config, {})
