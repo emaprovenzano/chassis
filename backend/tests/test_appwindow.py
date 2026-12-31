@@ -291,10 +291,14 @@ def test_the_window_app_id_is_set_before_the_window_is_created(
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="System.Drawing is Windows-only")
-def test_powershell_opens_the_generated_ico_and_not_the_png(tmp_path: Path) -> None:
+def test_powershell_opens_the_generated_ico_and_not_the_png(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # The icons' source folder: the built UI is not in a checkout.
+    ui = Path(__file__).parents[2] / "frontend" / "public"
+    monkeypatch.setattr(appwindow, "find_ui_dir", lambda: ui)
     icon = appwindow.icon_path(tmp_path)
-    ui = appwindow.find_ui_dir()
-    assert icon is not None and ui is not None
+    assert icon is not None
     png = ui / "icons" / "icon-192.png"
     assert png.is_file()
     script = (
